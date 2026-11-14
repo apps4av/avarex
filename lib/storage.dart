@@ -493,14 +493,6 @@ class Storage {
     DbGeneral.set(); // set database platform
 
     await settings.initSettings();
-    final String chartsFolder = settings.getChartsFolder(dataDir);
-    dataDir = chartsFolder;
-    if (!kIsWeb) {
-      final Directory dir = Directory(dataDir);
-      if (!dir.existsSync()) {
-        dir.createSync(recursive: true);
-      }
-    }
     LinkService().load();
     initGpsSourceMode();
     trafficCache = TrafficCache(settings.getTrafficPuckSize());

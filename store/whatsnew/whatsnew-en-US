@@ -1,4 +1,4 @@
-Added an outline to the floating buttons on `MAP`, `PLATE`, and `CSUP`, and to the instrument tiles and their menu button, so they stand out over light or dark maps.
-Made the instrument tiles, tape, and `CAP Grid` labels more opaque so they are easier to read.
-Changed the `CAP Grid` to follow day and night mode.
-Changed the radar progress bar to a timeline with the start and end times, next to the instrument tiles menu.
+Added `Rearrange` to the instrument tiles menu. It lines the tiles that are showing into even rows.
+Moved `Day` / `Night` and distance units (`Nautical Miles / Knots` or `Statute Miles / MPH`) to `Map Settings`. The intro no longer asks for them.
+Register and unregister the 1800wxbrief.com email under `PLAN` → `Brief & File`. The intro no longer asks for it.
+Moved the intro screens to `MAP` → `Menu` → `Intro`. The menu header shows the forum email.

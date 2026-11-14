@@ -15,6 +15,17 @@ This manual documents all features in the current AvareX app, including:
 
 ## AvareX Releases
 
+**0.0.148**
+
+- Added `Rearrange` to the instrument tiles menu. It lines the tiles that are showing into even rows.
+- Moved `Day` / `Night` and distance units (`Nautical Miles / Knots` or `Statute Miles / MPH`) to `Map Settings`. The intro no longer asks for them.
+- Register and unregister the 1800wxbrief.com email under `PLAN` → `Brief & File`. The intro no longer asks for it.
+- Moved the intro screens to `MAP` → `Menu` → `Intro`. The menu header shows the forum email.
+- Moved `Check Lists` and `Aircraft & Performance` up in the `MAP` menu, under `Write a Note`.
+- Changed the lightning in 3D Weather to purple.
+- Fixed the radar timeline overflowing on a narrow map.
+- Updated the screenshots in the manual.
+
 **0.0.147**
 
 - Added an outline to the floating buttons on `MAP`, `PLATE`, and `CSUP`, and to the instrument tiles and their menu button, so they stand out over light or dark maps.
@@ -23,8 +34,6 @@ This manual documents all features in the current AvareX app, including:
 - Changed the radar progress bar to a timeline with the start and end times, next to the instrument tiles menu.
 - Moved the altitude slider above the `Layers` button and show the current altitude above it.
 - Changed the `CSUP` tab icon to the text `CS`.
-- Changed the lightning in 3D Weather to purple.
-- Moved `Check Lists` and `Aircraft & Performance` up in the `MAP` menu, under `Write a Note`.
 - Fixed the `PLATE` tab showing no plates when the airport businesses lookup fails.
 
 **0.0.146**
@@ -233,16 +242,14 @@ AvareX displays an in-app Terms of Use during onboarding. You must **Sign** befo
 On first run, complete onboarding pages (titles match the screens):
 
 1. **Sign the Terms of Use** (required to continue; swipe is blocked until you sign).
-2. **Welcome to AvareX!**:
-   - **Display Theme**: `Night` / `Day`
-   - **Measurement Units**: `NM / Knots` (Maritime) or `SM / MPH` (Imperial)
+2. **Welcome to AvareX!**: a short introduction. `Day` / `Night` and distance units are set later in `MAP` → `Map Settings`.
 3. **Internet and GPS**: confirm GPS permissions (`GPS Permissions`) and note that GPS can come from the device or an external ADS-B/GPS stream.
 4. **Databases and Maps**: AvareX **automatically** downloads what is missing for your current GPS region — the **DatabasesX** package plus the region's **Sectional**, **Plates**, **CSUP**, and **Elevation** — in one blocking step. Nothing to tap. Use **Choose Manually** to open the full `Download` screen if you want to pick specific data.
 5. **Keep Warnings in Check**: when the red warning icon appears, tap it for troubleshooting.
 6. **Optimize Performance**: turn off unused map layers (layers icon on the MAP screen) for best performance.
 7. **Join the Community**: Apps4Av forum at `https://groups.google.com/g/apps4av-forum`.
 
-You can reopen onboarding later from the drawer header icon (`Show intro screens`).
+You can reopen onboarding later from `MAP` → `Menu` → `Intro`.
 
 ---
 
@@ -292,11 +299,13 @@ Open from MAP with **Menu** button (bottom-left). Items are grouped by section h
 - **RECORDS**: `Log Book`
 - **INTERNET** (iOS/Android/Windows/macOS): `Account` (Sign in, profile, sign out), `Backup/Sync`, `Community` (unread notifications bell), `Scheduler`, and `Flight Intelligence` (iOS/Android only; Pro)
 - **CONNECTIVITY**: `Link` (share the active plan with other AvareX devices on the same Wi-Fi). `IO` (Android only; Bluetooth & connections)
-- **SUPPORT**: `Messages` (Notices from Apps4Av; iOS, Android, Windows, and macOS), `Help` (User manual PDF; not available on Linux)
+- **SUPPORT**: `Messages` (Notices from Apps4Av; iOS, Android, Windows, and macOS), `Help` (User manual PDF; not available on Linux), `Intro` (show the introduction screens again)
 
-`3D`, under `Write a Note`, opens the same airspace view as the destination popup, centered on the aircraft, without the yellow long-press mark. Downloaded Elevation tiles are drawn as terrain (brown, and red within 500 ft of altitude). Shelf floors sit on that surface instead of extending below it. ADS-B traffic inside 25 NM is drawn as dots. The active plan is drawn at each leg's altitude. The glide ring, and `TFR` and `Game TFR` volumes, are drawn here too, whatever the map layers are set to. Each airport inside 25 NM is drawn as its runway diagram at the field. See Section 9.8. For winds aloft and 3D radar, use `3D Weather` (Section 9.8.1).
+The drawer header shows the Apps4Av forum email, `apps4av-forum@googlegroups.com`, under the logo.
 
-`PFD`, under `3D`, opens the same Primary Flight Display as the map `PFD` layer, on its own screen. The map layer is unchanged. See Section 9.9.
+`3D`, under `Aircraft & Performance`, opens the same airspace view as the destination popup, centered on the aircraft, without the yellow long-press mark. Downloaded Elevation tiles are drawn as terrain (brown, and red within 500 ft of altitude). Shelf floors sit on that surface instead of extending below it. ADS-B traffic inside 25 NM is drawn as dots. The active plan is drawn at each leg's altitude. The glide ring, and `TFR` and `Game TFR` volumes, are drawn here too, whatever the map layers are set to. Each airport inside 25 NM is drawn as its runway diagram at the field. See Section 9.8. For winds aloft and 3D radar, use `3D Weather` (Section 9.8.1).
+
+`PFD`, under `3D Weather`, opens the same Primary Flight Display as the map `PFD` layer, on its own screen. The map layer is unchanged. See Section 9.9.
 
 ![Drawer menu opened from MAP](assets/docs/screenshots/04_drawer_menu.png)
 
@@ -351,10 +360,12 @@ Tap the gear icon in the bottom-right control row to open the `Map Settings` lis
 - **Rubber Banding On / Rubber Banding Off**: toggles dragging route waypoints directly on map.
 - **Audible Alerts On / Audible Alerts Off**: toggles audible alerts (traffic, GPWS, runway awareness).
 - **North Up / Track Up**: shows the current orientation mode; tap to switch. Tapping the **MT** instrument tile does the same thing. The tile is olive in track-up and the normal tile color in north-up.
-- **Invert Colors On / Invert Colors Off**: inverts the colors of the `Chart` and `Topo` map tiles (also on the Emergency map) and of the plate picture on the `PLATE` tab. Ownship, routes, terrain warnings, and other layers keep their normal colors. Off by default, and the choice is remembered. It is the last item in the list.
+- **Invert Colors On / Invert Colors Off**: inverts the colors of the `Chart` and `Topo` map tiles (also on the Emergency map) and of the plate picture on the `PLATE` tab. Ownship, routes, terrain warnings, and other layers keep their normal colors. Off by default, and the choice is remembered.
+- **Day / Night**: switches the app between light and dark. The choice is remembered.
+- **Nautical Miles / Knots** or **Statute Miles / MPH**: switches distance and speed units. The choice is remembered.
 
 #### Top-left
-- **Instrument tiles menu** (arrow dropdown): tile sizing, lock/reset layout, and show/hide individual instrument tiles (including the `ADSB` and `RES` tiles).
+- **Instrument tiles menu** (arrow dropdown): tile sizing, lock, rearrange, and reset layout, and show/hide individual instrument tiles (including the `ADSB` and `RES` tiles).
 - **Radar timeline** (right of the instrument tiles menu, when the internet **Radar** weather product is on): shows the UTC time of the first and last radar frame with one bar segment per frame. The frame on screen is highlighted.
 
 All floating buttons and tiles on the `MAP`, `PLATE`, and `CSUP` screens have an outline so they stay visible over light or dark backgrounds.
@@ -455,7 +466,7 @@ Instrument tiles float as a full-screen overlay on top of the map. Each tile can
 Interactions:
 
 - **Drag** any tile to move it anywhere on the screen; its position is saved automatically.
-- **Dropdown arrow** (top-left menu): **Expand**/**Contract** tile sizes, **Lock Tiles**/**Unlock Tiles** to prevent or allow moving tiles (unlocked by default), a row for every tile with a **+** (show) / **−** (hide) toggle, **Reset Layout** to restore the default tiles and positions, and a **Help** entry with tile descriptions.
+- **Dropdown arrow** (top-left menu): **Expand**/**Contract** tile sizes, **Lock Tiles**/**Unlock Tiles** to prevent or allow moving tiles (unlocked by default), a row for every tile with a **+** (show) / **−** (hide) toggle, **Rearrange** to line the tiles that are showing into even rows (their left-to-right order is kept), **Reset Layout** to restore the default tiles and positions, and a **Help** entry with tile descriptions.
 - **Tap the `ADSB` tile** to open the **ADS-B Status** screen (back button in the app bar). It shows live receiver status (connected, GPS position valid, UTC timing OK, UAT initialized, ground stations received) and a scrolling log of the **last 50 received messages**, newest first. Use the **filter** button (funnel icon) to choose which message types appear in the log — toggle Heartbeat, Uplink, Ownship, Traffic, Basic/Long report, AHRS, Device, and more. **AHRS is off by default** because it arrives many times per second and would crowd out other messages. For FIS-B uplinks, the collapsed row also shows a short summary of the products carried (e.g. `uplink (0x07) — METAR, NEXRAD, TFR`). **Tap any message** to expand its decoded fields along with the **raw bytes** (selectable hex). Decoded detail per message type includes:
   - **Heartbeat**: GPS position valid, maintenance required, GPS battery low, UTC timing OK, UAT initialized, receiver UTC time, and uplink/traffic message counts.
   - **Traffic**: alert status, address type (ADS-B/TIS-B/surface/beacon), NIC/NACp integrity and accuracy, emergency/priority code, callsign, ICAO, position, altitude, ground speed, track/heading, vertical speed, emitter category, and airborne state.
@@ -765,7 +776,7 @@ The action sub-pages are shown inline in the PLAN tab by tapping one of the tab 
   - **Send to FAA**: files flight plan via LMFS API
 - Status indicator (check mark=success, info icon with tooltip=error)
 
-Requires configured 1800wxbrief-compatible account email.
+Until a 1800wxbrief.com email is saved, this page is a **Register** form. Use the same email you use at 1800wxbrief.com. After you register, that email stays at the top of the page with **Unregister**, and the ICAO form is shown below it.
 
 #### D) Manage (FAA)
 - Retrieve filed plans
@@ -1023,7 +1034,7 @@ Results show:
 - Density altitude (ft) — computed as pressure altitude plus 120 × (OAT − ISA temperature), with ISA 15°C at sea level and −2°C per 1000 ft pressure altitude
 - Soft field adjustments (if configured)
 
-Speed and distance values follow the app unit setting (onboarding) and are shown without unit suffixes.
+Speed and distance values follow the app unit setting (`MAP` → `Map Settings`) and are shown without unit suffixes.
 
 #### Landing Tab
 
@@ -1096,7 +1107,7 @@ Create and manage your saved aircraft profiles:
 
 **Aircraft list**: Tap a row to select that profile for the other tabs. Use the **edit** (pencil) icon to change an existing profile and **Save changes**; use **delete** to remove it from the database.
 
-**Add from template**: Starts a new profile using the currently selected built-in or saved aircraft as a starting point, then **Save aircraft** to store it. A built-in template fills Cruise Speed, Fuel Endurance, Best Glide Speed, Sink Rate, Best Climb Speed, and Best Climb Rate from that airplane's handbook figures. Speeds use the app speed units from onboarding.
+**Add from template**: Starts a new profile using the currently selected built-in or saved aircraft as a starting point, then **Save aircraft** to store it. A built-in template fills Cruise Speed, Fuel Endurance, Best Glide Speed, Sink Rate, Best Climb Speed, and Best Climb Rate from that airplane's handbook figures. Speeds use the app speed units from `MAP` → `Map Settings`.
 
 **Aircraft Identification:**
 - Tail Number, Type, Wake Turbulence
@@ -1113,7 +1124,7 @@ Create and manage your saved aircraft profiles:
 - Other Information
 
 **Glide circle (MAP `Circles` layer):**
-- **Best Glide Speed** — POH best-glide speed of the **selected** aircraft (Performance dropdown). Used instead of current GPS ground speed. Entered in the same speed units as the rest of the app (onboarding unit setting).
+- **Best Glide Speed** — POH best-glide speed of the **selected** aircraft (Performance dropdown). Used instead of current GPS ground speed. Entered in the same speed units as the rest of the app (`MAP` → `Map Settings`).
 - **Sink Rate** (fpm) — power-off sink rate at best glide
 - If Best Glide Speed and Sink Rate are empty, the selected built-in aircraft supplies its handbook best glide and sink rate. If Best Glide Speed is still empty, Cruise Speed is used; if that is also empty, 65 is assumed.
 - **Best Climb Speed** — best-rate-of-climb speed, in the same speed units as the rest of the app. The plan altitude icon uses it to climb and descend
@@ -1284,7 +1295,7 @@ Open: **Menu → Help**
 
 ### 9.8 3D
 
-Open: **Menu → 3D** (under `Write a Note`)
+Open: **Menu → 3D** (under `Aircraft & Performance`)
 
 ![3D screen — airspace around the aircraft, terrain from downloaded Elevation, and ADS-B traffic dots](assets/docs/screenshots/33_airspace_3d.png)
 
@@ -1327,7 +1338,7 @@ The same 3D box as `3D`, for weather instead of airspace. It shows the terrain, 
 
 ### 9.9 PFD
 
-Open: **Menu → PFD** (under `3D`)
+Open: **Menu → PFD** (under `3D Weather`)
 
 The same `PFD` drawn by the map layer, sized to this screen. The map `PFD` layer is unchanged.
 
@@ -1746,9 +1757,9 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Destination details | Long-press on map or tap FIND result |
 | 3D Class B/C/D, restricted, warning, prohibited, and MOA airspace, plus obstacles and runway diagrams | Destination popup `3D` tab (after `Wind`, before `ST`) |
 | 3D winds aloft, NEXRAD radar, lightning, icing, and turbulence, with terrain and runway diagrams | Destination popup `3DW` tab (after `3D`, before `ST`) |
-| 3D airspace around the aircraft, with terrain, runway diagrams, and ADS-B traffic | `MAP → Menu → 3D` (under `Write a Note`) |
+| 3D airspace around the aircraft, with terrain, runway diagrams, and ADS-B traffic | `MAP → Menu → 3D` (under `Aircraft & Performance`) |
 | 3D winds aloft, NEXRAD radar, lightning, icing, and turbulence around the aircraft | `MAP → Menu → 3D Weather` (under `3D`) |
-| PFD on its own screen | `MAP → Menu → PFD` (under `3D`) |
+| PFD on its own screen | `MAP → Menu → PFD` (under `3D Weather`) |
 | Draw a holding pattern | Long-press a fix or navaid → `Main` → `Hold` → `Draw on Map` |
 | Show plates for airport | Destination popup `Plates` or `PLATE tab` |
 | Show the Chart Supplement for an airport | Destination popup `CSUP` or `CSUP tab` |
@@ -1832,6 +1843,10 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Rubber band waypoints | `MAP → Map Settings → Rubber Banding Off → long-press and drag waypoints` |
 | Mute audible alerts | `MAP → Map Settings → Audible Alerts On` (label flips to `Audible Alerts Off`) |
 | Invert map and plate colors | `MAP → Map Settings → Invert Colors Off` (label flips to `Invert Colors On`) |
+| Day / Night | `MAP → Map Settings → Day` (label flips to `Night`) |
+| Nautical miles or statute miles | `MAP → Map Settings → Nautical Miles / Knots` (label flips to `Statute Miles / MPH`) |
+| Show the introduction again | `MAP → Menu → Intro` |
+| Line up instrument tiles | Instrument tiles menu → `Rearrange` |
 | North-up / track-up orientation | Tap the `MT` tile, or `MAP → Map Settings → North Up / Track Up` (olive tile = track up) |
 | Insert waypoint at position | `PLAN → long-press waypoint row → FIND → select destination` |
 | View winds & terrain analysis | `PLAN → analytics icon → tap diagram for details` |

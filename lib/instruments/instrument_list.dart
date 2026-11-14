@@ -373,20 +373,21 @@ class InstrumentListState extends State<InstrumentList> {
     return (portrait ? Constants.screenHeight(context) / 12 : Constants.screenHeight(context) / 8) / factor;
   }
 
-  // default layout: a row of tiles near the top that wraps onto new rows
-  Map<String, Offset> _defaultPositions() {
+  // even rows near the top, wrapping onto the next line. [codes] sets the
+  // left-to-right order. The first row starts below the corner menu button.
+  Map<String, Offset> _rowPositions(Iterable<String> codes) {
     double w = Constants.screenWidth(context);
     double h = Constants.screenHeight(context);
     double tw = _tileWidth();
     double th = _tileHeight();
     const double gap = 4;
     const double startX = 5;
-    const double startY = 42; // leave room for the corner menu button
+    const double startY = 42;
     Map<String, Offset> pos = {};
     double x = startX;
     double y = startY;
-    for(String code in _items) {
-      if(x + tw > w) { // wrap to next row
+    for(String code in codes) {
+      if(x + tw > w && x > startX) { // wrap to next row
         x = startX;
         y += th + gap;
       }
@@ -394,6 +395,11 @@ class InstrumentListState extends State<InstrumentList> {
       x += tw + gap;
     }
     return pos;
+  }
+
+  // default layout: every tile, in menu order
+  Map<String, Offset> _defaultPositions() {
+    return _rowPositions(_items);
   }
 
   // load saved positions for the current orientation, filling any gaps with defaults
@@ -478,6 +484,52 @@ class InstrumentListState extends State<InstrumentList> {
         ..addAll(_defaultPositions());
     });
     _saveVisible();
+    _savePositions();
+  }
+
+  // line up the tiles that are showing. Order follows where they sit now
+  // (top to bottom, then left to right) so a tidy-up does not reshuffle them.
+  void _rearrangeTiles() {
+    double screenW = Constants.screenWidth(context);
+    double screenH = Constants.screenHeight(context);
+    double rowBand = _tileHeight() / 2;
+    List<String> codes = List<String>.from(_visible);
+    codes.sort((String a, String b) {
+      Offset pa = _positions[a] ?? const Offset(0, 0);
+      Offset pb = _positions[b] ?? const Offset(0, 0);
+      int byY = (pa.dy * screenH).compareTo(pb.dy * screenH);
+      if(byY != 0) {
+        return byY;
+      }
+      return (pa.dx * screenW).compareTo(pb.dx * screenW);
+    });
+    // tiles whose tops are within half a tile of the row's first tile stay on
+    // that row, then that row is ordered left to right
+    List<List<String>> rows = [];
+    for(String code in codes) {
+      double y = (_positions[code] ?? const Offset(0, 0)).dy * screenH;
+      if(rows.isEmpty) {
+        rows.add([code]);
+        continue;
+      }
+      double anchor = (_positions[rows.last.first] ?? const Offset(0, 0)).dy * screenH;
+      if((y - anchor).abs() > rowBand) {
+        rows.add([code]);
+      }
+      else {
+        rows.last.add(code);
+      }
+    }
+    for(List<String> row in rows) {
+      row.sort((String a, String b) {
+        double xa = (_positions[a] ?? const Offset(0, 0)).dx * screenW;
+        double xb = (_positions[b] ?? const Offset(0, 0)).dx * screenW;
+        return xa.compareTo(xb);
+      });
+    }
+    setState(() {
+      _positions.addAll(_rowPositions(rows.expand((List<String> row) => row)));
+    });
     _savePositions();
   }
 
@@ -625,6 +677,7 @@ class InstrumentListState extends State<InstrumentList> {
                     "You may drag any tile to move it anywhere on the screen.\n"
                     "Use Lock Tiles to prevent accidentally moving tiles, and Unlock Tiles to move them again.\n"
                     "Each tile is listed in this menu: tap + to show it, or - to hide it.\n"
+                    "Use Rearrange to line up the tiles that are showing into even rows.\n"
                     "Use Reset Layout to restore the default tiles and positions.\n\n"
                     "Available Tiles:\n"
                     "GS  - Ground speed.\n"
@@ -673,6 +726,11 @@ class InstrumentListState extends State<InstrumentList> {
               child: Storage().settings.isInstrumentsLocked()
                   ? _menuRow(Icons.lock_open, "Unlock Tiles")
                   : _menuRow(Icons.lock_outline, "Lock Tiles"),
+            ),
+            DropdownItem(
+              value: "rearrange",
+              onTap: _rearrangeTiles,
+              child: _menuRow(Icons.view_agenda, "Rearrange"),
             ),
             DropdownItem(
               value: "3",

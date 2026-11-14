@@ -140,19 +140,6 @@ class AppSettings {
     return provider.getValue("key-gps-source-mode", defaultValue: "Auto") as String;
   }
 
-  void setChartsFolder(String folder) {
-    provider.setString("key-charts-folder", folder);
-  }
-
-  /// Saved chart folder. An empty setting returns [backup].
-  String getChartsFolder(String backup) {
-    final String folder = (provider.getValue("key-charts-folder", defaultValue: "") as String).trim();
-    if (folder.isEmpty) {
-      return backup;
-    }
-    return folder;
-  }
-
   void setUnits(String units) {
     provider.setString("key-units", units);
     _localUnits = units;

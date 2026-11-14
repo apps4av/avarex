@@ -1778,22 +1778,28 @@ class MapScreenState extends State<MapScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: Constants.buttonDecoration(context, Theme.of(context).cardColor.withValues(alpha: 0.8), radius: 12),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Text(time(0), style: small),
-        const SizedBox(width: 6),
-        for (int f = 0; f <= last; f++)
-          Container(
-            width: 20,
-            height: f == frame ? 8 : 5,
-            margin: const EdgeInsets.symmetric(horizontal: 1.5),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(4),
-              color: f == frame ? scheme.primary : (f < frame ? scheme.primary.withValues(alpha: 0.45) : scheme.onSurface.withValues(alpha: 0.2)),
+      // Scale the bars and times down together when the row is wider than the
+      // gap between the instrument menu and the right edge of the map.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Text(time(0), style: small),
+          const SizedBox(width: 6),
+          for (int f = 0; f <= last; f++)
+            Container(
+              width: 20,
+              height: f == frame ? 8 : 5,
+              margin: const EdgeInsets.symmetric(horizontal: 1.5),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(4),
+                color: f == frame ? scheme.primary : (f < frame ? scheme.primary.withValues(alpha: 0.45) : scheme.onSurface.withValues(alpha: 0.2)),
+              ),
             ),
-          ),
-        const SizedBox(width: 6),
-        Text(time(last), style: small),
-      ]),
+          const SizedBox(width: 6),
+          Text(time(last), style: small),
+        ]),
+      ),
     );
   }
 

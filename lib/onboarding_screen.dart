@@ -1,12 +1,9 @@
-import 'package:avaremp/utils/path_utils.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:avaremp/chart/chart.dart';
 import 'package:avaremp/chart/chart_download_dialog.dart';
 import 'package:avaremp/chart/download.dart';
 import 'package:avaremp/chart/download_screen.dart';
 import 'package:avaremp/legal/terms_of_use.dart';
 import 'package:avaremp/storage.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'main_screen.dart';
@@ -265,67 +262,6 @@ class OnBoardingScreenState extends State<OnBoardingScreen>
           ),
         ],
       ),
-    );
-  }
-
-  bool get _isDesktop {
-    if (kIsWeb) {
-      return false;
-    }
-    switch (defaultTargetPlatform) {
-      case TargetPlatform.linux:
-      case TargetPlatform.macOS:
-      case TargetPlatform.windows:
-        return true;
-      default:
-        return false;
-    }
-  }
-
-  Widget _buildChartsFolder() {
-    final String chosen = Storage().settings.getChartsFolder(Storage().dataDir);
-    final bool pending = !PathUtils.sameFilePath(chosen, Storage().dataDir);
-    return GestureDetector(
-      onTap: _browseChartsFolder,
-      child: _buildInfoCard(
-        icon: Icons.folder_open,
-        title: pending ? "Chart folder (restart to use)" : "Chart folder",
-        description: chosen,
-      ),
-    );
-  }
-
-  Future<void> _browseChartsFolder() async {
-    final String? picked = await FilePicker.getDirectoryPath(
-      dialogTitle: "Folder for charts",
-      initialDirectory: Storage().settings.getChartsFolder(Storage().dataDir),
-    );
-    if (picked == null || picked.isEmpty || !mounted) {
-      return;
-    }
-    if (PathUtils.sameFilePath(picked, Storage().settings.getChartsFolder(Storage().dataDir))) {
-      return;
-    }
-    Storage().settings.setChartsFolder(picked);
-    setState(() {});
-    if (!mounted) {
-      return;
-    }
-    await showDialog<void>(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text("Chart folder"),
-          content: const Text(
-              "Restart AvareX to download charts to this folder. Charts already downloaded stay in the previous folder."),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text("OK"),
-            ),
-          ],
-        );
-      },
     );
   }
 
@@ -721,7 +657,6 @@ class OnBoardingScreenState extends State<OnBoardingScreen>
                   ),
                 ),
               ),
-              if (_isDesktop) _buildChartsFolder(),
             ],
           ),
           image: _buildImage('download.png'),
