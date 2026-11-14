@@ -309,15 +309,23 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver { //
                               ],
                             ),
                           ),
-                          IconButton(
-                            icon: Icon(MdiIcons.exitToApp, color: Colors.white.withAlpha(200)),
-                            tooltip: "Show intro screens",
-                            onPressed: () {
-                              Storage().settings.setIntro(true);
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(builder: (_) => const OnBoardingScreen()),
-                              );
-                            },
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      // under the logo row so it has the full header width
+                      Row(
+                        children: [
+                          Icon(Icons.email_outlined, size: 14, color: Colors.white.withAlpha(220)),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: SelectableText(
+                              "apps4av-forum@googlegroups.com",
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Colors.white.withAlpha(220),
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -363,6 +371,26 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver { //
                       ),
                       _buildMenuItem(
                         context,
+                        icon: MdiIcons.checkboxMarkedOutline,
+                        title: "Check Lists",
+                        subtitle: "Pre-flight & procedures",
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.pushNamed(context, '/checklists');
+                        },
+                      ),
+                      _buildMenuItem(
+                        context,
+                        icon: MdiIcons.airplane,
+                        title: "Aircraft & Performance",
+                        subtitle: "Aircraft, W&B, takeoff, landing, cruise",
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.pushNamed(context, '/performance');
+                        },
+                      ),
+                      _buildMenuItem(
+                        context,
                         icon: Icons.view_in_ar_outlined,
                         title: "3D",
                         subtitle: "Airspace, terrain, and ADS-B traffic",
@@ -389,26 +417,6 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver { //
                         onTap: () {
                           Navigator.pop(context);
                           Navigator.pushNamed(context, '/pfd');
-                        },
-                      ),
-                      _buildMenuItem(
-                        context,
-                        icon: MdiIcons.checkboxMarkedOutline,
-                        title: "Check Lists",
-                        subtitle: "Pre-flight & procedures",
-                        onTap: () {
-                          Navigator.pop(context);
-                          Navigator.pushNamed(context, '/checklists');
-                        },
-                      ),
-                      _buildMenuItem(
-                        context,
-                        icon: MdiIcons.airplane,
-                        title: "Aircraft & Performance",
-                        subtitle: "Aircraft, W&B, takeoff, landing, cruise",
-                        onTap: () {
-                          Navigator.pop(context);
-                          Navigator.pushNamed(context, '/performance');
                         },
                       ),
                       const SizedBox(height: 8),
@@ -534,6 +542,18 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver { //
                             }
                           },
                         ),
+                      _buildMenuItem(
+                        context,
+                        icon: Icons.slideshow_outlined,
+                        title: "Intro",
+                        subtitle: "Show the introduction screens",
+                        onTap: () {
+                          Storage().settings.setIntro(true);
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(builder: (_) => const OnBoardingScreen()),
+                          );
+                        },
+                      ),
                     ],
                   ),
                 ),

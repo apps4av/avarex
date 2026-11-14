@@ -3,6 +3,7 @@ import 'package:avaremp/utils/elevation_tile_provider.dart';
 import 'package:avaremp/utils/image_utils.dart';
 import 'package:avaremp/utils/mbtiles_layer.dart';
 import 'package:avaremp/utils/path_utils.dart';
+import 'package:avaremp/utils/unit_conversion.dart';
 import 'package:avaremp/utils/toast.dart';
 import 'package:avaremp/cap/cap_grid_layer.dart';
 import 'package:avaremp/weather/ceiling_layer.dart';
@@ -1811,6 +1812,8 @@ class MapScreenState extends State<MapScreen> {
     final bool measuring = _ruler.isMeasuring();
     final bool rubberBanding = Storage().settings.isRubberBanding();
     final bool invertColors = Storage().settings.isInvertColors();
+    final bool day = Storage().settings.isLightMode();
+    final bool imperial = Storage().settings.getUnits() == "Imperial";
     return [
       _MapSetting(
         icon: MdiIcons.mathCompass,
@@ -1853,7 +1856,6 @@ class MapScreenState extends State<MapScreen> {
           Storage().toggleNorthUp();
         },
       ),
-      // last item in the list
       _MapSetting(
         icon: Icons.invert_colors,
         label: invertColors ? "Invert Colors On" : "Invert Colors Off",
@@ -1862,6 +1864,27 @@ class MapScreenState extends State<MapScreen> {
           setState(() {
             Storage().settings.setInvertColors(!invertColors);
           });
+        },
+      ),
+      _MapSetting(
+        icon: day ? Icons.light_mode : Icons.dark_mode,
+        label: day ? "Day" : "Night",
+        isOn: day,
+        onTap: () {
+          final bool light = !day;
+          Storage().settings.setLightMode(light);
+          Storage().themeNotifier.value = light ? ThemeData.light() : ThemeData.dark();
+          setState(() {});
+        },
+      ),
+      _MapSetting(
+        icon: Icons.straighten,
+        label: imperial ? "Statute Miles / MPH" : "Nautical Miles / Knots",
+        isOn: imperial,
+        onTap: () {
+          Storage().settings.setUnits(imperial ? "Maritime" : "Imperial");
+          Storage().units = UnitConversion(Storage().settings.getUnits());
+          setState(() {});
         },
       ),
     ];

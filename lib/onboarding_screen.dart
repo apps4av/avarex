@@ -1,11 +1,12 @@
+import 'package:avaremp/utils/path_utils.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:avaremp/chart/chart.dart';
 import 'package:avaremp/chart/chart_download_dialog.dart';
 import 'package:avaremp/chart/download.dart';
 import 'package:avaremp/chart/download_screen.dart';
 import 'package:avaremp/legal/terms_of_use.dart';
-import 'package:avaremp/plan/plan_lmfs.dart';
 import 'package:avaremp/storage.dart';
-import 'package:avaremp/utils/unit_conversion.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'main_screen.dart';
@@ -22,7 +23,6 @@ class OnBoardingScreen extends StatefulWidget {
 class OnBoardingScreenState extends State<OnBoardingScreen>
     with SingleTickerProviderStateMixin {
   final _introKey = GlobalKey<IntroductionScreenState>();
-  bool _visibleRegister = false;
   // Index of the "Databases and Maps" page in the pages list below.
   static const int _databasesPageIndex = 3;
   // Ensures the automatic region download is attempted only once per session.
@@ -189,7 +189,8 @@ class OnBoardingScreenState extends State<OnBoardingScreen>
   Widget _buildInfoCard(
       {required IconData icon,
       required String title,
-      required String description}) {
+      required String description,
+      Widget? footer}) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -226,6 +227,7 @@ class OnBoardingScreenState extends State<OnBoardingScreen>
                   style: TextStyle(
                       fontSize: 13, color: Colors.white.withAlpha(200)),
                 ),
+                if (footer != null) footer,
               ],
             ),
           ),
@@ -266,10 +268,70 @@ class OnBoardingScreenState extends State<OnBoardingScreen>
     );
   }
 
+  bool get _isDesktop {
+    if (kIsWeb) {
+      return false;
+    }
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.linux:
+      case TargetPlatform.macOS:
+      case TargetPlatform.windows:
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  Widget _buildChartsFolder() {
+    final String chosen = Storage().settings.getChartsFolder(Storage().dataDir);
+    final bool pending = !PathUtils.sameFilePath(chosen, Storage().dataDir);
+    return GestureDetector(
+      onTap: _browseChartsFolder,
+      child: _buildInfoCard(
+        icon: Icons.folder_open,
+        title: pending ? "Chart folder (restart to use)" : "Chart folder",
+        description: chosen,
+      ),
+    );
+  }
+
+  Future<void> _browseChartsFolder() async {
+    final String? picked = await FilePicker.getDirectoryPath(
+      dialogTitle: "Folder for charts",
+      initialDirectory: Storage().settings.getChartsFolder(Storage().dataDir),
+    );
+    if (picked == null || picked.isEmpty || !mounted) {
+      return;
+    }
+    if (PathUtils.sameFilePath(picked, Storage().settings.getChartsFolder(Storage().dataDir))) {
+      return;
+    }
+    Storage().settings.setChartsFolder(picked);
+    setState(() {});
+    if (!mounted) {
+      return;
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text("Chart folder"),
+          content: const Text(
+              "Restart AvareX to download charts to this folder. Charts already downloaded stay in the previous folder."),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text("OK"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     bool signed = Storage().settings.isSigned();
-    String email = Storage().settings.getEmail();
     const bodyStyle = TextStyle(fontSize: 17.0, height: 1.4);
 
     const pageDecoration = PageDecoration(
@@ -544,7 +606,6 @@ class OnBoardingScreenState extends State<OnBoardingScreen>
                         onTap: () {
                           setState(() {
                             Storage().settings.setSign(true);
-                            Storage().settings.setEmail(email);
                           });
                         },
                         child: Padding(
@@ -631,156 +692,6 @@ class OnBoardingScreenState extends State<OnBoardingScreen>
                   textAlign: TextAlign.center,
                 ),
               ),
-              const SizedBox(height: 24),
-
-              // Theme selection card
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white.withAlpha(25),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white.withAlpha(40)),
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Icon(Icons.brightness_6, color: Colors.yellow.shade300),
-                        const SizedBox(width: 8),
-                        const Text(
-                          "Display Theme",
-                          style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                              color: Colors.white),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.dark_mode,
-                            color: !Storage().settings.isLightMode()
-                                ? Colors.yellow
-                                : Colors.white54),
-                        const SizedBox(width: 8),
-                        const Text("Night",
-                            style: TextStyle(color: Colors.white)),
-                        Switch(
-                          value: Storage().settings.isLightMode(),
-                          activeThumbColor: Colors.yellow,
-                          onChanged: (value) {
-                            setState(() {
-                              Storage().settings.setLightMode(
-                                  !Storage().settings.isLightMode());
-                              Storage().themeNotifier.value =
-                                  Storage().settings.isLightMode()
-                                      ? ThemeData.light()
-                                      : ThemeData.dark();
-                            });
-                          },
-                        ),
-                        const Text("Day",
-                            style: TextStyle(color: Colors.white)),
-                        const SizedBox(width: 8),
-                        Icon(Icons.light_mode,
-                            color: Storage().settings.isLightMode()
-                                ? Colors.yellow
-                                : Colors.white54),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Units selection card
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white.withAlpha(25),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white.withAlpha(40)),
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Icon(Icons.straighten, color: Colors.yellow.shade300),
-                        const SizedBox(width: 8),
-                        const Text(
-                          "Measurement Units",
-                          style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                              color: Colors.white),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Column(
-                          children: [
-                            Text(
-                              "NM / Knots",
-                              style: TextStyle(
-                                color:
-                                    Storage().settings.getUnits() != "Imperial"
-                                        ? Colors.yellow
-                                        : Colors.white54,
-                                fontWeight:
-                                    Storage().settings.getUnits() != "Imperial"
-                                        ? FontWeight.bold
-                                        : FontWeight.normal,
-                              ),
-                            ),
-                            Text("(Maritime)",
-                                style: TextStyle(
-                                    fontSize: 10, color: Colors.white54)),
-                          ],
-                        ),
-                        Switch(
-                          value: Storage().settings.getUnits() == "Imperial",
-                          activeThumbColor: Colors.yellow,
-                          onChanged: (value) {
-                            setState(() {
-                              Storage()
-                                  .settings
-                                  .setUnits(value ? "Imperial" : "Maritime");
-                              Storage().units =
-                                  UnitConversion(Storage().settings.getUnits());
-                            });
-                          },
-                        ),
-                        Column(
-                          children: [
-                            Text(
-                              "SM / MPH",
-                              style: TextStyle(
-                                color:
-                                    Storage().settings.getUnits() == "Imperial"
-                                        ? Colors.yellow
-                                        : Colors.white54,
-                                fontWeight:
-                                    Storage().settings.getUnits() == "Imperial"
-                                        ? FontWeight.bold
-                                        : FontWeight.normal,
-                              ),
-                            ),
-                            Text("(Imperial)",
-                                style: TextStyle(
-                                    fontSize: 10, color: Colors.white54)),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
             ],
           ),
           image: _buildFullscreenImage('intro.png'),
@@ -796,16 +707,21 @@ class OnBoardingScreenState extends State<OnBoardingScreen>
                 title: "Downloading Your Region",
                 description:
                     "AvareX automatically downloads the databases plus the Sectional, Plates, and CSUP for your current GPS region whenever any of them are missing. You can add more regions later from the Download screen.",
-              ),
-              const SizedBox(height: 12),
-              TextButton.icon(
-                onPressed: () => Navigator.pushNamed(context, "/download"),
-                icon: const Icon(Icons.tune, color: Colors.white),
-                label: const Text(
-                  "Choose Manually",
-                  style: TextStyle(color: Colors.white),
+                footer: TextButton.icon(
+                  onPressed: () => Navigator.pushNamed(context, "/download"),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.only(top: 8),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  icon: const Icon(Icons.tune, color: Colors.white, size: 18),
+                  label: const Text(
+                    "Choose Manually",
+                    style: TextStyle(color: Colors.white),
+                  ),
                 ),
               ),
+              if (_isDesktop) _buildChartsFolder(),
             ],
           ),
           image: _buildImage('download.png'),
@@ -857,127 +773,6 @@ class OnBoardingScreenState extends State<OnBoardingScreen>
                 ),
               ],
             ),
-          ),
-          decoration: pageDecoration,
-        ),
-        PageViewModel(
-          title: "File Flight Plans",
-          bodyWidget: Column(
-            children: [
-              _buildInfoCard(
-                icon: Icons.flight_takeoff,
-                title: "FAA Flight Plans (Optional)",
-                description:
-                    "Register to file flight plans with the FAA via 1800wxbrief.com. Use the same email you use at 1800wxbrief.com.",
-              ),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white.withAlpha(20),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  children: [
-                    TextFormField(
-                      onChanged: (value) {
-                        email = value;
-                      },
-                      keyboardType: TextInputType.emailAddress,
-                      controller: TextEditingController()..text = email,
-                      style: const TextStyle(color: Colors.white),
-                      decoration: InputDecoration(
-                        border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8)),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide:
-                              BorderSide(color: Colors.white.withAlpha(100)),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: Colors.yellow),
-                        ),
-                        labelStyle: const TextStyle(color: Colors.yellow),
-                        labelText: '1800wxbrief.com Email',
-                        prefixIcon:
-                            const Icon(Icons.email, color: Colors.white54),
-                        filled: true,
-                        fillColor: Colors.white.withAlpha(10),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    if (Storage().settings.getEmail().isEmpty)
-                      ElevatedButton.icon(
-                        onPressed: () {
-                          LmfsInterface interface = LmfsInterface();
-                          setState(() {
-                            _visibleRegister = true;
-                          });
-                          interface.register(email).then((value) {
-                            Storage().settings.setEmail(email);
-                            setState(() {
-                              _visibleRegister = false;
-                            });
-                          });
-                        },
-                        icon: const Icon(Icons.person_add),
-                        label: const Text("Register"),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 24, vertical: 12),
-                        ),
-                      ),
-                    if (Storage().settings.getEmail().isNotEmpty)
-                      Column(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: Colors.green.withAlpha(60),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: const [
-                                Icon(Icons.check_circle,
-                                    color: Colors.green, size: 18),
-                                SizedBox(width: 8),
-                                Text("Registered",
-                                    style: TextStyle(color: Colors.white)),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          TextButton(
-                            onPressed: () {
-                              LmfsInterface interface = LmfsInterface();
-                              setState(() {
-                                _visibleRegister = true;
-                              });
-                              interface.unregister(email).then((value) {
-                                Storage().settings.setEmail("");
-                                setState(() {
-                                  _visibleRegister = false;
-                                });
-                              });
-                            },
-                            child: const Text("Unregister",
-                                style: TextStyle(color: Colors.yellow)),
-                          ),
-                        ],
-                      ),
-                    if (_visibleRegister)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 12),
-                        child: CircularProgressIndicator(color: Colors.yellow),
-                      ),
-                  ],
-                ),
-              ),
-            ],
           ),
           decoration: pageDecoration,
         ),

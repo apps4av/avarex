@@ -323,13 +323,13 @@ class _LightningPainter extends CustomPainter {
       final Color color;
       final double width;
       if (ageMin <= 2) {
-        color = const Color(0xFFFFF59D);
+        color = const Color(0xFFE1BEE7);
         width = 2.4;
       } else if (ageMin <= 5) {
-        color = const Color(0xFFFFD600);
+        color = const Color(0xFFBA68C8);
         width = 1.9;
       } else {
-        color = const Color(0xCCFF9100);
+        color = const Color(0xCC8E24AA);
         width = 1.5;
       }
       // A jagged path from the ground up, the same shape for the same flash.
@@ -558,9 +558,9 @@ class _WeatherKeysState extends State<_WeatherKeys> {
       Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _swatch(scheme, 0xFFF59D, '< 2 min'),
-          _swatch(scheme, 0xFFD600, '2-5'),
-          _swatch(scheme, 0xFF9100, '5-10'),
+          _swatch(scheme, 0xE1BEE7, '< 2 min'),
+          _swatch(scheme, 0xBA68C8, '2-5'),
+          _swatch(scheme, 0x8E24AA, '5-10'),
         ],
       ),
       _note(scheme, 'Position only: no height'),

@@ -23,6 +23,8 @@ This manual documents all features in the current AvareX app, including:
 - Changed the radar progress bar to a timeline with the start and end times, next to the instrument tiles menu.
 - Moved the altitude slider above the `Layers` button and show the current altitude above it.
 - Changed the `CSUP` tab icon to the text `CS`.
+- Changed the lightning in 3D Weather to purple.
+- Moved `Check Lists` and `Aircraft & Performance` up in the `MAP` menu, under `Write a Note`.
 - Fixed the `PLATE` tab showing no plates when the airport businesses lookup fails.
 
 **0.0.146**
@@ -238,8 +240,7 @@ On first run, complete onboarding pages (titles match the screens):
 4. **Databases and Maps**: AvareX **automatically** downloads what is missing for your current GPS region — the **DatabasesX** package plus the region's **Sectional**, **Plates**, **CSUP**, and **Elevation** — in one blocking step. Nothing to tap. Use **Choose Manually** to open the full `Download` screen if you want to pick specific data.
 5. **Keep Warnings in Check**: when the red warning icon appears, tap it for troubleshooting.
 6. **Optimize Performance**: turn off unused map layers (layers icon on the MAP screen) for best performance.
-7. **File Flight Plans** (optional): enter the same email you use at 1800wxbrief.com to register for FAA flight-plan workflows.
-8. **Join the Community**: Apps4Av forum at `https://groups.google.com/g/apps4av-forum`.
+7. **Join the Community**: Apps4Av forum at `https://groups.google.com/g/apps4av-forum`.
 
 You can reopen onboarding later from the drawer header icon (`Show intro screens`).
 
@@ -287,7 +288,7 @@ After onboarding, the app opens to `MainScreen` with:
 Open from MAP with **Menu** button (bottom-left). Items are grouped by section headers:
 
 - **DATA**: `Download` (Charts & databases), `Documents` (Weather, manuals, notes, tracks)
-- **FLIGHT**: `Write a Note`, `3D`, `3D Weather`, `PFD`, `Check Lists`, `Aircraft & Performance`
+- **FLIGHT**: `Write a Note`, `Check Lists`, `Aircraft & Performance`, `3D`, `3D Weather`, `PFD`
 - **RECORDS**: `Log Book`
 - **INTERNET** (iOS/Android/Windows/macOS): `Account` (Sign in, profile, sign out), `Backup/Sync`, `Community` (unread notifications bell), `Scheduler`, and `Flight Intelligence` (iOS/Android only; Pro)
 - **CONNECTIVITY**: `Link` (share the active plan with other AvareX devices on the same Wi-Fi). `IO` (Android only; Bluetooth & connections)
@@ -1298,7 +1299,7 @@ Same view as the destination popup `3D` tab, centered on the aircraft, without t
 - **TFR**: when the `TFR` filter is on, red if in effect and brown if later. `AGL` is height above the terrain, and the picture grows to include that ground. `MSL` is a fixed altitude, and the floor still sits on the ground when the terrain is higher. A floor above the picture, such as 15,000–17,999 ft MSL, is a dashed outline at the top of the scale with arrows pointing up. The map marker text uses the same `AGL` or `MSL` label
 - **Game TFR**: when the `Game` filter is on, an orange 3 NM cylinder from the surface to 3000 ft above the ground
 - **Filters**: `B`, `C`, `D`, `SUA`, `TFR`, `Game`, `Plan`, `Obstacles`, and `Terrain` show or hide those parts. `SUA` is restricted, warning, prohibited, and MOA. The filters alone decide what is drawn. The map layer settings do not affect this view
-- **Build Lightning**: flashes from the last 10 minutes, from the GOES lightning mapper (GOES-East east of 105°W, GOES-West west of it). Each flash is a bright jagged bolt standing on the ground. The mapper reports where and when, not how high, so every bolt is drawn up to 15,000 ft or the top of the box. Newest flashes are white, then yellow, then orange as they age. The key at the top right shows the satellite, the flash count, and `Built 1542Z  rebuild in 7 min`. A build downloads about 30 small files, around 6 MB, and is good for 10 minutes like radar
+- **Build Lightning**: flashes from the last 10 minutes, from the GOES lightning mapper (GOES-East east of 105°W, GOES-West west of it). Each flash is a bright jagged bolt standing on the ground. The mapper reports where and when, not how high, so every bolt is drawn up to 15,000 ft or the top of the box. Newest flashes are light purple, then medium purple, then dark purple as they age. The key at the top right shows the satellite, the flash count, and `Built 1542Z  rebuild in 7 min`. A build downloads about 30 small files, around 6 MB, and is good for 10 minutes like radar
 - **Build Icing**: the NOAA in-flight icing forecast (IFI), from the 3 km hourly grid, every 1000 ft from 1,000 to 30,000 ft within 60 NM. The key shows the forecast hour (`NOAA IFI  valid 1500Z`). Colors: pale teal is trace, teal is light, violet is moderate, and magenta is heavy. The `Ice` menu next to it sets the weakest severity shown: `Trace+`, `Light+` (the default), or `Moderate+`. A build downloads only those altitudes, a few MB, and is good for 60 minutes because the forecast is hourly
 - **Build Turbulence**: the NOAA graphical turbulence guidance (GTG), the eddy dissipation rate (EDR) at 11 altitudes from 1,000 to 30,000 ft, blended between them, within 60 NM. Contiguous US only. The key shows the forecast hour (`NOAA GTG  valid 1500Z`). Colors: amber is light (EDR 0.15), orange is moderate (0.30), and dark red is severe (0.50). The `Turb` menu sets the weakest level shown, `Light+` (the default), `Moderate+`, or `Severe+`. The thresholds are for a medium airliner, so a small aircraft feels the same EDR more strongly. A build downloads about 10 MB, so use Wi-Fi, and is good for 60 minutes
 - **Rebuild**: when a build runs out, its layer hides, its button changes to `Rebuild Lightning`, `Rebuild Icing`, or `Rebuild Turbulence`, and a red note says it is old. Pressing a build button always downloads fresh data. If a layer cannot load, the note says why. Icing and turbulence are for the continental US only
@@ -1956,7 +1957,7 @@ Alternative add methods (used after the plan exists):
 
 ### UC-06: File a flight plan with the FAA
 
-Prereq: set your 1800wxbrief-compatible email in onboarding.
+Prereq: register your 1800wxbrief.com email under `PLAN → Brief & File`.
 
 1. Build/verify your route in `PLAN` (see UC-04).
 2. Open `PLAN → Brief & File`.

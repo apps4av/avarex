@@ -222,7 +222,7 @@ class LmfsPlanList {
 
 class LmfsInterface {
   static const String missingAccountMessage =
-      "Set 1800wxbrief.com account in the app introduction screen.";
+      "Register your 1800wxbrief.com email under Plan, Brief & File.";
   static const String _avareLmfsUrl = "https://www.apps4av.org/site/lmfs.php";
   static const String _avareRegisterUrl = "https://www.apps4av.org/site/register.php";
   static const String _avareUnregisterUrl = "https://www.apps4av.org/site/unregister.php";

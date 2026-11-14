@@ -49,9 +49,121 @@ class PlanFileWidgetState extends State<PlanFileWidget> {
   String _remarks = "";
 
   bool _sending = false;
+  bool _registering = false;
+  final TextEditingController _emailController = TextEditingController();
   String _error = Storage().settings.getEmail().isEmpty ? LmfsInterface.missingAccountMessage : "Using 1800wxbrief.com account '${Storage().settings.getEmail()}'";
   Color? _errorColor;
   List<Aircraft>? _aircraft;
+
+  @override
+  void initState() {
+    super.initState();
+    _emailController.text = Storage().settings.getEmail();
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _register() async {
+    final String email = _emailController.text.trim();
+    if (email.isEmpty) {
+      return;
+    }
+    final LmfsInterface interface = LmfsInterface();
+    setState(() {
+      _registering = true;
+    });
+    await interface.register(email);
+    Storage().settings.setEmail(email);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _registering = false;
+      _error = "Using 1800wxbrief.com account '$email'";
+      _errorColor = null;
+    });
+  }
+
+  Future<void> _unregister() async {
+    final String email = Storage().settings.getEmail();
+    final LmfsInterface interface = LmfsInterface();
+    setState(() {
+      _registering = true;
+    });
+    await interface.unregister(email);
+    Storage().settings.setEmail("");
+    _emailController.text = "";
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _registering = false;
+      _error = LmfsInterface.missingAccountMessage;
+    });
+  }
+
+  Widget _registerForm() {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          children: [
+            const Text(
+              "Register to file flight plans with the FAA via 1800wxbrief.com. Use the same email you use at 1800wxbrief.com.",
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                labelText: "1800wxbrief.com Email",
+                prefixIcon: Icon(Icons.email),
+              ),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              onPressed: _registering ? null : _register,
+              icon: const Icon(Icons.person_add),
+              label: const Text("Register"),
+            ),
+            if (_registering)
+              const Padding(
+                padding: EdgeInsets.only(top: 12),
+                child: CircularProgressIndicator(),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _accountBar() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 4, 0),
+      child: Row(
+        children: [
+          const Icon(Icons.check_circle, color: Colors.green, size: 18),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              "1800wxbrief.com: ${Storage().settings.getEmail()}",
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          TextButton(
+            onPressed: _registering ? null : _unregister,
+            child: const Text("Unregister"),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -108,12 +220,7 @@ class PlanFileWidgetState extends State<PlanFileWidget> {
     }
 
     if (Storage().settings.getEmail().isEmpty) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text(LmfsInterface.missingAccountMessage, textAlign: TextAlign.center),
-        ),
-      );
+      return _registerForm();
     }
 
     PlanRoute route = Storage().route;
@@ -126,6 +233,7 @@ class PlanFileWidgetState extends State<PlanFileWidget> {
 
     return Column(
       children: [
+        _accountBar(),
         Flexible(flex: 8, child:  GridView.count(
             primary: false,
             crossAxisSpacing: 10,
