@@ -1,4 +1,3 @@
-Added `Rearrange` to the instrument tiles menu. It lines the tiles that are showing into even rows.
-Moved `Day` / `Night` and distance units (`Nautical Miles / Knots` or `Statute Miles / MPH`) to `Map Settings`. The intro no longer asks for them.
-Register and unregister the 1800wxbrief.com email under `PLAN` → `Brief & File`. The intro no longer asks for it.
-Moved the intro screens to `MAP` → `Menu` → `Intro`. The menu header shows the forum email.
+Follow an X-Plane flight on the same Wi-Fi. Turn on `Broadcast to all mapping apps` and ownship, the PFD, and `Traffic` follow the sim.
+Fixed `FIND`, a long-press, and a hold so `MAP` moves to that place right away.
+Thank you for flying with AvareX. Send feedback at the Apps4Av forum.

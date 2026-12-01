@@ -15,6 +15,11 @@ This manual documents all features in the current AvareX app, including:
 
 ## AvareX Releases
 
+**0.0.149**
+
+- Follow an X-Plane flight on the same Wi-Fi. Turn on `Broadcast to all mapping apps` and ownship, the PFD, and `Traffic` follow the sim.
+- Fixed `FIND`, a long-press, and a hold so `MAP` moves to that place right away.
+
 **0.0.148**
 
 - Added `Rearrange` to the instrument tiles menu. It lines the tiles that are showing into even rows.
