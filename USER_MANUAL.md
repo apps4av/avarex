@@ -235,6 +235,7 @@ AvareX displays an in-app Terms of Use during onboarding. You must **Sign** befo
 - GPS can come from:
   - Internal device GPS
   - External ADS-B / GPS streams over **UDP ports 4000, 43211, 49002**
+  - X-Plane's mapping-app broadcast (position, attitude, and traffic) on UDP **49002**. See UC-29.
   - External Bluetooth stream (Android IO screen)
 
 ### 1.3 First-run onboarding checklist
@@ -1733,6 +1734,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 - After the last GPS, ADS-B, or NMEA fix, ownship heading, speed, altitude, and position keep coasting until the **No GPS lock** warning (60 seconds with no fix from either source) so the aircraft symbol does not jump or spin at rest or during a brief signal loss. When that warning appears, coasting stops and ownship freezes.
 - Flight status tracks taxi/airborne transitions and accumulates flight time.
 - External autopilot/NMEA sentence output is generated continuously while app is running and IO connection exists.
+- X-Plane's mapping-app broadcast on UDP `49002` is an external GPS source. See UC-29.
 - Track recording continues while Tracks layer is enabled; saves to KML when layer is turned off.
 
 ---
@@ -1787,6 +1789,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Logbook statistics | `MAP → Menu → Log Book → Details` |
 | Currency status | `MAP → Menu → Log Book → Details` (currency card) |
 | Bluetooth pairing/connection | `MAP → Menu → IO` (Android) |
+| Follow an X-Plane session | Same Wi-Fi; X-Plane `Settings → Network` → broadcast to all mapping apps. See UC-29 |
 | Share the plan with other AvareX devices | `MAP → Menu → Link` |
 | Check ADS-B receiver status | `MAP → ADSB instrument tile` (movable; tap opens ADS-B Status screen) |
 | Enable Stratus 3 Open ADS-B Mode | `MAP → ADSB instrument tile → antenna icon (top-right)` |
@@ -2337,6 +2340,23 @@ The navigation log gives you per-leg headings, magnetic variation, wind correcti
 6. Use **D** to call on the CTAF or UNICOM shown, or on `121.5`, and set the transponder to `7700`.
 7. Tap `EXIT` and confirm to return to the normal map.
 
+### UC-29: Follow an X-Plane session
+
+X-Plane 10.11 and later can drive ownship, the PFD, and traffic without an iPad address stored in the sim. AvareX reads the text X-Plane broadcasts for mapping apps.
+
+1. Join the iPad and the simulator computer to the same Wi-Fi.
+2. **iOS**: allow **Local Network** for AvareX (`Settings → Privacy & Security → Local Network → AvareX`). Force-quit AvareX and open it again if you just turned that on.
+3. Start a flight in X-Plane. The sim does not transmit until a flight is running.
+4. Open `Settings → Network`. Expand **iPhone & iPad** (some X-Plane 12 builds label this **iPhone, iPad, and External Apps**).
+5. Turn on **Broadcast to all mapping apps** (older builds say **Broadcast to all copies of ForeFlight**).
+6. Open AvareX on `MAP`. Leave the GPS source on `Auto`. Ownship follows the sim.
+7. Turn the `Traffic` layer on to see the other aircraft X-Plane is sending.
+8. Open `MAP → Menu → PFD` for pitch, roll, and heading.
+
+Quit other EFB apps on the iPad if ownship never moves. They listen on the same UDP port.
+
+If that broadcast checkbox is missing and you can change the sim's settings, add an **Xavion or FlyQ** connection aimed at the iPad's IP and set its port to `4000`. That path sends GDL90 instead.
+
 ---
 
 ## 16) Resources and Support
@@ -2462,8 +2482,9 @@ If the IFD has an ADS-B receiver, AvareX also picks up its **Capstone** ADS-B tr
 
 ### FAQ-12: Can I use AvareX with X-Plane/simulator feeds?
 
-- AvareX accepts external NMEA/GDL90-like streams via UDP listener ports (4000, 43211, 49002).
-- For simulator setups, configure simulator/network output accordingly.
+- Yes. On the same Wi-Fi, turn on X-Plane's **Broadcast to all mapping apps**. AvareX reads that feed on UDP `49002` (position, attitude, and traffic). No iPad IP is entered in the sim. Steps are in UC-29.
+- AvareX also accepts NMEA and GDL90 on UDP `4000`, `43211`, and `49002`. An **Xavion or FlyQ** connection aimed at the iPad, port `4000`, is the GDL90 path.
+- **iOS**: allow **Local Network** for AvareX, or the broadcast never arrives. See FAQ-16.
 - Source thread:  
   `https://groups.google.com/g/apps4av-forum/c/QOfnQ-pkT0w`
 
@@ -2511,6 +2532,6 @@ Notes:
 - This setting is per-app and per-device; each iPhone and iPad must be configured separately.
 - A factory reset of network settings or "Reset Location & Privacy" will clear this — you'll need to re-enable it.
 - This does not affect Android. Android handles Wi-Fi UDP without an extra runtime permission, which is why the same Stratux works fine with AVARE on Android.
-- AvareX always listens on UDP `4000` (Stratux/Stratus/Echo GDL90, and Avidyne IFD Capstone), `43211` (ForeFlight), and `49002` (X-Plane). There is no port to configure inside the app — if data is reaching the phone over Wi-Fi and Local Network is allowed, AvareX will pick it up.
+- AvareX always listens on UDP `4000` (Stratux/Stratus/Echo GDL90, and Avidyne IFD Capstone), `43211` (ForeFlight), and `49002` (X-Plane's mapping-app broadcast, plus NMEA and GDL90). There is no port to configure inside the app — if data is reaching the phone over Wi-Fi and Local Network is allowed, AvareX will pick it up.
 
 ---

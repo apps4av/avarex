@@ -330,7 +330,7 @@ class OnBoardingScreenState extends State<OnBoardingScreen>
                 const SizedBox(height: 12),
                 _buildGpsOption("1", "Grant GPS permissions to the app"),
                 _buildGpsOption("2",
-                    "External GPS/ADS-B via UDP port 4000, 43211, or 49002"),
+                    "External GPS/ADS-B, or X-Plane, via UDP port 4000, 43211, or 49002"),
                 _buildGpsOption("3",
                     "Tap SRC to cycle: Auto → Internal (green) → External (blue)"),
               ],

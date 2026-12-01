@@ -24,6 +24,7 @@ class UdpReceiver {
             }
             Storage().nmeaBuffer.put(dg.data);
             Storage().gdl90Buffer.put(dg.data);
+            Storage().xPlaneFeedBuffer.put(dg.data);
           }
         });
         return socket;

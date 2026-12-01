@@ -55,7 +55,9 @@ import 'package:avaremp/destination/destination.dart';
 import 'chart/download_manager.dart';
 import 'instruments/flight_timer.dart';
 import 'gdl90/message.dart';
+import 'utils/geo_calculations.dart';
 import 'utils/geojson_parser.dart';
+import 'io/xplane_feed.dart';
 import 'io/gps.dart';
 import 'io/gps_kalman.dart';
 import 'nmea/nmea_buffer.dart';
@@ -237,6 +239,7 @@ class Storage {
 
   final Gdl90Buffer gdl90Buffer = Gdl90Buffer();
   final NmeaBuffer nmeaBuffer = NmeaBuffer();
+  final XPlaneFeedBuffer xPlaneFeedBuffer = XPlaneFeedBuffer();
 
   int _key = 1111;
 
@@ -381,6 +384,63 @@ class Storage {
         break;
       }
     }
+    // xplane
+    while(true) {
+      Uint8List? message;
+      try {
+        message = xPlaneFeedBuffer.get();
+      } catch (e, st) {
+        setException("X-Plane data error");
+        AppLog.logMessage("X-Plane data error: $e\n$st");
+        break;
+      }
+      if (null != message) {
+        try {
+          XPlaneFeedMessage? m = XPlaneFeed.buildMessage(message);
+          if(m != null && m is XPlaneFeedGps) {
+            // Skip external GPS data when Internal mode is selected
+            if (gpsSourceMode == "Internal") {
+              continue;
+            }
+            XPlaneFeedGps m0 = m;
+            // Device GPS is height above the ellipsoid. XGPS altitude is MSL,
+            // so put the geoid back on. The position pipeline subtracts it.
+            Position p = Position(longitude: m0.longitude, latitude: m0.latitude, timestamp: DateTime.timestamp(), accuracy: 0, altitude: m0.altitudeMslMeters + area.geoAltitude, altitudeAccuracy: 0, heading: m0.trackTrue, headingAccuracy: 0, speed: m0.groundSpeedMps, speedAccuracy: 0);
+            if(Gps.isPositionCloseToZero(p)) {
+              continue; // skip 0, 0 when GPS is not locked
+            }
+            int now = DateTime.now().millisecondsSinceEpoch;
+            _lastMsGpsSignal = now; // update time when GPS signal was last received
+            _lastMsExternalSignal = _lastMsGpsSignal; // start ignoring internal GPS
+            vSpeed = m0.verticalSpeedFpm(now);
+            airborne = m0.groundSpeedMps >= 10; // ~20 kt; a high-elevation ramp is still on the ground
+            _gpsStack.push(p);
+            tracks.add(p);
+            pfdData.speed = m0.groundSpeedKnots;
+            pfdData.altitude = m0.altitudeMslMeters * units.mToF;
+            pfdData.vsi = vSpeed;
+            // XATT is the heading source while it is arriving.
+            if (!pfdData.ahrsHeadingLive) {
+              pfdData.yaw = GeoCalculations.getMagneticHeading(m0.trackTrue, area.variation);
+              pfdData.lastHeadingMs = now;
+            }
+            pfdChange.value++;
+          }
+          else if(m is XPlaneFeedAttitude) {
+            m.apply();
+          }
+          else if(m is XPlaneFeedTraffic) {
+            m.apply();
+          }
+        } catch (e, st) {
+          setException("X-Plane parse error");
+          AppLog.logMessage("X-Plane parse error: $e\n$st");
+        }
+      }
+      else {
+        break;
+      }
+    }
   }
 
   void startIO() {
@@ -407,7 +467,8 @@ class Storage {
     }
 
     // GPS data receive
-    _udpReceiver.start([4000, 43211, 49002], [false, false, false]);
+    // 49002 is X-Plane's mapping-app broadcast (XGPS / XATT / XTRAFFIC).
+    _udpReceiver.start([4000, 43211, 49002], [false, false, true]);
 
     // Broadcast the Avidyne "AVISDK" trigger so any Avidyne IFD on the network
     // starts streaming its Capstone (GDL90) ADS-B data. That data arrives on
