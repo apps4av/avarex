@@ -951,8 +951,8 @@ class MapScreenState extends State<MapScreen> {
     lIndex = _layers.indexOf('Plate');
     opacity = _layersOpacity[lIndex];
     if (opacity > 0) {
-      layers.add( // plate layer
-        IgnorePointer(child: Opacity(opacity: opacity, child: ValueListenableBuilder<int>(
+      layers.add( // plate layer; invert the plate image only, same as the plate screen
+        IgnorePointer(child: Opacity(opacity: opacity, child: Constants.invertIfNeeded(ValueListenableBuilder<int>(
             valueListenable: Storage().plateChange,
             builder: (context, value, _) {
               return OverlayImageLayer(
@@ -972,7 +972,7 @@ class MapScreenState extends State<MapScreen> {
                 ],
               );
             }
-        ),
+        ), invertColors),
       )));
     }
 

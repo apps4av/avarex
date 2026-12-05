@@ -297,13 +297,20 @@ class CsupScreenState extends State<CsupScreen> {
                   }).toList(),
                   onChanged: (value) {
                     if (value != null && value.startsWith(pdfPrefix)) {
-                      // a PDF book opens on its own screen; the page on screen stays
+                      // A PDF book opens on its own screen; the page on screen stays.
+                      // The menu pops its route after this callback. Pushing now
+                      // puts the viewer on top of that route, and the pop removes it.
                       final String label = value.substring(pdfPrefix.length);
                       final String? path = data.pdfs[label];
                       if (path != null) {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(builder: (context) => PdfViewer(path, title: "CSUP $label")),
-                        );
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (!context.mounted) {
+                            return;
+                          }
+                          Navigator.of(context).push(
+                            MaterialPageRoute(builder: (context) => PdfViewer(path, title: "CSUP $label")),
+                          );
+                        });
                       }
                       return;
                     }
