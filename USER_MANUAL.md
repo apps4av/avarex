@@ -1310,7 +1310,7 @@ Same view as the destination popup `3D` tab, centered on the aircraft, without t
 - **Terrain**: downloaded Elevation tiles, brown, and red within 500 ft of altitude. Shelf floors sit on that surface instead of extending below it
 - **Airports**: each airport inside 25 NM is a runway diagram on the ground at the field. Pavement matches the AD tab, with the runway numbers at the ends. A surface Class B, C, or D airport still has its name
 - **Traffic**: ADS-B targets inside 25 NM, drawn as dots
-- **North**: a red arrow above the top of the altitude scale points north as the view turns, with an `N` past its head. It is on `3D` and `3D Weather`
+- **North**: a red crosshair above the top of the altitude scale. `N`, `E`, `S`, and `W` sit on the arms and turn with the view. It is on `3D` and `3D Weather`
 - **Plan**: the active plan at each leg's altitude, cyan behind, purple on the current leg, and grey ahead. The line leaves a departure airport at field elevation and arrives at a destination airport at field elevation
 - **Glide ring**: the map glide circle on the surface, and a cone from the aircraft down to it
 - **TFR**: when the `TFR` filter is on, red if in effect and brown if later. `AGL` is height above the terrain, and the picture grows to include that ground. `MSL` is a fixed altitude, and the floor still sits on the ground when the terrain is higher. A floor above the picture, such as 15,000–17,999 ft MSL, is a dashed outline at the top of the scale with arrows pointing up. The map marker text uses the same `AGL` or `MSL` label

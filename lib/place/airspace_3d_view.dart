@@ -1587,7 +1587,7 @@ class _AirspacePainter extends CustomPainter {
     }
 
     _drawGround(canvas, project, radius);
-    _drawAxis(canvas, size, project, radius, maxAlt);
+    _drawAxis(canvas, project, radius, maxAlt);
 
     final faces = <_Face>[];
     for (final shelf in scene.shelves) {
@@ -1628,6 +1628,7 @@ class _AirspacePainter extends CustomPainter {
       _drawGlide(canvas, project, maxAlt);
     }
     _drawTraffic(canvas, project, maxAlt);
+    _drawCompass(canvas, size, project, radius, maxAlt);
   }
 
   void _drawGround(Canvas canvas,
@@ -1809,12 +1810,8 @@ class _AirspacePainter extends CustomPainter {
     }
   }
 
-  void _drawAxis(
-      Canvas canvas,
-      Size size,
-      _Proj Function(double, double, double) project,
-      double radius,
-      double maxAlt) {
+  void _drawAxis(Canvas canvas, _Proj Function(double, double, double) project,
+      double radius, double maxAlt) {
     final paint = Paint()
       ..color = axisColor
       ..strokeWidth = 1.2;
@@ -1835,49 +1832,73 @@ class _AirspacePainter extends CustomPainter {
       _text(canvas, label, p.o + const Offset(-28, -6), axisColor, 10,
           FontWeight.w500);
     }
-    _drawNorthArrow(canvas, size, project, radius, maxAlt, top.o);
   }
 
-  /// A red arrow above the top of the altitude scale that points to north as the
-  /// view is turned, with an N past its head.
-  void _drawNorthArrow(
+  /// Screen direction of one cardinal. When that axis points straight at the
+  /// camera, use a perpendicular to the other axis so the letter still shows.
+  Offset _compassDir(Offset raw, Offset other, {required bool preferUp}) {
+    if (raw.distance >= 0.01) {
+      return raw / raw.distance;
+    }
+    if (other.distance < 0.01) {
+      return preferUp ? const Offset(0, -1) : const Offset(1, 0);
+    }
+    final unit = other / other.distance;
+    var perp = Offset(-unit.dy, unit.dx);
+    if (preferUp ? perp.dy > 0 : perp.dx < 0) {
+      perp = -perp;
+    }
+    return perp;
+  }
+
+  /// A red crosshair above the altitude scale. N, E, S, and W sit on the arms
+  /// and turn with the view. Drawn last so the box does not cover it.
+  void _drawCompass(
       Canvas canvas,
       Size size,
       _Proj Function(double, double, double) project,
       double radius,
-      double maxAlt,
-      Offset scaleTop) {
+      double maxAlt) {
     final from = project(-radius, -radius, maxAlt).o;
-    final ahead = project(-radius, -radius + 1, maxAlt).o;
-    var direction = ahead - from;
-    // North points straight at or away from the camera: the arrow has no length
-    // on the screen, so point it up and let the N say the rest.
-    final flat = direction.distance < 0.01;
-    direction = flat ? const Offset(0, -1) : direction / direction.distance;
+    final northRaw = project(-radius, -radius + 1, maxAlt).o - from;
+    final eastRaw = project(-radius + 1, -radius, maxAlt).o - from;
+    final north = _compassDir(northRaw, eastRaw, preferUp: true);
+    final east = _compassDir(eastRaw, northRaw, preferUp: false);
     const red = Color(0xFFE53935);
-    const length = 30.0;
-    // Above the scale, but kept on the screen when the scale is near the top.
-    final above = scaleTop + const Offset(0, -30);
-    final middle = Offset(above.dx.clamp(30.0, math.max(30.0, size.width - 30)),
-        above.dy.clamp(30.0, math.max(30.0, size.height - 30)));
-    final tail = middle - direction * (length / 2);
-    final head = tail + direction * length;
-    final side = Offset(-direction.dy, direction.dx);
+    const arm = 20.0;
+    const gap = 5.5;
+    const margin = 44.0;
+    final above = from + const Offset(0, -42);
+    final middle = Offset(
+        above.dx.clamp(margin, math.max(margin, size.width - margin)),
+        above.dy.clamp(margin, math.max(margin, size.height - margin)));
     final paint = Paint()
       ..color = red
-      ..strokeWidth = 3
+      ..strokeWidth = 2.6
       ..strokeCap = StrokeCap.round;
-    canvas.drawLine(tail, head - direction * 5, paint);
-    canvas.drawPath(
-        ui.Path()
-          ..moveTo(head.dx, head.dy)
-          ..lineTo((head - direction * 11 + side * 6).dx,
-              (head - direction * 11 + side * 6).dy)
-          ..lineTo((head - direction * 11 - side * 6).dx,
-              (head - direction * 11 - side * 6).dy)
-          ..close(),
-        Paint()..color = red);
-    _text(canvas, 'N', head + direction * 11, red, 14, FontWeight.w800);
+    void ray(Offset dir) {
+      canvas.drawLine(middle + dir * gap, middle + dir * arm, paint);
+    }
+
+    ray(north);
+    ray(east);
+    ray(-north);
+    ray(-east);
+    canvas.drawCircle(
+        middle,
+        3.2,
+        Paint()
+          ..color = red
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6);
+    void letter(Offset dir, String label) {
+      _text(canvas, label, middle + dir * (arm + 12), red, 14, FontWeight.w800);
+    }
+
+    letter(north, 'N');
+    letter(east, 'E');
+    letter(-north, 'S');
+    letter(-east, 'W');
   }
 
   bool _classOn(String cls) {
