@@ -70,6 +70,11 @@ class MapScreenState extends State<MapScreen> {
   LatLng? _previousPosition;
   bool _interacting = false;
   bool _rubberBanding = false;
+  // Crosses for the nearest chart places while a waypoint is being dragged.
+  final ValueNotifier<List<Destination>> _rubberBandPlaces = ValueNotifier(const []);
+  int _rubberBandQuery = 0;
+  DateTime _rubberBandQueriedAt = DateTime.fromMillisecondsSinceEpoch(0);
+  LatLng? _rubberBandQueryPoint;
   final Ruler _ruler = Ruler();
   final MBTilesLayerManager _mbtilesManager = MBTilesLayerManager();
   String _type = Storage().settings.getChartType();
@@ -233,8 +238,60 @@ class MapScreenState extends State<MapScreen> {
     Storage().tfr.change.removeListener(_tfrListen);
     Storage().geoParser.change.removeListener(_geoJsonListen);
     _previousPosition = null;
+    _rubberBandQuery++;
+    _rubberBandPlaces.dispose();
     _mbtilesManager.close();
     super.dispose();
+  }
+
+  /// Nearest chart places around the finger, drawn while rubber banding.
+  void _queryRubberBandPlaces(LatLng point) {
+    final DateTime now = DateTime.now();
+    final LatLng? previous = _rubberBandQueryPoint;
+    final bool recent = now.difference(_rubberBandQueriedAt).inMilliseconds < 150;
+    if (recent && previous != null) {
+      final double moved = (point.latitude - previous.latitude).abs() +
+          (point.longitude - previous.longitude).abs();
+      if (moved < 0.02) {
+        return;
+      }
+    }
+    _rubberBandQueriedAt = now;
+    _rubberBandQueryPoint = point;
+    final int query = ++_rubberBandQuery;
+    MainDatabaseHelper.db.findNear(point, largeArea: true).then((List<Destination> places) {
+      if (!mounted || query != _rubberBandQuery || !_rubberBanding) {
+        return;
+      }
+      final List<Destination> next = [
+        for (final Destination place in places)
+          if (place.type != Destination.typeGps) place,
+      ];
+      final List<Destination> shown = _rubberBandPlaces.value;
+      if (shown.length == next.length) {
+        bool same = true;
+        for (int i = 0; i < shown.length; i++) {
+          if (shown[i].locationID != next[i].locationID || shown[i].type != next[i].type) {
+            same = false;
+            break;
+          }
+        }
+        if (same) {
+          return;
+        }
+      }
+      _rubberBandPlaces.value = next;
+    });
+  }
+
+  void _clearRubberBandPlaces() {
+    _rubberBandQuery++;
+    _rubberBandQueryPoint = null;
+    _rubberBandQueriedAt = DateTime.fromMillisecondsSinceEpoch(0);
+    if (_rubberBandPlaces.value.isEmpty) {
+      return;
+    }
+    _rubberBandPlaces.value = const [];
   }
 
   // for measuring tape
@@ -1328,16 +1385,19 @@ class MapScreenState extends State<MapScreen> {
                                 if(_rubberBanding) { // start rubber banding
                                   LatLng l = _controller.camera.screenOffsetToLatLng(Offset(details.globalPosition.dx, details.globalPosition.dy));
                                   Storage().route.replaceDestination(index, l);
+                                  _queryRubberBandPlaces(l);
                                 }
                              },
                               onLongPressCancel: () {
                                 _rubberBanding = false;
+                                _clearRubberBandPlaces();
                               },
                               onLongPressStart: (details) {
                                 if(!Storage().settings.isRubberBanding()) {
                                   return;
                                 }
                                 _rubberBanding = true;
+                                _queryRubberBandPlaces(_controller.camera.screenOffsetToLatLng(Offset(details.globalPosition.dx, details.globalPosition.dy)));
                               },
                               onLongPressEnd: (details) {
                                 if(!Storage().settings.isRubberBanding()) {
@@ -1347,6 +1407,7 @@ class MapScreenState extends State<MapScreen> {
                                 LatLng l = _controller.camera.screenOffsetToLatLng(Offset(details.globalPosition.dx, details.globalPosition.dy));
                                 Storage().route.replaceDestinationFromDb(index, l);
                                 Storage().rubberBandChange.value++;
+                                _clearRubberBandPlaces();
                               },
                               child: DestinationFactory.getIcon(destinations[index].type, _rubberBanding ? Colors.red : Colors.white)) :
                           GestureDetector(
@@ -1371,6 +1432,7 @@ class MapScreenState extends State<MapScreen> {
                                 if(_rubberBanding) { // start rubber banding
                                   LatLng l = _controller.camera.screenOffsetToLatLng(Offset(details.globalPosition.dx, details.globalPosition.dy));
                                   Storage().route.replaceDestination(index, l);
+                                  _queryRubberBandPlaces(l);
                                 }
                               },
                               onLongPressCancel: () {
@@ -1378,12 +1440,14 @@ class MapScreenState extends State<MapScreen> {
                                   return;
                                 }
                                 _rubberBanding = false;
+                                _clearRubberBandPlaces();
                               },
                               onLongPressStart: (details) {
                                 if(!Storage().settings.isRubberBanding()) {
                                   return;
                                 }
                                 _rubberBanding = true;
+                                _queryRubberBandPlaces(_controller.camera.screenOffsetToLatLng(Offset(details.globalPosition.dx, details.globalPosition.dy)));
                               },
                               onLongPressEnd: (details) {
                                 if(!Storage().settings.isRubberBanding()) {
@@ -1393,6 +1457,7 @@ class MapScreenState extends State<MapScreen> {
                                 LatLng l = _controller.camera.screenOffsetToLatLng(Offset(details.globalPosition.dx, details.globalPosition.dy));
                                 Storage().route.replaceDestinationFromDb(index, l);
                                 Storage().rubberBandChange.value++;
+                                _clearRubberBandPlaces();
                               },
                               onTap: () {
                                 setState(() {
@@ -1416,6 +1481,29 @@ class MapScreenState extends State<MapScreen> {
           },
         ),
       ));
+
+      layers.add( // nearest places while a waypoint is dragged
+        IgnorePointer(child: ValueListenableBuilder<List<Destination>>(
+          valueListenable: _rubberBandPlaces,
+          builder: (context, places, _) {
+            return MarkerLayer(
+              markers: [
+                for (final Destination place in places)
+                  Marker(
+                    point: place.coordinate,
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
+                    child: Transform.rotate(
+                      angle: _northUp ? 0 : Storage().position.heading * pi / 180,
+                      child: const CustomPaint(painter: _RubberBandCrossPainter()),
+                    ),
+                  ),
+              ],
+            );
+          },
+        )),
+      );
 
       layers.add(
         // aircraft layer
@@ -2203,6 +2291,33 @@ class MapScreenState extends State<MapScreen> {
       // map is not ready; the saved center is used next time it is built
     }
   }
+}
+
+/// Plus-sign drawn at each nearby place while rubber banding.
+class _RubberBandCrossPainter extends CustomPainter {
+  const _RubberBandCrossPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint outline = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 6
+      ..strokeCap = StrokeCap.round;
+    final Paint mark = Paint()
+      ..color = Colors.black
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round;
+    final double cx = size.width / 2;
+    final double cy = size.height / 2;
+    const double arm = 14;
+    for (final Paint paint in [outline, mark]) {
+      canvas.drawLine(Offset(cx - arm, cy), Offset(cx + arm, cy), paint);
+      canvas.drawLine(Offset(cx, cy - arm), Offset(cx, cy + arm), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class Plane extends CustomPainter {

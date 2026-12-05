@@ -386,10 +386,14 @@ class MainDatabaseHelper {
     return(Destination(locationID: gps, type: Destination.typeGps, facilityName: Destination.typeGps, coordinate: point));
   }
 
-  Future<List<Destination>> findNear(LatLng point, {double factor = 0.001}) async {
+  // largeArea widens the search from about 2 nm to about 10 nm.
+  Future<List<Destination>> findNear(LatLng point, {double factor = 0.001, bool largeArea = false}) async {
     final db = await database;
     List<Destination> ret = [];
     if (db != null) {
+      if (largeArea) {
+        factor = 1 / 36; // (10 nm / 60 nm per degree) squared
+      }
       num corrFactor = pow(cos(point.latitude * pi / 180.0), 2);
       String asDistance = "((ARPLongitude - ${point
           .longitude}) * (ARPLongitude - ${point.longitude}) * ${corrFactor
