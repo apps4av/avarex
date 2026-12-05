@@ -15,6 +15,13 @@ This manual documents all features in the current AvareX app, including:
 
 ## AvareX Releases
 
+**0.0.150**
+
+- While rubber banding, crosses mark nearby airports, navaids, and fixes around the waypoint you are dragging.
+- Changed the 3D north mark to a red crosshair. `N`, `E`, `S`, and `W` sit on the arms and turn with the view.
+- `Invert Colors` also inverts the plate drawn on the map.
+- Fixed opening a regional CSUP book from the page list so the PDF stays on screen.
+
 **0.0.149**
 
 - Follow an X-Plane flight on the same Wi-Fi. Turn on `Broadcast to all mapping apps` and ownship, the PFD, and `Traffic` follow the sim.
@@ -366,7 +373,7 @@ Tap the gear icon in the bottom-right control row to open the `Map Settings` lis
 - **Rubber Banding On / Rubber Banding Off**: toggles dragging route waypoints directly on map.
 - **Audible Alerts On / Audible Alerts Off**: toggles audible alerts (traffic, GPWS, runway awareness).
 - **North Up / Track Up**: shows the current orientation mode; tap to switch. Tapping the **MT** instrument tile does the same thing. The tile is olive in track-up and the normal tile color in north-up.
-- **Invert Colors On / Invert Colors Off**: inverts the colors of the `Chart` and `Topo` map tiles (also on the Emergency map) and of the plate picture on the `PLATE` tab. Ownship, routes, terrain warnings, and other layers keep their normal colors. Off by default, and the choice is remembered.
+- **Invert Colors On / Invert Colors Off**: inverts the colors of the `Chart` and `Topo` map tiles (also on the Emergency map), of the plate picture on the `PLATE` tab, and of the plate drawn on the map. Ownship, routes, terrain warnings, and other layers keep their normal colors. Off by default, and the choice is remembered.
 - **Day / Night**: switches the app between light and dark. The choice is remembered.
 - **Nautical Miles / Knots** or **Statute Miles / MPH**: switches distance and speed units. The choice is remembered.
 
@@ -427,7 +434,7 @@ Layer list from settings (with per-layer opacity 0-100%):
 | **TFR** | Temporary flight restriction shapes/markers with time validity. Red=active, orange=future. |
 | **Game TFR** | Stadium / motor speedway TFRs (14 CFR 99.7): orange 3 NM rings and a stadium marker at NFL, MLB, NCAA Division I football, and major speedway venues. Applies when the event is in progress, SFC–3000 ft AGL. Tap a marker for the venue name. |
 | **Cameras** | FAA WeatherCams (weathercams.faa.gov) camera sites as a black camera icon at each site (grey if the site is in maintenance). Icons show at zoom level 10+. Needs internet; not on the web build. Tap an icon to open that site's latest picture from every camera. |
-| **Plate** | Georeferenced plate overlay on map (when loaded). |
+| **Plate** | Georeferenced plate overlay on map (when loaded). `Invert Colors` inverts this picture the same way as on the `PLATE` tab. |
 | **Traffic** | Avare-style simple traffic dots with a 1-minute projection line drawn in the direction of travel. Cyan circle (with black outline) for normal/proximate traffic, red circle (with black outline) for threat traffic (advisory or resolution alert). Each dot is annotated with the relative flight-level offset, vertical trend arrow, and callsign. Integrates with audible alerts. |
 | **Obstacles** (under Nav) | Obstacle markers (red squares) in your vicinity. |
 | **Tape** (under Nav) | Distance tape labels from ownship upward in NM. |
@@ -541,8 +548,9 @@ Alerts share the global **Audible Alerts** control (`MAP → Map Settings`) with
 ### 4.10 Rubber banding
 
 - Activate via `Rubber Banding Off` in the `Map Settings` popup (the row reads `Rubber Banding On` and is highlighted when active)
-- Long-press and drag waypoint icons to reposition
-- On release, snaps to nearest navaid/fix from database
+- Long-press a waypoint marker or its label and drag to reposition it. Airway and procedure waypoints do not move
+- While you drag, black crosses with a white outline mark nearby airports, seaplane bases, navaids, and fixes within about 10 NM of your finger. In track-up they turn with the map
+- On release, snaps to the nearest chart place when one is close, otherwise the waypoint stays where you let go, and the route is rebuilt
 - Must be explicitly enabled to prevent accidental edits
 
 ---
@@ -1928,8 +1936,8 @@ Use this to adjust waypoints graphically.
 1. Ensure your route has waypoints (`PLAN` tab or destination popup `+Plan`).
 2. Go to `MAP`.
 3. Tap the **gear** icon in the bottom-right controls, then tap `Rubber Banding Off` to enable it (the row changes to `Rubber Banding On` and is highlighted).
-4. Long-press a waypoint marker or label and drag to a new position.
-5. Release to snap/update from database lookup and rebuild route geometry.
+4. Long-press a waypoint marker or label and drag to a new position. Crosses mark nearby airports, navaids, and fixes as you drag.
+5. Release to snap to a nearby chart place, or keep the point you released, and rebuild the route.
 6. Turn rubber banding off when done to avoid accidental edits.
 
 ### UC-04: Build a flight plan from scratch (quick VFR workflow)
