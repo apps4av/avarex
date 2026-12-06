@@ -331,7 +331,7 @@ class Download {
 
   Future<void> _download(Chart chart, bool nextCycle, bool backupServer, Function(Chart, int)? callback) async {
 
-    String server = backupServer ? "https://avare.bubble.org/" : "http://www.apps4av.org/regions/";
+    String server = backupServer ? "https://avare.bubble.org/" : "https://www.apps4av.org/regions/";
     _cancelDownloadAndDelete = false;
     _chartDownloadCancelSendPort = null;
     _chartUnzipCancelSendPort = null;
