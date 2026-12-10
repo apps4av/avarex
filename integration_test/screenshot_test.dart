@@ -14,6 +14,7 @@ import 'dart:ui' as ui;
 import 'package:avaremp/data/main_database_helper.dart';
 import 'package:avaremp/data/user_database_helper.dart';
 import 'package:avaremp/destination/destination.dart';
+import 'package:avaremp/legal/terms_dialog.dart';
 import 'package:avaremp/main.dart';
 import 'package:avaremp/main_screen.dart';
 import 'package:avaremp/plan/plan_route.dart';
@@ -177,6 +178,8 @@ void main() {
     int savedPlanIndex = -1;
     int savedPlanDest = 0;
     String savedRouteEntry = '';
+    bool wasSigned = true;
+    bool wasIntro = false;
     try {
     // Initialize storage but keep existing user state (databases, signed flag).
     await Storage().init();
@@ -185,8 +188,10 @@ void main() {
     savedPlanIndex = Storage().settings.getActivePlanIndex();
     savedPlanDest = Storage().settings.getActivePlanDestinationIndex();
     savedRouteEntry = Storage().settings.getLastRouteEntry();
-    // Make sure we don't show the intro pages: capture them in a separate
-    // section below by toggling intro back on for a fresh widget tree.
+    // The first shot is the terms popup. Sign after that, then put the flag back.
+    wasSigned = Storage().settings.isSigned();
+    Storage().settings.setSign(false);
+    wasIntro = Storage().settings.showIntro();
     Storage().settings.setIntro(false);
 
     await tester.pumpWidget(RepaintBoundary(
@@ -200,6 +205,30 @@ void main() {
 
     Finder fab;
 
+    // Terms popup, shown on the map until the pilot signs.
+    fab = find.widgetWithText(FilledButton, 'I Agree & Sign');
+    if (tester.any(fab)) {
+      await _shot(tester, '35_terms_of_use');
+      final Finder policy = find.descendant(
+        of: find.byType(TermsDialog),
+        matching: find.byType(Scrollable),
+      );
+      for (int i = 0; i < 30; i++) {
+        if (tester.widget<FilledButton>(fab).onPressed != null) {
+          break;
+        }
+        if (tester.any(policy)) {
+          await tester.drag(policy, const Offset(0, -600));
+        }
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      if (tester.widget<FilledButton>(fab).onPressed != null) {
+        await tester.tap(fab);
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+    }
+    Storage().settings.setSign(true);
+
     // Sometimes a permissions / GPS toast appears — try to dismiss
     fab = find.byTooltip('Close');
     if (tester.any(fab)) {
@@ -208,7 +237,7 @@ void main() {
     }
 
     // ===========================================
-    // MAP tab (default screen after onboarding)
+    // MAP tab
     // ===========================================
     fab = find.byTooltip('View the maps and overlays');
     if (tester.any(fab)) {
@@ -362,7 +391,6 @@ void main() {
     await _shot(tester, '19_plan_tab_empty');
 
     await _press(tester, find.widgetWithText(TextButton, 'Create'), 'Create');
-    await _shot(tester, '21_plan_create');
 
     fab = find.ancestor(
         of: find.text('Route'), matching: find.byType(TextFormField));
@@ -388,7 +416,6 @@ void main() {
     await _closeOverlay(tester);
 
     await _press(tester, find.widgetWithText(TextButton, 'Load & Save'), 'Load & Save');
-    await _shot(tester, '20_plan_actions');
     await _shot(tester, '24_plan_actions_load_save');
 
     await _press(tester, find.widgetWithText(TextButton, 'Brief & File'), 'Brief & File');
@@ -510,17 +537,14 @@ void main() {
     Storage().currentPlate = savedPlate;
     Storage().lastPlateAirport = savedLastPlate;
 
-    // Back to MAP for final shot. The nav item sits under the plate, so use the bar callback.
-    MainScreenState.gotoMap();
-    await tester.pump(const Duration(milliseconds: 700));
-    await _shot(tester, '32_map_tab_final');
-
     debugPrint('Screenshot test complete. Output dir: ${_outDir.path}');
     await _mark('complete');
     } catch (e, st) {
       debugPrint('SCREENSHOT TEST ERROR: $e\n$st');
       await _mark('ERROR: $e\n$st');
     } finally {
+      Storage().settings.setSign(wasSigned);
+      Storage().settings.setIntro(wasIntro);
       final String? json = savedPlanJson;
       if (json != null) {
         await _restorePlan(

@@ -10,6 +10,7 @@ import 'package:avaremp/checklist/checklist.dart';
 import 'package:avaremp/wnb/wnb.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:avaremp/legal/terms_dialog.dart';
 import 'package:avaremp/main.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
@@ -49,84 +50,53 @@ void main() {
           late Finder fab;
 
           Future<void> signTest() async {
-                // Wait for onboarding to load (use pump, not pumpAndSettle due to bounce animation)
                 await tester.pump(const Duration(seconds: 2));
-                
-                // The sign button "I Agree & Sign" is below the viewport
-                // Scroll down using the IntroductionScreen's scrollable content
-                fab = find.text("I Agree & Sign");
-                
-                // Use a loop to scroll until button is in viewport (y < 550 for 600px screen)
-                for (int i = 0; i < 6; i++) {
-                  // Get the button's position
-                  final buttonElement = tester.element(fab);
-                  final buttonBox = buttonElement.renderObject as RenderBox;
-                  final buttonPosition = buttonBox.localToGlobal(Offset.zero);
-                  
-                  // If button is visible in viewport, break
-                  if (buttonPosition.dy < 500 && buttonPosition.dy > 50) {
+                fab = find.widgetWithText(FilledButton, "I Agree & Sign");
+                expect(fab, findsOneWidget);
+                if (tester.widget<FilledButton>(fab).onPressed == null) {
+                  expect(
+                    find.text(
+                      "Scroll down to read the entire notice. Signing stays off until you reach the end.",
+                    ),
+                    findsOneWidget,
+                  );
+                }
+                final Finder policy = find.descendant(
+                  of: find.byType(TermsDialog),
+                  matching: find.byType(Scrollable),
+                );
+                for (int i = 0; i < 20; i++) {
+                  if (tester.widget<FilledButton>(fab).onPressed != null) {
                     break;
                   }
-                  
-                  // Scroll down by dragging the SingleChildScrollView
-                  var scrollView = find.byType(SingleChildScrollView);
-                  if (tester.any(scrollView)) {
-                    await tester.drag(scrollView.first, const Offset(0, -150));
-                    await tester.pump(const Duration(milliseconds: 200));
-                  }
+                  await tester.drag(policy, const Offset(0, -400));
+                  await tester.pump(const Duration(milliseconds: 100));
                 }
-                
-                // Now tap the sign button
+                expect(tester.widget<FilledButton>(fab).onPressed, isNotNull);
+                expect(
+                  find.text(
+                    "Scroll down to read the entire notice. Signing stays off until you reach the end.",
+                  ),
+                  findsNothing,
+                );
                 await tester.tap(fab);
-                await tester.pump(const Duration(seconds: 1));
-
-                // Verify signing was successful
-                expect(find.textContaining("Signed!"), findsOneWidget);
+                await tester.pumpAndSettle();
+                expect(find.text("I Agree & Sign"), findsNothing);
           }
 
           await signTest();
 
-          // go to download screen (use pump instead of pumpAndSettle due to onboarding animation)
-          fab = find.widgetWithIcon(TextButton, Icons.arrow_forward);
+          // Databases are downloaded from the menu, not from an intro page.
+          fab = find.widgetWithText(TextButton, "Menu");
           await tester.tap(fab);
-          await tester.pump(const Duration(milliseconds: 500));
-
-          fab = find.widgetWithIcon(TextButton, Icons.arrow_forward);
+          await tester.pumpAndSettle();
+          fab = find.text("Download");
           await tester.tap(fab);
-          await tester.pump(const Duration(milliseconds: 500));
-
-          fab = find.widgetWithIcon(TextButton, Icons.arrow_forward);
-          await tester.tap(fab);
-          await tester.pump(const Duration(milliseconds: 500));
+          await tester.pumpAndSettle();
 
           Future<void> downloadTest() async {
-                // Wait for page transition to complete
                 await tester.pump(const Duration(seconds: 1));
-                
-                // Verify we're on the Databases page
-                expect(find.text("Databases and Maps"), findsOneWidget);
-                
-                // go to download - scroll down to find "Open Downloads" button
-                fab = find.text("Open Downloads");
-                
-                // The IntroductionScreen uses Scrollable for page content
-                // Find and scroll the Scrollable widget to bring button into view
-                var scrollable = find.byType(Scrollable);
-                if (tester.any(scrollable)) {
-                  // Scroll down by dragging the scrollable content
-                  for (int i = 0; i < 5; i++) {
-                    await tester.drag(scrollable.last, const Offset(0, -150));
-                    await tester.pump(const Duration(milliseconds: 200));
-                  }
-                }
-                
-                // Verify button exists before tapping
-                expect(fab, findsOneWidget);
-                await tester.tap(fab);
-                await tester.pump(const Duration(milliseconds: 500));
-                await tester.pumpAndSettle(); // Now in download screen, no animation
 
-                // Now in download screen (no animation) - can use pumpAndSettle
                 fab = find.widgetWithText(ExpansionTile, "Databases");
                 await tester.tap(fab);
                 await tester.pumpAndSettle();
@@ -168,88 +138,13 @@ void main() {
                 // Verify the cycle and range text appears somewhere
                 expect(find.textContaining(cycle), findsWidgets);
 
-                // go back to onboarding
                 fab = find.byTooltip("Back");
                 await tester.tap(fab);
-                // Back in onboarding - use pump
-                await tester.pump(const Duration(milliseconds: 500));
+                await tester.pumpAndSettle();
           }
 
           await downloadTest();
 
-          // Continue through onboarding (still animated - use pump)
-          fab = find.widgetWithIcon(TextButton, Icons.arrow_forward);
-          await tester.tap(fab);
-          await tester.pump(const Duration(milliseconds: 500));
-
-          fab = find.widgetWithIcon(TextButton, Icons.arrow_forward);
-          await tester.tap(fab);
-          await tester.pump(const Duration(milliseconds: 500));
-
-          fab = find.widgetWithIcon(TextButton, Icons.arrow_forward);
-          await tester.tap(fab);
-          await tester.pump(const Duration(milliseconds: 500));
-
-          // register (still in onboarding - use pump)
-          Future<void> registerTest() async {
-                // Wait for page to load
-                await tester.pump(const Duration(seconds: 1));
-                
-                // Find the email text field (label changed to "1800wxbrief.com Email")
-                fab = find.ancestor(
-                    of: find.text("1800wxbrief.com Email"),
-                    matching: find.byType(TextFormField));
-                
-                // The field might need scrolling - try to scroll it into view
-                var scrollView = find.byType(SingleChildScrollView);
-                for (int i = 0; i < 4; i++) {
-                  if (tester.any(fab)) break;
-                  if (tester.any(scrollView)) {
-                    await tester.drag(scrollView.first, const Offset(0, -100));
-                    await tester.pump(const Duration(milliseconds: 200));
-                  }
-                }
-                
-                if (tester.any(fab)) {
-                  await tester.enterText(fab, "apps4av@gmail.com");
-                  await tester.pump(const Duration(milliseconds: 500));
-
-                  // Register button is now ElevatedButton.icon
-                  fab = find.text("Register");
-                  if (tester.any(fab)) {
-                    await tester.tap(fab);
-                    await tester.pump(const Duration(milliseconds: 500));
-
-                    // give time to register
-                    await Future.delayed(const Duration(seconds: 10));
-                    await tester.pump(const Duration(seconds: 1));
-                    
-                    // Unregister is a TextButton
-                    expect(find.text("Unregister"), findsOneWidget);
-                  }
-                }
-          }
-
-          await registerTest();
-
-          // press Done button (end of onboarding)
-          fab = find.widgetWithIcon(TextButton, Icons.arrow_forward);
-          await tester.tap(fab);
-          await tester.pump(const Duration(seconds: 1));
-
-          // Wait for Done button to appear (may need extra time on iOS)
-          fab = find.widgetWithText(TextButton, "Done");
-          for (int i = 0; i < 5 && !tester.any(fab); i++) {
-            await tester.pump(const Duration(milliseconds: 500));
-          }
-          await tester.tap(fab);
-          // After Done, we leave onboarding - animation should stop, can use pumpAndSettle
-          await tester.pumpAndSettle();
-
-          await Future.delayed(const Duration(seconds: 1));
-          await tester.pumpAndSettle();
-
-          // Verify we're on MAP tab after onboarding
           expect(find.widgetWithText(TextButton, "Center"), findsOneWidget);
 
           // =====================

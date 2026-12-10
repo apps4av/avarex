@@ -673,12 +673,12 @@ class InstrumentListState extends State<InstrumentList> {
               onTap:() {
                 // Make a toast and show
                 Toast.showToast(context,
-                    "You may adjust the size of the tiles using Expand/Contract.\n"
-                    "You may drag any tile to move it anywhere on the screen.\n"
-                    "Use Lock Tiles to prevent accidentally moving tiles, and Unlock Tiles to move them again.\n"
-                    "Each tile is listed in this menu: tap + to show it, or - to hide it.\n"
-                    "Use Rearrange to line up the tiles that are showing into even rows.\n"
-                    "Use Reset Layout to restore the default tiles and positions.\n\n"
+                    "You may adjust the size of the tiles using Expand Tiles and Contract Tiles.\n"
+                    "Tiles are locked on first start. Use Unlock Tiles, then drag any tile to move it anywhere on the screen.\n"
+                    "Use Lock Tiles to prevent accidentally moving tiles again.\n"
+                    "Each tile is listed as Add Tile or Remove Tile.\n"
+                    "Use Rearrange Tiles to line up the tiles that are showing into even rows.\n"
+                    "Use Reset Tile Layout to restore the default tiles and positions.\n\n"
                     "Available Tiles:\n"
                     "GS  - Ground speed.\n"
                     "ALT - GPS altitude.\n"
@@ -707,14 +707,14 @@ class InstrumentListState extends State<InstrumentList> {
               onTap:() {
                 Storage().settings.setInstrumentScaleFactor(Storage().settings.getInstrumentScaleFactor() - 0.1);
               },
-              child: _menuRow(Icons.zoom_in, "Expand"),
+              child: _menuRow(Icons.zoom_in, "Expand Tiles"),
             ),
             DropdownItem(
               value: "2",
               onTap:() {
                 Storage().settings.setInstrumentScaleFactor(Storage().settings.getInstrumentScaleFactor() + 0.1);
               },
-              child: _menuRow(Icons.zoom_out, "Contract"),
+              child: _menuRow(Icons.zoom_out, "Contract Tiles"),
             ),
             DropdownItem(
               value: "lock",
@@ -730,18 +730,21 @@ class InstrumentListState extends State<InstrumentList> {
             DropdownItem(
               value: "rearrange",
               onTap: _rearrangeTiles,
-              child: _menuRow(Icons.view_agenda, "Rearrange"),
+              child: _menuRow(Icons.view_agenda, "Rearrange Tiles"),
             ),
             DropdownItem(
               value: "3",
               onTap: _resetLayout,
-              child: _menuRow(Icons.restart_alt, "Reset Layout"),
+              child: _menuRow(Icons.restart_alt, "Reset Tile Layout"),
             ),
             for(final String code in _items.where((c) => c.isNotEmpty))
               DropdownItem(
                 value: "toggle-$code",
                 onTap: () => _toggleTile(code),
-                child: _menuRow(_visible.contains(code) ? Icons.remove_circle_outline : Icons.add_circle_outline, code),
+                child: _menuRow(
+                  _visible.contains(code) ? Icons.remove_circle_outline : Icons.add_circle_outline,
+                  _visible.contains(code) ? "Remove Tile $code" : "Add Tile $code",
+                ),
               ),
           ],
         )
@@ -752,11 +755,10 @@ class InstrumentListState extends State<InstrumentList> {
   // a dropdown menu entry with a leading icon
   Widget _menuRow(IconData icon, String label) {
     return Row(
-      mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 16),
         const SizedBox(width: 8),
-        Text(label, style: const TextStyle(fontSize: 12)),
+        Flexible(child: Text(label, style: const TextStyle(fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis)),
       ],
     );
   }

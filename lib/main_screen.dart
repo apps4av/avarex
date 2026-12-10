@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:avaremp/community/notifications_screen.dart';
 import 'package:avaremp/csup_screen.dart';
-import 'package:avaremp/onboarding_screen.dart';
+import 'package:avaremp/legal/terms_dialog.dart';
 import 'package:avaremp/services/app_notice_service.dart';
 import 'package:avaremp/plan/plan_screen.dart';
 import 'package:avaremp/plate_screen.dart';
@@ -544,14 +544,13 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver { //
                         ),
                       _buildMenuItem(
                         context,
-                        icon: Icons.slideshow_outlined,
-                        title: "Intro",
-                        subtitle: "Show the introduction screens",
+                        icon: Icons.verified_user_outlined,
+                        title: "Terms",
+                        subtitle: "Terms of Use and privacy",
                         onTap: () {
-                          Storage().settings.setIntro(true);
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(builder: (_) => const OnBoardingScreen()),
-                          );
+                          final BuildContext root = Navigator.of(context).context;
+                          Navigator.pop(context);
+                          TermsDialog.show(root);
                         },
                       ),
                     ],
@@ -645,14 +644,29 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver { //
     Storage().startIO();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _checkAppNotices();
+      _promptTermsThenNotices();
     });
+  }
+
+  /// The map opens under the terms popup until the pilot signs. Notices wait
+  /// so they do not cover that popup.
+  Future<void> _promptTermsThenNotices() async {
+    if (!mounted) {
+      return;
+    }
+    if (!Storage().settings.isSigned()) {
+      await TermsDialog.show(context);
+    }
+    if (!mounted || TermsDialog.isOpen) {
+      return;
+    }
+    _checkAppNotices();
   }
 
   /// Pull Apps4Av messages from Firestore and show any the pilot has not
   /// dismissed. Checked on open and when the app returns to the foreground.
   Future<void> _checkAppNotices() async {
-    if (_noticesOpen || !mounted || !Constants.firebaseAvailable) {
+    if (_noticesOpen || !mounted || !Constants.firebaseAvailable || TermsDialog.isOpen) {
       return;
     }
     final DateTime now = DateTime.now();

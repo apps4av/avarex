@@ -1,4 +1,4 @@
-// Captures only the PLATE, CSUP, and final MAP screenshots for the user manual.
+// Captures the PLATE and CSUP screenshots for the user manual.
 //
 // Run with:
 //   flutter test integration_test/screenshot_plate_csup_test.dart -d macos
@@ -111,6 +111,9 @@ void main() {
   testWidgets('Capture plate and csup screenshots', (tester) async {
     _outDir = await _resolveOutputDir();
     await Storage().init();
+    final bool wasSigned = Storage().settings.isSigned();
+    Storage().settings.setSign(true);
+    final bool wasIntro = Storage().settings.showIntro();
     Storage().settings.setIntro(false);
     await tester.pumpWidget(RepaintBoundary(
       key: _rootKey,
@@ -197,12 +200,9 @@ void main() {
     Storage().settings.setCurrentPlateAirport(savedPlateAirport);
     Storage().currentPlate = savedPlate;
     Storage().lastPlateAirport = savedLastPlate;
-
-    // Back to MAP for final shot. The nav item sits under the plate, so use the bar callback.
-    MainScreenState.gotoMap();
-    await tester.pump(const Duration(milliseconds: 700));
-    await _shot(tester, '32_map_tab_final');
     } finally {
+      Storage().settings.setSign(wasSigned);
+      Storage().settings.setIntro(wasIntro);
       Storage().settings.setSyncPlateToActiveWaypoint(savedSync);
       await _restorePlan(savedPlanJson, savedPlanName, savedPlanIndex, savedPlanDest, savedRouteEntry);
     }

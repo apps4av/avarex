@@ -465,14 +465,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.2"
-  dots_indicator:
-    dependency: transitive
-    description:
-      name: dots_indicator
-      sha256: c070af5058a084ba7b354df4b4c26c719595d70a3531eea6edd8af8716684ba3
-      url: "https://pub.dev"
-    source: hosted
-    version: "4.0.1"
   dropdown_button2:
     dependency: "direct main"
     description:
@@ -827,14 +819,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.0"
-  flutter_keyboard_visibility_temp_fork:
-    dependency: transitive
-    description:
-      name: flutter_keyboard_visibility_temp_fork
-      sha256: "364483415622eb1aec43858cd48267a55e2da22c6366fd1eeb75f9ca56b02caa"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.1.6"
   flutter_keyboard_visibility_web:
     dependency: transitive
     description:
@@ -1196,14 +1180,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.20.3"
-  introduction_screen:
-    dependency: "direct main"
-    description:
-      name: introduction_screen
-      sha256: "47ad51281f86c3ed47e0c1a0008899ad253ca71e8b626fd862e55993825a271b"
-      url: "https://pub.dev"
-    source: hosted
-    version: "4.0.0"
   io:
     dependency: transitive
     description:

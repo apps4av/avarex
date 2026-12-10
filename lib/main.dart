@@ -25,7 +25,6 @@ import 'io/io_screen.dart';
 import 'link/link_screen.dart';
 import 'main_screen.dart';
 import 'scheduler/scheduler_screen.dart';
-import 'onboarding_screen.dart';
 import 'services/app_notices_screen.dart';
 import 'services/backup_screen.dart';
 
@@ -103,10 +102,7 @@ class MainApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             initialRoute: '/',
             routes: {
-              '/': (context) =>
-              Storage().settings.showIntro()
-                  ? const OnBoardingScreen()
-                  : const MainScreen(),
+              '/': (context) => const MainScreen(),
               '/download': (context) => const DownloadScreen(),
               '/documents': (context) => const DocumentsScreen(),
               '/checklists': (context) => const ChecklistScreen(),

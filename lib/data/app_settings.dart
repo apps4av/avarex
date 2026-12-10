@@ -298,7 +298,7 @@ class AppSettings {
   }
 
   bool isInstrumentsLocked() {
-    return provider.getValue("key-instruments-locked", defaultValue: false) as bool;
+    return provider.getValue("key-instruments-locked", defaultValue: true) as bool;
   }
 
   void setInstrumentsLocked(bool value) {

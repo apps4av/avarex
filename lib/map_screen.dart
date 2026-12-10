@@ -47,6 +47,7 @@ import 'package:flutter_material_design_icons/flutter_material_design_icons.dart
 import 'package:toastification/toastification.dart';
 import 'package:avaremp/profile/profile_screen.dart';
 import 'chart/chart.dart';
+import 'chart/region_download_bar.dart';
 import 'constants.dart';
 import 'package:avaremp/destination/destination.dart';
 import 'chart/download_screen.dart';
@@ -1710,6 +1711,13 @@ class MapScreenState extends State<MapScreen> {
                           )))
                       )
                   )
+              ),
+              // First-start download, just above Menu.
+              Positioned(
+                left: Constants.bottomMenuLeft,
+                right: 8,
+                bottom: Constants.bottomPaddingSize(context) + Constants.bottomRowHeight + 8,
+                child: const RegionDownloadBar(),
               ),
               // menus
               Positioned(

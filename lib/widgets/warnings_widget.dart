@@ -1,5 +1,6 @@
 
 import 'dart:core';
+import 'package:avaremp/legal/terms_dialog.dart';
 import 'package:avaremp/storage.dart' show Storage;
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
@@ -126,7 +127,10 @@ class WarningsWidgetState extends State<WarningsWidget> {
           leading: const Icon(Icons.verified_user_outlined),
           subtitle: Text(signMessage),
           dense: true,
-          onTap: () {Navigator.pushNamed(context, '/terms'); Scaffold.of(context).closeEndDrawer();}));
+          onTap: () {
+            Scaffold.of(context).closeEndDrawer();
+            TermsDialog.show(context);
+          }));
     }
 
     for(String exception in widget.exceptions) {

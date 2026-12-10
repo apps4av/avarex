@@ -1,4 +1,4 @@
-/// In-app Terms of Use and liability waiver shown during onboarding.
+/// In-app Terms of Use and liability waiver shown in the map popup.
 class TermsOfUse {
   TermsOfUse._();
 

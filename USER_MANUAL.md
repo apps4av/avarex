@@ -235,7 +235,7 @@ This manual documents all features in the current AvareX app, including:
 
 ### 1.1 Safety and intended use
 
-AvareX displays an in-app Terms of Use during onboarding. You must **Sign** before you can continue. The terms state that AvareX is **not an FAA-certified GPS** or approved navigation, weather, traffic, terrain, or flight-planning system; that you must assume the software and its data will fail or be wrong; that **you as pilot in command** are solely responsible for the flight; and that **Apps4Av Inc.** and the people who write, publish, or distribute the software have no liability for its use. The same screen includes the account privacy notice.
+AvareX displays an in-app Terms of Use in a popup on the `MAP` tab. A notice under the title tells you to scroll down. **I Agree & Sign** stays off until the end of the privacy notice is on screen, then tap it. The popup closes after you sign. The terms state that AvareX is **not an FAA-certified GPS** or approved navigation, weather, traffic, terrain, or flight-planning system; that you must assume the software and its data will fail or be wrong; that **you as pilot in command** are solely responsible for the flight; and that **Apps4Av Inc.** and the people who write, publish, or distribute the software have no liability for its use. The same popup includes the account privacy notice. After you sign, the popup does not appear on its own again.
 
 ### 1.2 Internet and GPS requirements
 
@@ -250,19 +250,15 @@ AvareX displays an in-app Terms of Use during onboarding. You must **Sign** befo
   - X-Plane's mapping-app broadcast (position, attitude, and traffic) on UDP **49002**. See UC-29.
   - External Bluetooth stream (Android IO screen)
 
-### 1.3 First-run onboarding checklist
+### 1.3 Terms of Use and privacy
 
-On first run, complete onboarding pages (titles match the screens):
+On the `MAP` tab, until you have signed, a popup shows **Sign the Terms of Use** together with the account privacy notice. A notice under the title tells you to scroll down to read the entire notice. **I Agree & Sign** stays off until the end is on screen, then tap it. The popup cannot be dismissed before that, and it does not appear again after you sign.
 
-1. **Sign the Terms of Use** (required to continue; swipe is blocked until you sign).
-2. **Welcome to AvareX!**: a short introduction. `Day` / `Night` and distance units are set later in `MAP` → `Map Settings`.
-3. **Internet and GPS**: confirm GPS permissions (`GPS Permissions`) and note that GPS can come from the device or an external ADS-B/GPS stream.
-4. **Databases and Maps**: AvareX **automatically** downloads what is missing for your current GPS region — the **DatabasesX** package plus the region's **Sectional**, **Plates**, **CSUP**, and **Elevation** — in one blocking step. Nothing to tap. Use **Choose Manually** to open the full `Download` screen if you want to pick specific data.
-5. **Keep Warnings in Check**: when the red warning icon appears, tap it for troubleshooting.
-6. **Optimize Performance**: turn off unused map layers (layers icon on the MAP screen) for best performance.
-7. **Join the Community**: Apps4Av forum at `https://groups.google.com/g/apps4av-forum`.
+![Terms of Use popup on MAP. The notice under the title stays until the privacy text is scrolled to the end, and I Agree & Sign stays off until then.](assets/docs/screenshots/35_terms_of_use.png)
 
-You can reopen onboarding later from `MAP` → `Menu` → `Intro`.
+Open the same popup later from `MAP` → `Menu` → `Terms`.
+
+On the first start, the `MAP` tab downloads **DatabasesX** immediately. The bar sits just above `Menu` and reads `Downloading data...`. **Sectional**, **Plates**, **CSUP**, and **Elevation** for the GPS region wait for a fix. If the database finishes first, the bar reads `acquiring gps`, then `Downloading Northeast data...` (the region name follows that fix). The bar does not block the map and does not appear on later starts. Add other regions, or update data later, from `MAP` → `Menu` → `Download`. `Day` / `Night` and distance units are in `MAP` → `Map Settings`. The Apps4Av forum is `https://groups.google.com/g/apps4av-forum`.
 
 ---
 
@@ -289,7 +285,7 @@ You can reopen onboarding later from `MAP` → `Menu` → `Intro`.
 
 ## 3) Main Navigation
 
-After onboarding, the app opens to `MainScreen` with:
+The app opens to `MainScreen` with:
 
 - **Bottom tabs**: `MAP`, `PLATE`, `CSUP` (shown as `CS`), `PLAN`, `FIND`
 - **Left drawer menu** (opened by `Menu` button on map)
@@ -312,7 +308,7 @@ Open from MAP with **Menu** button (bottom-left). Items are grouped by section h
 - **RECORDS**: `Log Book`
 - **INTERNET** (iOS/Android/Windows/macOS): `Account` (Sign in, profile, sign out), `Backup/Sync`, `Community` (unread notifications bell), `Scheduler`, and `Flight Intelligence` (iOS/Android only; Pro)
 - **CONNECTIVITY**: `Link` (share the active plan with other AvareX devices on the same Wi-Fi). `IO` (Android only; Bluetooth & connections)
-- **SUPPORT**: `Messages` (Notices from Apps4Av; iOS, Android, Windows, and macOS), `Help` (User manual PDF; not available on Linux), `Intro` (show the introduction screens again)
+- **SUPPORT**: `Messages` (Notices from Apps4Av; iOS, Android, Windows, and macOS), `Help` (User manual PDF; not available on Linux), `Terms` (Terms of Use and privacy; the map popup also opens this until you sign)
 
 The drawer header shows the Apps4Av forum email, `apps4av-forum@googlegroups.com`, under the logo.
 
@@ -333,6 +329,8 @@ Tap bottom tab **MAP**.
 ![MAP tab with sectional chart, ownship, instrument strip, and bottom controls](assets/docs/screenshots/01_map_tab.png)
 
 The **instrument tiles** float as a movable overlay over the map (GS, ALT, MT, PRV, NXT, DIS, BRG, GEL, ETA, ETE, VSR, UPT…); each tile can be dragged anywhere and its position is remembered. All map controls sit on a single bottom row: **Menu** (drawer) at the left, **Center** in the middle, and **Map Settings, Chart Type, Layers** at the right, plus the warning icon top-right.
+
+On the first start, a bar just above `Menu` reads `Downloading data...` while **DatabasesX** downloads. That starts immediately. **Sectional**, **Plates**, **CSUP**, and **Elevation** for the GPS region wait for a fix. If the database finishes first, the bar reads `acquiring gps`, then `Downloading Northeast data...` with the name of that region. The map stays usable while it runs. The bar does not return on later starts.
 
 ### 4.2 Core interactions
 
@@ -453,7 +451,7 @@ Notes:
 
 ### 4.6 Instrument overlay (movable tiles)
 
-Instrument tiles float as a full-screen overlay on top of the map. Each tile can be **dragged independently** to any position on the screen, and its position is remembered across app restarts (separate layouts are kept for portrait and landscape orientation). By default only the first few tiles are shown; every tile has a row in the menu with a **+**/**−** toggle to show or hide it. Available tiles include:
+Instrument tiles float as a full-screen overlay on top of the map. Each tile can be **dragged independently** to any position on the screen, and its position is remembered across app restarts (separate layouts are kept for portrait and landscape orientation). By default only the first few tiles are shown; every tile has an `Add Tile` or `Remove Tile` row in the menu to show or hide it. Available tiles include:
 
 | Tile | Description | Tap Action |
 |------|-------------|------------|
@@ -479,7 +477,7 @@ Instrument tiles float as a full-screen overlay on top of the map. Each tile can
 Interactions:
 
 - **Drag** any tile to move it anywhere on the screen; its position is saved automatically.
-- **Dropdown arrow** (top-left menu): **Expand**/**Contract** tile sizes, **Lock Tiles**/**Unlock Tiles** to prevent or allow moving tiles (unlocked by default), a row for every tile with a **+** (show) / **−** (hide) toggle, **Rearrange** to line the tiles that are showing into even rows (their left-to-right order is kept), **Reset Layout** to restore the default tiles and positions, and a **Help** entry with tile descriptions.
+- **Dropdown arrow** (top-left menu): **Expand Tiles**/**Contract Tiles** to change tile size, **Lock Tiles**/**Unlock Tiles** to prevent or allow moving tiles (locked by default), **Add Tile** / **Remove Tile** plus the tile code (for example `Add Tile GS` and `Remove Tile GS`) to show or hide that tile, **Rearrange Tiles** to line the tiles that are showing into even rows (their left-to-right order is kept), **Reset Tile Layout** to restore the default tiles and positions, and a **Help** entry with tile descriptions.
 - **Tap the `ADSB` tile** to open the **ADS-B Status** screen (back button in the app bar). It shows live receiver status (connected, GPS position valid, UTC timing OK, UAT initialized, ground stations received) and a scrolling log of the **last 50 received messages**, newest first. Use the **filter** button (funnel icon) to choose which message types appear in the log — toggle Heartbeat, Uplink, Ownship, Traffic, Basic/Long report, AHRS, Device, and more. **AHRS is off by default** because it arrives many times per second and would crowd out other messages. For FIS-B uplinks, the collapsed row also shows a short summary of the products carried (e.g. `uplink (0x07) — METAR, NEXRAD, TFR`). **Tap any message** to expand its decoded fields along with the **raw bytes** (selectable hex). Decoded detail per message type includes:
   - **Heartbeat**: GPS position valid, maintenance required, GPS battery low, UTC timing OK, UAT initialized, receiver UTC time, and uplink/traffic message counts.
   - **Traffic**: alert status, address type (ADS-B/TIS-B/surface/beacon), NIC/NACp integrity and accuracy, emergency/priority code, callsign, ICAO, position, altitude, ground speed, track/heading, vertical speed, emitter category, and airborne state.
@@ -914,11 +912,11 @@ Tap a category (e.g. **Sectional**) to expand and see regional charts that can b
 
 Major download categories include:
 
-- **Databases**: DatabasesX (required for core nav data; fetched automatically during onboarding for your GPS region)
+- **Databases**: DatabasesX (required for core nav data; on first start the `MAP` tab fetches it immediately, without waiting for GPS)
 - **VFR Charts**: Sectional, TAC, Flyway, Helicopter
 - **IFR Charts**: IFR Low, IFR High, IFR Area
 - **Procedures**: Plates, CSUP
-- **Terrain**: Elevation (fetched automatically during onboarding for your GPS region)
+- **Terrain**: Elevation (also fetched on the `MAP` tab for your GPS region when missing or expired)
 
 Regional coverage (9 regions): Northeast, North Central, Northwest, Southeast, South Central, Southwest, East Central, Alaska, Pacific
 
@@ -1724,6 +1722,7 @@ Possible issue items:
 - No GPS lock
 - Critical data/charts missing (shortcut to Download)
 - Data expired (shortcut to Download)
+- Terms of Use not signed (opens the Terms popup). This row is listed when the drawer is open and you have not signed
 - Runtime exception notices
 
 ### iOS: traffic / ADS-B weather / external GPS not appearing
@@ -1738,7 +1737,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 
 ## 13) Data Lifecycle and Auto-Update Behavior
 
-- On reaching the onboarding **Databases and Maps** page, AvareX automatically downloads the **DatabasesX** package plus the **Sectional**, **Plates**, **CSUP**, and **Elevation** for your current GPS region whenever any of them are missing/expired (skips items already current).
+- On the first start, the `MAP` tab downloads **DatabasesX** immediately. A non-blocking bar just above `Menu` reads `Downloading data...`. **Sectional**, **Plates**, **CSUP**, and **Elevation** for the current GPS region wait for a fix. If the database finishes first, the bar reads `acquiring gps`, then `Downloading Northeast data...`, naming that region. The bar does not appear again after that first start. Other regions, and later updates, are installed from `MAP` → `Menu` → `Download`. The warning drawer opens that screen when critical data is missing or expired.
 - Weather downloads refresh periodically (10-minute cycle in storage timer).
 - GPS source modes (tap `SRC` tile to cycle):
   - **Auto**: Prefers external GPS when available, falls back to internal after 30s timeout. Shows `Internal-A` or `External-A`.
@@ -1861,8 +1860,8 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Invert map and plate colors | `MAP → Map Settings → Invert Colors Off` (label flips to `Invert Colors On`) |
 | Day / Night | `MAP → Map Settings → Day` (label flips to `Night`) |
 | Nautical miles or statute miles | `MAP → Map Settings → Nautical Miles / Knots` (label flips to `Statute Miles / MPH`) |
-| Show the introduction again | `MAP → Menu → Intro` |
-| Line up instrument tiles | Instrument tiles menu → `Rearrange` |
+| Terms of Use and privacy | `MAP → Menu → Terms` (also a popup on `MAP` until you sign) |
+| Line up instrument tiles | Instrument tiles menu → `Rearrange Tiles` |
 | North-up / track-up orientation | Tap the `MT` tile, or `MAP → Map Settings → North Up / Track Up` (olive tile = track up) |
 | Insert waypoint at position | `PLAN → long-press waypoint row → FIND → select destination` |
 | View winds & terrain analysis | `PLAN → analytics icon → tap diagram for details` |
@@ -1875,7 +1874,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 
 ### UC-00: Download charts and databases
 
-Without **DatabasesX** the airport database is empty and the FIND/PLAN tabs return no results. Onboarding already grabs the databases plus the Sectional, Plates, and CSUP for your GPS region **automatically** when they are missing. Use this walkthrough when you want to add or update **specific chart regions** manually.
+Without **DatabasesX** the airport database is empty and the FIND/PLAN tabs return no results. On first start the `MAP` tab downloads it immediately, then the Sectional, Plates, CSUP, and Elevation for your GPS region once a fix arrives. Use this walkthrough to add or update other regions.
 
 ![Step 1 — open the drawer with the **Menu** button on MAP](assets/docs/screenshots/04_drawer_menu.png)
 
@@ -1894,8 +1893,6 @@ Without **DatabasesX** the airport database is empty and the FIND/PLAN tabs retu
 7. Press **Download** in the app bar. A progress ring appears next to each item; the **Status Summary Card** updates the **Current / Expired / To Download / To Delete** counts.
 8. Wait for downloads to complete before leaving the screen — exiting can abort an in-flight download.
 9. To refresh expired data later, just press **Update** instead — it queues every expired item automatically.
-
-> Tip: During **first-run onboarding**, the *Databases and Maps* page automatically downloads your GPS region's databases, Sectional, Plates, and CSUP. It also offers **Choose Manually** (opens this Download screen) if you prefer to pick data yourself. The manual flow is the same as above.
 
 ---
 
@@ -2101,7 +2098,7 @@ Exchange flight plans with a panel-mounted Avidyne IFD440/540/550 in either dire
 
 ### UC-14: Get flight help from community resources
 
-1. In onboarding or browser, open Apps4Av forum:
+1. In a browser, open the Apps4Av forum:
    - `https://groups.google.com/g/apps4av-forum`
 2. Search existing threads for similar workflows/devices.
 3. Post issue details:
