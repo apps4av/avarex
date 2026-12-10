@@ -123,7 +123,7 @@ class TermsOfUse {
     TermsSection(
       "Enforcement",
       "If you believe for any reason that we have not followed these "
-      "privacy principles, please contact us at apps4av@gmail.com.",
+      "privacy principles, please contact us at support@apps4av.com.",
     ),
   ];
 }

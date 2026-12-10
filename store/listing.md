@@ -87,7 +87,7 @@ PRO SERVICES (optional subscription, $5/month, iOS/Android)
 • Pilot Community groups
 • Aircraft Scheduler for clubs and flight schools
 
-Support and forum: https://groups.google.com/g/apps4av-forum
+Support: support@apps4av.com
 
 Aviation is inherently risky. Always cross-check with official sources and certified equipment.
 ```

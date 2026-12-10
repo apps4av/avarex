@@ -32,4 +32,4 @@
 - Google Play (Android): https://play.google.com/store/apps/details?id=com.apps4av.avaremp
 - Microsoft Store (Windows): https://apps.microsoft.com/detail/9mx4hkl30mww
 - Snap Store (Linux): https://snapcraft.io/avarex
-- Support forum: https://groups.google.com/g/apps4av-forum
+- Support: support@apps4av.com

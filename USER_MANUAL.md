@@ -258,7 +258,7 @@ On the `MAP` tab, until you have signed, a popup shows **Sign the Terms of Use**
 
 Open the same popup later from `MAP` → `Menu` → `Terms`.
 
-On the first start, the `MAP` tab downloads **DatabasesX** immediately. The bar sits just above `Menu` and reads `Downloading data...`. **Sectional**, **Plates**, **CSUP**, and **Elevation** for the GPS region wait for a fix. If the database finishes first, the bar reads `acquiring gps`, then `Downloading Northeast data...` (the region name follows that fix). The bar does not block the map and does not appear on later starts. Add other regions, or update data later, from `MAP` → `Menu` → `Download`. `Day` / `Night` and distance units are in `MAP` → `Map Settings`. The Apps4Av forum is `https://groups.google.com/g/apps4av-forum`.
+On the first start, the `MAP` tab downloads **DatabasesX** immediately. The bar sits just above `Menu` and reads `Downloading data...`. **Sectional**, **Plates**, **CSUP**, and **Elevation** for the GPS region wait for a fix. If the database finishes first, the bar reads `acquiring gps`, then `Downloading Northeast data...` (the region name follows that fix). The bar does not block the map and does not appear on later starts. Add other regions, or update data later, from `MAP` → `Menu` → `Download`. `Day` / `Night` and distance units are in `MAP` → `Map Settings`. Support is `support@apps4av.com`. Tap that address in the `MAP` menu header to open an email.
 
 ---
 
@@ -310,7 +310,7 @@ Open from MAP with **Menu** button (bottom-left). Items are grouped by section h
 - **CONNECTIVITY**: `Link` (share the active plan with other AvareX devices on the same Wi-Fi). `IO` (Android only; Bluetooth & connections)
 - **SUPPORT**: `Messages` (Notices from Apps4Av; iOS, Android, Windows, and macOS), `Help` (User manual PDF; not available on Linux), `Terms` (Terms of Use and privacy; the map popup also opens this until you sign)
 
-The drawer header shows the Apps4Av forum email, `apps4av-forum@googlegroups.com`, under the logo.
+The drawer header shows the support email, `support@apps4av.com`, under the logo. Tap it to open an email to that address.
 
 `3D`, under `Aircraft & Performance`, opens the same airspace view as the destination popup, centered on the aircraft, without the yellow long-press mark. Downloaded Elevation tiles are drawn as terrain (brown, and red within 500 ft of altitude). Shelf floors sit on that surface instead of extending below it. ADS-B traffic inside 25 NM is drawn as dots. The active plan is drawn at each leg's altitude. The glide ring, and `TFR` and `Game TFR` volumes, are drawn here too, whatever the map layers are set to. Each airport inside 25 NM is drawn as its runway diagram at the field. See Section 9.8. For winds aloft and 3D radar, use `3D Weather` (Section 9.8.1).
 
@@ -2096,12 +2096,10 @@ Exchange flight plans with a panel-mounted Avidyne IFD440/540/550 in either dire
 4. Confirm prompts carefully (both operations overwrite existing data).
 5. Progress percentage shows during transfer.
 
-### UC-14: Get flight help from community resources
+### UC-14: Get flight help from support
 
-1. In a browser, open the Apps4Av forum:
-   - `https://groups.google.com/g/apps4av-forum`
-2. Search existing threads for similar workflows/devices.
-3. Post issue details:
+1. Open `MAP` → `Menu` and tap `support@apps4av.com`. That opens an email to support. You can also write to that address from any mail app.
+2. Include:
    - Platform/device
    - Receiver type
    - What screen/action failed
@@ -2371,8 +2369,7 @@ If that broadcast checkbox is missing and you can change the sim's settings, add
 
 ## 16) Resources and Support
 
-- Apps4Av Forum (Google Groups):  
-  `https://groups.google.com/g/apps4av-forum`
+- Support: `support@apps4av.com`. Tap that address in the `MAP` menu header to open an email.
 - Store links and platform download details: see `README.md`.
 - For in-app issues, always check the MAP warning drawer first (red icon).
 

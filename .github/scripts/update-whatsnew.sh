@@ -29,7 +29,7 @@ for raw in re.findall(r'^- (.+)$', match.group(2), re.M):
     if line:
         items.append(line)
 
-footer = "Thank you for flying with AvareX. Send feedback at the Apps4Av forum."
+footer = "Thank you for flying with AvareX. Send feedback to support@apps4av.com."
 lines = items if items else ["Bug fixes."]
 body = "\n".join(lines)
 note = f"{body}\n{footer}" if len(body) + 1 + len(footer) <= 500 else body

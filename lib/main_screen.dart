@@ -9,12 +9,14 @@ import 'package:avaremp/plate_screen.dart';
 import 'package:avaremp/services/login_screen.dart';
 import 'package:avaremp/storage.dart';
 import 'package:avaremp/utils/pdf_viewer.dart';
+import 'package:avaremp/utils/toast.dart';
 import 'package:avaremp/utils/user_manual.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'constants.dart';
 import 'map_screen.dart';
 import 'find_screen.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:yaml/yaml.dart';
 import 'package:flutter/services.dart';
 
@@ -26,6 +28,8 @@ class MainScreen extends StatefulWidget {
 }
 
 class MainScreenState extends State<MainScreen> with WidgetsBindingObserver { // for checking GPS state on app resume
+
+  static const _supportEmail = "support@apps4av.com";
 
   static const tabLocationMap = 0;
   static const tabLocationPlates = 1;
@@ -313,21 +317,30 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver { //
                       ),
                       const SizedBox(height: 8),
                       // under the logo row so it has the full header width
-                      Row(
-                        children: [
-                          Icon(Icons.email_outlined, size: 14, color: Colors.white.withAlpha(220)),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: SelectableText(
-                              "apps4av-forum@googlegroups.com",
-                              maxLines: 1,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Colors.white.withAlpha(220),
+                      MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: GestureDetector(
+                          onTap: _emailSupport,
+                          child: Row(
+                            children: [
+                              Icon(Icons.email_outlined, size: 14, color: Colors.white.withAlpha(220)),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  _supportEmail,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: Colors.white.withAlpha(220),
+                                    decoration: TextDecoration.underline,
+                                    decorationColor: Colors.white.withAlpha(220),
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ],
                   ),
@@ -646,6 +659,22 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver { //
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _promptTermsThenNotices();
     });
+  }
+
+  Future<void> _emailSupport() async {
+    try {
+      final bool opened = await launchUrl(
+        Uri.parse("mailto:$_supportEmail"),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!opened && mounted) {
+        Toast.showToast(context, "No email app found", null, 3);
+      }
+    } catch (_) {
+      if (mounted) {
+        Toast.showToast(context, "No email app found", null, 3);
+      }
+    }
   }
 
   /// The map opens under the terms popup until the pilot signs. Notices wait

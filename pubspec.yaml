@@ -102,6 +102,7 @@ dependencies:
   purchases_flutter: ^10.19.0
   purchases_flutter_ui: ^0.0.1
   purchases_ui_flutter: ^10.19.0
+  url_launcher: ^6.3.3
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
