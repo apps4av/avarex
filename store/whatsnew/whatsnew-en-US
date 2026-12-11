@@ -1,5 +1,6 @@
-Removed the intro screens. The app opens on `MAP`.
-On `MAP`, scroll the Terms of Use and tap `I Agree & Sign`. Open it later from `Menu` → `Terms`.
-A bar above `Menu` downloads databases and regional charts on first start.
-Instruments start locked. Use `Unlock` to move them.
-Tap `support@apps4av.com` in the menu header to email support.
+The bar above `Menu` downloads `DatabasesX` when it is missing. Install regional charts from `Download`.
+Fixed GPS after AvareX returns from the background.
+Fixed GPS on macOS after location is allowed in System Settings.
+Fixed `Vector Map` and 3D airspace after a database download so they draw the new cycle.
+A new install starts `Vector Map` at 75%.
+Instrument rows say `Show Altitude` or `Hide Altitude`. A green title means that instrument is on the screen.

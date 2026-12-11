@@ -15,6 +15,15 @@ This manual documents all features in the current AvareX app, including:
 
 ## AvareX Releases
 
+**1.0.152**
+
+- The bar above `Menu` downloads `DatabasesX` when it is missing. Install regional charts from `Download`.
+- Fixed GPS after AvareX returns from the background.
+- Fixed GPS on macOS after location is allowed in System Settings.
+- Fixed `Vector Map` and 3D airspace after a database download so they draw the new cycle.
+- A new install starts `Vector Map` at 75%.
+- Instrument rows say `Show Altitude` or `Hide Altitude`. A green title means that instrument is on the screen.
+
 **1.0.151**
 
 - Removed the intro screens. The app opens on `MAP`.
@@ -438,7 +447,7 @@ Layer list from settings (with per-layer opacity 0-100%):
 | **Nav** | Route lines (cyan=passed, purple=current, gray=next), runway depiction, waypoint markers/labels, ownship symbol, wind barb, north indicator. **Obstacles**, **Tape**, **Circles**, and **CAP Grid** are listed under **Nav** in this popup, each with its own opacity slider. |
 | **Circles** (under Nav) | Range rings (10/5/2 NM dark rings with a white edge), an orange icon with a white edge one minute of travel ahead of the aircraft, and the glide circle (white with an orange halo, power-off glide range at the selected aircraft's best glide speed) + labels. The 10 NM ring carries a magnetic compass rose with ticks and labels at the eight major points: `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW`. |
 | **Chart** | Downloaded FAA chart tiles (offline chart base). |
-| **Vector Map** | NASR vector tiles from MBTiles files, with Class B/C/D airspace and SUA (MOA, Restricted, Warning, Alert, Prohibited, NSA) rendered with standard aviation colors. Zoomed out, only Class B is drawn. MOAs, restricted areas, and warning areas appear next, then Class C. Class D, smaller special-use areas, and each sector altitude (`25-43`, `05` is 500 ft, `SF` is the surface) appear up close. The airport name, such as `KMHT`, is at the center. |
+| **Vector Map** | NASR vector tiles from MBTiles files. A new install starts this layer at 75%. It draws Class B/C/D airspace and SUA (MOA, Restricted, Warning, Alert, Prohibited, NSA) with standard aviation colors. Zoomed out, only Class B is drawn. MOAs, restricted areas, and warning areas appear next, then Class C. Class D, smaller special-use areas, and each sector altitude (`25-43`, `05` is 500 ft, `SF` is the surface) appear up close. The airport name, such as `KMHT`, is at the center. |
 | **CAP Grid** (under Nav) | Civil Air Patrol grid overlay with grid identifiers (e.g., BOS42, SEA123). Only visible at zoom level 9+. |
 | **Topo** | USGS topo online base map (max zoom 16). |
 | **Elevation** | Downloaded elevation tiles with color-coded terrain. |
@@ -465,7 +474,7 @@ Notes:
 
 ### 4.6 Instruments
 
-Instruments float as a full-screen overlay on top of the map. Each instrument can be **dragged independently** to any position on the screen, and its position is remembered across app restarts (separate layouts are kept for portrait and landscape orientation). By default only the first few instruments are shown; the menu opens with an `Instruments` header. Each instrument is a row titled with its code, such as `ALT`, with `Add Altitude` or `Remove Altitude` underneath. The title of a `Remove` row is green, because that instrument is already on the screen. Available instruments include:
+Instruments float as a full-screen overlay on top of the map. Each instrument can be **dragged independently** to any position on the screen, and its position is remembered across app restarts (separate layouts are kept for portrait and landscape orientation). By default only the first few instruments are shown; the menu opens with an `Instruments` header. Each instrument is a row titled with its code, such as `ALT`, with `Show Altitude` or `Hide Altitude` underneath. The title of a `Hide` row is green, because that instrument is already on the screen. Available instruments include:
 
 | Instrument | Description | Tap Action |
 |------|-------------|------------|
@@ -491,7 +500,7 @@ Instruments float as a full-screen overlay on top of the map. Each instrument ca
 Interactions:
 
 - **Drag** any instrument to move it anywhere on the screen; its position is saved automatically.
-- **Dropdown arrow** (top-left menu): an `Instruments` header, then a list with a leading icon on every row. **Expand**/**Contract** change the size, **Lock**/**Unlock** prevent or allow moving instruments (locked by default), **Rearrange** lines the instruments that are showing into even rows (their left-to-right order is kept), and **Reset Layout** restores the default instruments and positions. Those rows are a title only. Under a divider, each instrument is titled with its code, such as `ALT`, and the line under the title is `Add Altitude` or `Remove Altitude`. The title of a `Remove` row is green, because that instrument is already on the screen.
+- **Dropdown arrow** (top-left menu): an `Instruments` header, then a list with a leading icon on every row. **Expand**/**Contract** change the size, **Lock**/**Unlock** prevent or allow moving instruments (locked by default), **Rearrange** lines the instruments that are showing into even rows (their left-to-right order is kept), and **Reset Layout** restores the default instruments and positions. Those rows are a title only. Under a divider, each instrument is titled with its code, such as `ALT`, and the line under the title is `Show Altitude` or `Hide Altitude`. The title of a `Hide` row is green, because that instrument is already on the screen.
 - **Tap the `ADSB` instrument** to open the **ADS-B Status** screen (back button in the app bar). It shows live receiver status (connected, GPS position valid, UTC timing OK, UAT initialized, ground stations received) and a scrolling log of the **last 50 received messages**, newest first. Use the **filter** button (funnel icon) to choose which message types appear in the log — toggle Heartbeat, Uplink, Ownship, Traffic, Basic/Long report, AHRS, Device, and more. **AHRS is off by default** because it arrives many times per second and would crowd out other messages. For FIS-B uplinks, the collapsed row also shows a short summary of the products carried (e.g. `uplink (0x07) — METAR, NEXRAD, TFR`). **Tap any message** to expand its decoded fields along with the **raw bytes** (selectable hex). Decoded detail per message type includes:
   - **Heartbeat**: GPS position valid, maintenance required, GPS battery low, UTC timing OK, UAT initialized, receiver UTC time, and uplink/traffic message counts.
   - **Traffic**: alert status, address type (ADS-B/TIS-B/surface/beacon), NIC/NACp integrity and accuracy, emergency/priority code, callsign, ICAO, position, altitude, ground speed, track/heading, vertical speed, emitter category, and airborne state.
@@ -1753,6 +1762,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 
 - When **DatabasesX** is missing, the `MAP` tab downloads it. A progress circle in the center of the map has bold black `Downloading` text under it and does not block the map. The circle stays hidden when that database is already on the device. Charts and later updates are installed from `MAP` → `Menu` → `Download`. The warning drawer opens that screen when critical data is missing or expired.
 - Weather downloads refresh periodically (10-minute cycle in storage timer).
+- Device GPS starts again after you leave AvareX and come back. On macOS, allow location in System Settings if the GPS permission warning stays on.
 - GPS source modes (tap `SRC` instrument to cycle):
   - **Auto**: Prefers external GPS when available, falls back to internal after 30s timeout. Shows `Internal-A` or `External-A`.
   - **Internal**: Uses only internal GPS, discards external GPS data. Shows `Internal` with green background.
