@@ -45,8 +45,8 @@ class InstrumentListState extends State<InstrumentList> {
   // Fractional (0..1) top-left position of each instrument, keyed by instrument code.
   final Map<String, Offset> _positions = {};
   bool? _loadedPortrait; // orientation whose positions are currently loaded
-  // Instruments currently shown, in the order they were added. The rest are hidden
-  // and can be added one by one from the menu.
+  // Instruments currently shown, in the order they were shown. The rest are hidden
+  // and can be shown one by one from the menu.
   final List<String> _visible = [];
   static const int _defaultVisibleCount = 5;
   String _gndSpeed = "0";
@@ -458,7 +458,7 @@ class InstrumentListState extends State<InstrumentList> {
     Storage().settings.setInstrumentVisible(_visible.join(","));
   }
 
-  // show/hide an instrument from the menu; added instruments get their default slot
+  // show/hide an instrument from the menu; shown instruments get their default slot
   void _toggleInstrument(String code) {
     setState(() {
       if(_visible.contains(code)) {
@@ -532,7 +532,7 @@ class InstrumentListState extends State<InstrumentList> {
     _savePositions();
   }
 
-  // make a draggable instrument, and the full name used under Add or Remove
+  // make a draggable instrument, and the full name used under Show or Hide
   ({Widget widget, String name}) _makeInstrument(String code) {
     double width = _instrumentWidth();
     double height = _instrumentHeight();
@@ -749,9 +749,9 @@ class InstrumentListState extends State<InstrumentList> {
                 height: 64,
                 onTap: () => _toggleInstrument(code),
                 child: _menuRow(
-                  _visible.contains(code) ? Icons.remove_circle_outline : Icons.add_circle_outline,
+                  _visible.contains(code) ? Icons.visibility_off_outlined : Icons.visibility_outlined,
                   code,
-                  subtitle: "${_visible.contains(code) ? "Remove" : "Add"} ${_makeInstrument(code).name}",
+                  subtitle: "${_visible.contains(code) ? "Hide" : "Show"} ${_makeInstrument(code).name}",
                   // A green title marks an instrument already on the screen.
                   textColor: _visible.contains(code) ? Colors.green : null,
                 ),
@@ -776,7 +776,7 @@ class InstrumentListState extends State<InstrumentList> {
     );
   }
 
-  // A menu row: leading icon and title. Instrument rows also get an Add or Remove subtitle.
+  // A menu row: leading icon and title. Instrument rows also get a Show or Hide subtitle.
   Widget _menuRow(IconData icon, String title, {String? subtitle, Color? textColor}) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final Color foreground = textColor ?? scheme.onSurface;

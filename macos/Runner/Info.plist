@@ -38,5 +38,9 @@
 	<string>AvareX uses the local network to receive ADS-B, weather, and GPS from Wi-Fi receivers, and to sync a flight plan with other AvareX devices on the same network (UDP 49090).</string>
 	<key>NSLocationUsageDescription</key>
 	<string>This app needs access to your GPS location to show your position on the Map and Plate screens. If you deny this permission, you will still be able to use the app, but your position on the map will not change during your flight. Your location is not shared with Apps4Av.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>This app needs access to your GPS location to show your position on the Map and Plate screens. If you deny this permission, you will still be able to use the app, but your position on the map will not change during your flight. Your location is not shared with Apps4Av.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>This app needs continuous access to your GPS location to show your position on the Map and Plate screens. If you deny this permission, you will still be able to use the app, but your position on the map will not change during your flight. Your location is not shared with Apps4Av.</string>
 </dict>
 </plist>

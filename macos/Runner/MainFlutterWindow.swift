@@ -9,6 +9,7 @@ class MainFlutterWindow: NSWindow {
     self.setFrame(windowFrame, display: true)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    MacLocationAuth.shared.register(messenger: flutterViewController.engine.binaryMessenger)
 
     super.awakeFromNib()
   }

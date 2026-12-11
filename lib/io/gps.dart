@@ -3,6 +3,8 @@ import 'dart:math';
 
 import 'package:avaremp/utils/geo_calculations.dart';
 import 'package:avaremp/storage.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -18,13 +20,25 @@ class Gps {
     return Position(longitude: position.longitude, latitude: position.latitude, accuracy: position.accuracy, altitude: position.altitude - geoidHeight, altitudeAccuracy: position.altitudeAccuracy, heading: position.heading, headingAccuracy: position.headingAccuracy, speed: position.speed, speedAccuracy: position.speedAccuracy, timestamp: position.timestamp);
   }
 
+  static const MethodChannel _macLocation = MethodChannel('avarex/macos_location');
+
+  bool get _useMacLocation => !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
+
   Future<void> requestPermissions() async {
+    if (_useMacLocation) {
+      await _macLocation.invokeMethod<bool>('request');
+      return;
+    }
     final GeolocatorPlatform platform = GeolocatorPlatform.instance;
     await platform.requestPermission();
   }
 
 
   Future<bool> isPermissionDenied() async {
+    if (_useMacLocation) {
+      final bool granted = await _macLocation.invokeMethod<bool>('granted') ?? false;
+      return !granted;
+    }
     final GeolocatorPlatform platform = GeolocatorPlatform.instance;
     LocationPermission permission = await platform.checkPermission();
     return (LocationPermission.denied == permission ||
