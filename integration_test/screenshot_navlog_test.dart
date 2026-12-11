@@ -63,8 +63,6 @@ void main() {
     await Storage().init();
     final bool wasSigned = Storage().settings.isSigned();
     Storage().settings.setSign(true);
-    final bool wasIntro = Storage().settings.showIntro();
-    Storage().settings.setIntro(false);
 
     try {
     await tester.pumpWidget(RepaintBoundary(
@@ -137,7 +135,6 @@ void main() {
     debugPrint('Navlog test complete');
     } finally {
       Storage().settings.setSign(wasSigned);
-      Storage().settings.setIntro(wasIntro);
     }
   }, timeout: const Timeout(Duration(minutes: 4)));
 }

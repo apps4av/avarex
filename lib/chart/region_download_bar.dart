@@ -1,16 +1,12 @@
-import 'dart:async';
-
 import 'package:avaremp/chart/chart.dart';
-import 'package:avaremp/chart/download.dart';
 import 'package:avaremp/chart/download_screen.dart';
 import 'package:avaremp/storage.dart';
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
 
-/// On first start, downloads DatabasesX plus the Sectional, Plates, CSUP, and
-/// Elevation for the current region when any of them are missing or expired.
+/// When DatabasesX is missing, downloads it and shows progress.
 ///
-/// The circle does not block the map. Later starts do not show it.
+/// The circle does not block the map. A start that already has the database
+/// does not show it.
 class RegionDownloadBar extends StatefulWidget {
   const RegionDownloadBar({super.key});
 
@@ -21,16 +17,8 @@ class RegionDownloadBar extends StatefulWidget {
 class _RegionDownloadBarState extends State<RegionDownloadBar> {
   bool _started = false;
   bool _visible = false;
-  bool _acquiringGps = false;
-  bool _cancelled = false;
-  bool _regionQueued = false;
-  VoidCallback? _gpsListener;
-  final List<Chart> _charts = [];
-  int _index = 0;
   int _retries = 0;
   Chart? _current;
-
-  Completer<Position?>? _gpsWait;
 
   @override
   void initState() {
@@ -44,38 +32,8 @@ class _RegionDownloadBarState extends State<RegionDownloadBar> {
 
   @override
   void dispose() {
-    _cancelled = true;
-    _stopGpsWait();
-    final Completer<Position?>? wait = _gpsWait;
-    if (wait != null && !wait.isCompleted) {
-      wait.complete(null);
-    }
     _current?.progress.removeListener(_onProgress);
     super.dispose();
-  }
-
-  void _stopGpsWait() {
-    final VoidCallback? listener = _gpsListener;
-    if (listener == null) {
-      return;
-    }
-    Storage().gpsChange.removeListener(listener);
-    _gpsListener = null;
-  }
-
-  /// The next GPS notification is the fix. The saved map center is not used.
-  Future<Position?> _waitForGpsFix() {
-    final Completer<Position?> done = Completer<Position?>();
-    _gpsWait = done;
-    void onGps() {
-      _stopGpsWait();
-      if (!done.isCompleted) {
-        done.complete(_cancelled ? null : Storage().position);
-      }
-    }
-    _gpsListener = onGps;
-    Storage().gpsChange.addListener(onGps);
-    return done.future;
   }
 
   Future<void> _begin() async {
@@ -83,101 +41,25 @@ class _RegionDownloadBarState extends State<RegionDownloadBar> {
       return;
     }
     _started = true;
-    if (!Storage().settings.showIntro() || Storage().downloadManager.total() != 0) {
+    if (Storage().downloadManager.total() != 0) {
       return;
     }
-    // An install that already has databases has started before.
+    // Already on disk: nothing to fetch.
     if (await DownloadScreenState.doDatabasesExist()) {
-      Storage().settings.setIntro(false);
       return;
     }
     if (!mounted) {
       return;
     }
 
-    // DatabasesX is not tied to a region, so it starts before GPS.
-    setState(() {
-      _charts.add(DownloadScreenState.getDatabasesChart());
-      _visible = true;
-      _acquiringGps = false;
-    });
-    _startNext();
-
-    final Position? fix = await _waitForGpsFix();
-    if (!mounted || fix == null || _cancelled) {
-      return;
-    }
-    final List<Chart> regionCharts = await _regionCharts(fix.latitude, fix.longitude);
-    if (!mounted || _cancelled) {
-      return;
-    }
-    _regionQueued = true;
-    final bool idle = _current == null && _index >= _charts.length;
-    if (regionCharts.isEmpty) {
-      if (idle) {
-        _finish();
-      }
-      return;
-    }
-    setState(() {
-      _charts.addAll(regionCharts);
-      _acquiringGps = false;
-      _visible = true;
-    });
-    if (idle) {
-      _startNext();
-    }
-  }
-
-  Future<List<Chart>> _regionCharts(double latitude, double longitude) async {
-    final String region = Chart.getChartRegionFromLocation(latitude, longitude);
-    if (region.isEmpty) {
-      return const [];
-    }
-    final String prefix = region.toUpperCase();
-    final List<Chart> needed = [];
-    for (final String filename in [
-      "${prefix}_SEC",
-      "${prefix}_TPP",
-      "${prefix}_CSUP",
-      "${prefix}_ELEVATION"
-    ]) {
-      final Chart? chart = DownloadScreenState.getChartByFilename(filename);
-      if (chart == null) {
-        continue;
-      }
-      final String cycle = await Download.getChartCycleLocal(chart);
-      final bool expired = await Download.isChartExpired(chart);
-      if (cycle.isEmpty || expired) {
-        needed.add(chart);
-      }
-    }
-    return needed;
-  }
-
-  void _startNext() {
-    if (_index >= _charts.length) {
-      if (!_regionQueued) {
-        // Database is done. Regional charts wait until GPS is acquired.
-        _current = null;
-        if (mounted) {
-          setState(() {
-            _visible = true;
-            _acquiringGps = true;
-          });
-        }
-        return;
-      }
-      _finish();
-      return;
-    }
-    _current = _charts[_index];
+    final Chart chart = DownloadScreenState.getDatabasesChart();
+    _current = chart;
     _retries = 0;
-    _current!.progress.addListener(_onProgress);
-    Storage().downloadManager.download(_current!, false, false);
-    if (mounted) {
-      setState(() {});
-    }
+    chart.progress.addListener(_onProgress);
+    Storage().downloadManager.download(chart, false, false);
+    setState(() {
+      _visible = true;
+    });
   }
 
   void _onProgress() {
@@ -187,7 +69,7 @@ class _RegionDownloadBarState extends State<RegionDownloadBar> {
     }
     final int value = chart.progress.value;
     if (value >= 100) {
-      _advance();
+      _finish();
       return;
     }
     if (value < 0) {
@@ -202,24 +84,17 @@ class _RegionDownloadBarState extends State<RegionDownloadBar> {
           Storage().downloadManager.download(chart, false, false);
         });
       } else {
-        _advance();
+        _finish();
       }
       return;
     }
     setState(() {});
   }
 
-  void _advance() {
+  Future<void> _finish() async {
     _current?.progress.removeListener(_onProgress);
     _current?.progress.value = 0;
     _current = null;
-    _index++;
-    _startNext();
-  }
-
-  Future<void> _finish() async {
-    _current = null;
-    Storage().settings.setIntro(false);
     if (mounted) {
       setState(() {
         _visible = false;
@@ -230,15 +105,7 @@ class _RegionDownloadBarState extends State<RegionDownloadBar> {
   }
 
   double _fraction() {
-    final int value = (_current?.progress.value ?? 0).clamp(0, 100);
-    if (!_regionQueued) {
-      return value / 100.0;
-    }
-    final int total = _charts.length;
-    if (total == 0) {
-      return 0;
-    }
-    return (_index + value / 100.0) / total;
+    return (_current?.progress.value ?? 0).clamp(0, 100) / 100.0;
   }
 
   @override
@@ -254,7 +121,7 @@ class _RegionDownloadBarState extends State<RegionDownloadBar> {
             width: 40,
             height: 40,
             child: CircularProgressIndicator(
-              value: _acquiringGps ? null : _fraction(),
+              value: _fraction(),
               strokeWidth: 6,
               backgroundColor: Theme.of(context).colorScheme.outlineVariant,
             ),

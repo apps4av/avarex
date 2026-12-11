@@ -113,8 +113,6 @@ void main() {
     await Storage().init();
     final bool wasSigned = Storage().settings.isSigned();
     Storage().settings.setSign(true);
-    final bool wasIntro = Storage().settings.showIntro();
-    Storage().settings.setIntro(false);
     await tester.pumpWidget(RepaintBoundary(
       key: _rootKey,
       child: const MainApp(),
@@ -202,7 +200,6 @@ void main() {
     Storage().lastPlateAirport = savedLastPlate;
     } finally {
       Storage().settings.setSign(wasSigned);
-      Storage().settings.setIntro(wasIntro);
       Storage().settings.setSyncPlateToActiveWaypoint(savedSync);
       await _restorePlan(savedPlanJson, savedPlanName, savedPlanIndex, savedPlanDest, savedRouteEntry);
     }

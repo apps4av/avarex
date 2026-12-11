@@ -271,7 +271,7 @@ On the `MAP` tab, until you have signed, a popup shows **Sign the Terms of Use**
 
 Open the same popup later from `MAP` → `Menu` → `Terms`.
 
-On the first start, the `MAP` tab downloads **DatabasesX** immediately. A progress circle in the center of the map has bold black `Downloading` text under it. **Sectional**, **Plates**, **CSUP**, and **Elevation** for the GPS region wait for a fix, and the circle does not name that region. It does not block the map and does not appear on later starts. Add other regions, or update data later, from `MAP` → `Menu` → `Download`. `Day` / `Night` and distance units are in `MAP` → `Map Settings`. Support is `support@apps4av.com`. Tap that address in the `MAP` menu header to open an email.
+When **DatabasesX** is missing, the `MAP` tab downloads it. A progress circle in the center of the map has bold black `Downloading` text under it. The circle does not block the map, and it stays hidden when that database is already on the device. Install **Sectional**, **Plates**, **CSUP**, **Elevation**, and other regions from `MAP` → `Menu` → `Download`. `Day` / `Night` and distance units are in `MAP` → `Map Settings`. Support is `support@apps4av.com`. Tap that address in the `MAP` menu header to open an email.
 
 ---
 
@@ -343,7 +343,7 @@ Tap bottom tab **MAP**.
 
 The **instrument tiles** float as a movable overlay over the map (GS, ALT, MT, PRV, NXT, DIS, BRG, GEL, ETA, ETE, VSR, UPT…); each tile can be dragged anywhere and its position is remembered. All map controls sit on a single bottom row: **Menu** (drawer) at the left, **Center** in the middle, and **Map Settings, Chart Type, Layers** at the right, plus the warning icon top-right.
 
-On the first start, a progress circle in the center of the map has bold black `Downloading` text under it while **DatabasesX** downloads. That starts immediately. **Sectional**, **Plates**, **CSUP**, and **Elevation** for the GPS region wait for a fix. The circle does not name that region. The map stays usable while it runs. The circle does not return on later starts.
+When **DatabasesX** is missing, a progress circle in the center of the map has bold black `Downloading` text under it while that database downloads. The map stays usable while it runs. The circle stays hidden when the database is already on the device.
 
 ### 4.2 Core interactions
 
@@ -925,11 +925,11 @@ Tap a category (e.g. **Sectional**) to expand and see regional charts that can b
 
 Major download categories include:
 
-- **Databases**: DatabasesX (required for core nav data; on first start the `MAP` tab fetches it immediately, without waiting for GPS)
+- **Databases**: DatabasesX (required for core nav data; the `MAP` tab downloads it when it is missing)
 - **VFR Charts**: Sectional, TAC, Flyway, Helicopter
 - **IFR Charts**: IFR Low, IFR High, IFR Area
 - **Procedures**: Plates, CSUP
-- **Terrain**: Elevation (also fetched on the `MAP` tab for your GPS region when missing or expired)
+- **Terrain**: Elevation
 
 Regional coverage (9 regions): Northeast, North Central, Northwest, Southeast, South Central, Southwest, East Central, Alaska, Pacific
 
@@ -1750,7 +1750,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 
 ## 13) Data Lifecycle and Auto-Update Behavior
 
-- On the first start, the `MAP` tab downloads **DatabasesX** immediately. A progress circle in the center of the map has bold black `Downloading` text under it. **Sectional**, **Plates**, **CSUP**, and **Elevation** for the current GPS region wait for a fix. The circle does not name that region. The circle does not appear again after that first start. Other regions, and later updates, are installed from `MAP` → `Menu` → `Download`. The warning drawer opens that screen when critical data is missing or expired.
+- When **DatabasesX** is missing, the `MAP` tab downloads it. A progress circle in the center of the map has bold black `Downloading` text under it and does not block the map. The circle stays hidden when that database is already on the device. Charts and later updates are installed from `MAP` → `Menu` → `Download`. The warning drawer opens that screen when critical data is missing or expired.
 - Weather downloads refresh periodically (10-minute cycle in storage timer).
 - GPS source modes (tap `SRC` tile to cycle):
   - **Auto**: Prefers external GPS when available, falls back to internal after 30s timeout. Shows `Internal-A` or `External-A`.
@@ -1887,7 +1887,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 
 ### UC-00: Download charts and databases
 
-Without **DatabasesX** the airport database is empty and the FIND/PLAN tabs return no results. On first start the `MAP` tab downloads it immediately, then the Sectional, Plates, CSUP, and Elevation for your GPS region once a fix arrives. Use this walkthrough to add or update other regions.
+Without **DatabasesX** the airport database is empty and the FIND/PLAN tabs return no results. The `MAP` tab downloads it when it is missing. Use this walkthrough to add or update charts and regions.
 
 ![Step 1 — open the drawer with the **Menu** button on MAP](assets/docs/screenshots/04_drawer_menu.png)
 

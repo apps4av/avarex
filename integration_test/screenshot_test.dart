@@ -179,7 +179,6 @@ void main() {
     int savedPlanDest = 0;
     String savedRouteEntry = '';
     bool wasSigned = true;
-    bool wasIntro = false;
     try {
     // Initialize storage but keep existing user state (databases, signed flag).
     await Storage().init();
@@ -191,8 +190,6 @@ void main() {
     // The first shot is the terms popup. Sign after that, then put the flag back.
     wasSigned = Storage().settings.isSigned();
     Storage().settings.setSign(false);
-    wasIntro = Storage().settings.showIntro();
-    Storage().settings.setIntro(false);
 
     await tester.pumpWidget(RepaintBoundary(
       key: _rootKey,
@@ -544,7 +541,6 @@ void main() {
       await _mark('ERROR: $e\n$st');
     } finally {
       Storage().settings.setSign(wasSigned);
-      Storage().settings.setIntro(wasIntro);
       final String? json = savedPlanJson;
       if (json != null) {
         await _restorePlan(

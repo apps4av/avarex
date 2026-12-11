@@ -517,18 +517,6 @@ class DownloadScreenState extends State<DownloadScreen> {
     return (await Download.getChartCycleLocal(getDatabasesChart())).isNotEmpty;
   }
 
-  // Find a chart by its download filename (e.g. "NE_SEC", "NE_TPP"), or null.
-  static Chart? getChartByFilename(String filename) {
-    for (ChartCategory cg in _allCharts) {
-      for (Chart chart in cg.charts) {
-        if (chart.filename == filename) {
-          return chart;
-        }
-      }
-    }
-    return null;
-  }
-
   Future<void> _getChartStateFromLocal(Chart chart) async {
     String cycle = await Download.getChartCycleLocal(chart);
     bool expired = await Download.isChartExpired(chart);

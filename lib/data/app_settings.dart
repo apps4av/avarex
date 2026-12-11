@@ -265,14 +265,6 @@ class AppSettings {
     provider.setString("key-traffic-puck-size", value);
   }
 
-  bool showIntro() {
-    return provider.getValue("key-intro-v2", defaultValue: true) as bool;
-  }
-
-  void setIntro(bool value) {
-    provider.setBool("key-intro-v2", value);
-  }
-
   void setDocumentPage(String name) {
     provider.setString("key-document-page-v1", name);
   }
