@@ -702,7 +702,7 @@ class PlateScreenState extends State<PlateScreen> {
             ),
           ),
 
-          // Instruments overlay (full screen, free-floating draggable tiles)
+          // Instruments overlay (full screen, free-floating draggable instruments)
           if(Storage().settings.isInstrumentsVisiblePlate())
             Positioned.fill(child: InstrumentList(active: _visible)),
 

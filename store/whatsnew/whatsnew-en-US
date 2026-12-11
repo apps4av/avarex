@@ -1,6 +1,5 @@
 Removed the intro screens. The app opens on `MAP`.
 On `MAP`, scroll the Terms of Use and tap `I Agree & Sign`. Open it later from `Menu` → `Terms`.
 A bar above `Menu` downloads databases and regional charts on first start.
-Instrument tiles start locked. Use `Unlock Tiles` to move them.
+Instruments start locked. Use `Unlock` to move them.
 Tap `support@apps4av.com` in the menu header to email support.
-Renamed the tiles menu to `Expand Tiles`, `Contract Tiles`, `Add Tile`, `Remove Tile`, `Rearrange Tiles`, and `Reset Tile Layout`.

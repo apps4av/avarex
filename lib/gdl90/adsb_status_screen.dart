@@ -13,7 +13,7 @@ import '../constants.dart';
 /// Full screen showing live ADS-B receiver status (from the GDL90 heartbeat and
 /// FIS-B ground uplinks) plus a scrolling log of the last received messages.
 /// Tap a message to expand its decoded fields; pause/resume freezes the log.
-/// Pushed from the ADSB instrument tile; the AppBar provides the back button.
+/// Pushed from the ADSB instrument; the AppBar provides the back button.
 class AdsbStatusScreen extends StatefulWidget {
   const AdsbStatusScreen({super.key});
 

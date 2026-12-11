@@ -142,7 +142,7 @@ class Storage {
     holdChange.value++;
   }
 
-  // Flip north-up / track-up and tell the map and instrument tiles.
+  // Flip north-up / track-up and tell the map and instruments.
   void toggleNorthUp() {
     settings.setNorthUp(!settings.getNorthUp());
     northUpChange.value++;

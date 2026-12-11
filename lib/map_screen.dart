@@ -856,8 +856,8 @@ class MapScreenState extends State<MapScreen> {
 
         layers.add(
           IgnorePointer(child: Opacity(opacity: productOpacity, child: Align(alignment: Alignment.topLeft,
-            // on the row of the instrument menu button (32px circle at 5,5), right of it, above the tiles
-            child: Padding(padding: const EdgeInsets.fromLTRB(45, 7, 0, 0),
+            // on the row of the instrument menu button (40px circle at 5,5), right of it, above the instruments
+            child: Padding(padding: const EdgeInsets.fromLTRB(53, 11, 0, 0),
               child: ValueListenableBuilder<int>(
                 valueListenable: Storage().timeRadarChange,
                 builder: (context, value, _) => _radarTimeline((value % (_mesonets.length * 2)).clamp(0, _mesonets.length - 1)),
@@ -1867,7 +1867,7 @@ class MapScreenState extends State<MapScreen> {
   // Radar loop position: UTC time of the first and last frame with one bar segment
   // per frame, the frame on screen highlighted and the earlier ones filled.
   Widget _radarTimeline(int frame) {
-    // small enough (about 28px tall) to fit on the instrument menu row above the tiles
+    // small enough (about 28px tall) to fit on the instrument menu row above the instruments
     final DateTime now = DateTime.now().toUtc();
     final int last = _mesonets.length - 1;
     String time(int f) {

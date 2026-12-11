@@ -20,9 +20,10 @@ This manual documents all features in the current AvareX app, including:
 - Removed the intro screens. The app opens on `MAP`.
 - On `MAP`, scroll the Terms of Use and tap `I Agree & Sign`. Open it later from `Menu` → `Terms`.
 - A bar above `Menu` downloads databases and regional charts on first start.
-- Instrument tiles start locked. Use `Unlock Tiles` to move them.
+- Instruments start locked. Use `Unlock` to move them.
 - Tap `support@apps4av.com` in the menu header to email support.
-- Renamed the tiles menu to `Expand Tiles`, `Contract Tiles`, `Add Tile`, `Remove Tile`, `Rearrange Tiles`, and `Reset Tile Layout`.
+- The instruments menu opens under an `Instruments` header. Commands are `Expand`, `Contract`, `Lock`, `Rearrange`, and `Reset Layout`. Each instrument is titled `ALT`, with `Add Altitude` or `Remove Altitude` underneath. The text of a `Remove` row is green, because that instrument is already on the screen.
+- Removed `Help` from the instruments menu. Instrument descriptions are in this manual.
 - Chart downloads use a secure connection.
 - Removed the tail number from traffic labels.
 - Traffic circles stay filled, and the outline blinks black and white.
@@ -42,7 +43,7 @@ This manual documents all features in the current AvareX app, including:
 
 **0.0.148**
 
-- Added `Rearrange` to the instrument tiles menu. It lines the tiles that are showing into even rows.
+- Added `Rearrange` to the instruments menu. It lines the instruments that are showing into even rows.
 - Moved `Day` / `Night` and distance units (`Nautical Miles / Knots` or `Statute Miles / MPH`) to `Map Settings`. The intro no longer asks for them.
 - Register and unregister the 1800wxbrief.com email under `PLAN` → `Brief & File`. The intro no longer asks for it.
 - Moved the intro screens to `MAP` → `Menu` → `Intro`. The menu header shows the forum email.
@@ -53,10 +54,10 @@ This manual documents all features in the current AvareX app, including:
 
 **0.0.147**
 
-- Added an outline to the floating buttons on `MAP`, `PLATE`, and `CSUP`, and to the instrument tiles and their menu button, so they stand out over light or dark maps.
-- Made the instrument tiles, tape, and `CAP Grid` labels more opaque so they are easier to read.
+- Added an outline to the floating buttons on `MAP`, `PLATE`, and `CSUP`, and to the instruments and their menu button, so they stand out over light or dark maps.
+- Made the instruments, tape, and `CAP Grid` labels more opaque so they are easier to read.
 - Changed the `CAP Grid` to follow day and night mode.
-- Changed the radar progress bar to a timeline with the start and end times, next to the instrument tiles menu.
+- Changed the radar progress bar to a timeline with the start and end times, next to the instruments menu.
 - Moved the altitude slider above the `Layers` button and show the current altitude above it.
 - Changed the `CSUP` tab icon to the text `CS`.
 - Fixed the `PLATE` tab showing no plates when the airport businesses lookup fails.
@@ -92,7 +93,7 @@ This manual documents all features in the current AvareX app, including:
 
 **0.0.141**
 
-- Added the `RES` instrument tile. It shows the app's memory use in MB, current on top and maximum below.
+- Added the `RES` instrument. It shows the app's memory use in MB, current on top and maximum below.
 - Added `Invert Colors` in Map Settings. It inverts the colors of the chart and topo map tiles and of plates.
 
 **0.0.140**
@@ -142,7 +143,7 @@ This manual documents all features in the current AvareX app, including:
 - 3D TFR shows AGL or MSL, and the picture includes that ground.
 - TFR details show AGL or MSL.
 - Onboarding downloads Elevation with the other charts.
-- Tap the MT tile to switch North Up and Track Up. Olive means track-up.
+- Tap the MT instrument to switch North Up and Track Up. Olive means track-up.
 - The weather altitude slider sits under the Pro icon.
 - Map and Plate stay loaded when you switch between them.
 - 3D Wind starts off. Turn it on for colored winds-aloft streaks.
@@ -339,16 +340,16 @@ The drawer header shows the support email, `support@apps4av.com`, under the logo
 
 Tap bottom tab **MAP**.
 
-![MAP tab with sectional chart, ownship, instrument strip, and bottom controls](assets/docs/screenshots/01_map_tab.png)
+![MAP tab with sectional chart, ownship, instruments, and bottom controls](assets/docs/screenshots/01_map_tab.png)
 
-The **instrument tiles** float as a movable overlay over the map (GS, ALT, MT, PRV, NXT, DIS, BRG, GEL, ETA, ETE, VSR, UPT…); each tile can be dragged anywhere and its position is remembered. All map controls sit on a single bottom row: **Menu** (drawer) at the left, **Center** in the middle, and **Map Settings, Chart Type, Layers** at the right, plus the warning icon top-right.
+The **instruments** float as a movable overlay over the map (GS, ALT, MT, PRV, NXT, DIS, BRG, GEL, ETA, ETE, VSR, UPT…); each instrument can be dragged anywhere and its position is remembered. All map controls sit on a single bottom row: **Menu** (drawer) at the left, **Center** in the middle, and **Map Settings, Chart Type, Layers** at the right, plus the warning icon top-right.
 
 When **DatabasesX** is missing, a progress circle in the center of the map has bold black `Downloading` text under it while that database downloads. The map stays usable while it runs. The circle stays hidden when the database is already on the device.
 
 ### 4.2 Core interactions
 
 - Pan/zoom map
-- Track-up or North-up orientation toggle (`Map Settings`, or tap the `MT` tile)
+- Track-up or North-up orientation toggle (`Map Settings`, or tap the `MT` instrument)
 - Long-press behavior:
   - If ruler mode OFF: opens destination popup near pressed location
   - If ruler mode ON: drops ruler points for distance/bearing measurement
@@ -383,16 +384,16 @@ Tap the gear icon in the bottom-right control row to open the `Map Settings` lis
 - **Measure Distance On / Measure Distance Off**: toggles measure mode; long-press map to add points.
 - **Rubber Banding On / Rubber Banding Off**: toggles dragging route waypoints directly on map.
 - **Audible Alerts On / Audible Alerts Off**: toggles audible alerts (traffic, GPWS, runway awareness).
-- **North Up / Track Up**: shows the current orientation mode; tap to switch. Tapping the **MT** instrument tile does the same thing. The tile is olive in track-up and the normal tile color in north-up.
+- **North Up / Track Up**: shows the current orientation mode; tap to switch. Tapping the **MT** instrument does the same thing. The instrument is olive in track-up and the normal instrument color in north-up.
 - **Invert Colors On / Invert Colors Off**: inverts the colors of the `Chart` and `Topo` map tiles (also on the Emergency map), of the plate picture on the `PLATE` tab, and of the plate drawn on the map. Ownship, routes, terrain warnings, and other layers keep their normal colors. Off by default, and the choice is remembered.
 - **Day / Night**: switches the app between light and dark. The choice is remembered.
 - **Nautical Miles / Knots** or **Statute Miles / MPH**: switches distance and speed units. The choice is remembered.
 
 #### Top-left
-- **Instrument tiles menu** (arrow dropdown): tile sizing, lock, rearrange, and reset layout, and show/hide individual instrument tiles (including the `ADSB` and `RES` tiles).
-- **Radar timeline** (right of the instrument tiles menu, when the internet **Radar** weather product is on): shows the UTC time of the first and last radar frame with one bar segment per frame. The frame on screen is highlighted.
+- **Instruments menu** (arrow dropdown): instrument sizing, lock, rearrange, and reset layout, and show/hide individual instruments (including the `ADSB` and `RES` instruments).
+- **Radar timeline** (right of the instruments menu, when the internet **Radar** weather product is on): shows the UTC time of the first and last radar frame with one bar segment per frame. The frame on screen is highlighted.
 
-All floating buttons and tiles on the `MAP`, `PLATE`, and `CSUP` screens have an outline so they stay visible over light or dark backgrounds.
+All floating buttons and instruments on the `MAP`, `PLATE`, and `CSUP` screens have an outline so they stay visible over light or dark backgrounds.
 
 #### Nav sub-layers (in the Layers popup)
 - With the **Nav** layer above 0%, **Obstacles**, **Tape**, **Circles**, and **CAP Grid** appear indented under it, each with its own opacity slider.
@@ -462,15 +463,15 @@ Notes:
 - The **PFD** synthetic runway is picked automatically from the closest airport (or the plan's active airport waypoint): the runway end whose heading is within 45° of your track, with you inside 35° of its extended centerline, up to 10 NM out. It is positioned from GPS position and altitude and the runway's database coordinates, elevation, and displaced threshold. With live AHRS it moves with pitch, roll, and heading exactly like the horizon line; without AHRS it is drawn level along the GPS track. It is an aid, not a substitute for an approved approach.
 - **PFD** terrain uses the same Elevation tiles as the map. Ground is the usual brown; terrain is red when it is within 500 ft of your altitude or higher — the same red threshold as the map Elevation layer. Sky stays blue. Download Elevation charts or the mesh is omitted and the brown ground remains. It is an aid, not a TAWS.
 
-### 4.6 Instrument overlay (movable tiles)
+### 4.6 Instruments
 
-Instrument tiles float as a full-screen overlay on top of the map. Each tile can be **dragged independently** to any position on the screen, and its position is remembered across app restarts (separate layouts are kept for portrait and landscape orientation). By default only the first few tiles are shown; every tile has an `Add Tile` or `Remove Tile` row in the menu to show or hide it. Available tiles include:
+Instruments float as a full-screen overlay on top of the map. Each instrument can be **dragged independently** to any position on the screen, and its position is remembered across app restarts (separate layouts are kept for portrait and landscape orientation). By default only the first few instruments are shown; the menu opens with an `Instruments` header. Each instrument is a row titled with its code, such as `ALT`, with `Add Altitude` or `Remove Altitude` underneath. The text of a `Remove` row is green, because that instrument is already on the screen. Available instruments include:
 
-| Tile | Description | Tap Action |
+| Instrument | Description | Tap Action |
 |------|-------------|------------|
 | **GS** | Ground speed (knots/mph) | — |
 | **ALT** | GPS altitude (feet) | — |
-| **MT** | Magnetic track (degrees). Olive while the map is track-up; normal tile color while north-up. | Toggle North Up / Track Up |
+| **MT** | Magnetic track (degrees). Olive while the map is track-up; normal instrument color while north-up. | Toggle North Up / Track Up |
 | **PRV** | Previous waypoint identifier | Jump to previous waypoint |
 | **NXT** | Next waypoint identifier | Jump to next waypoint |
 | **DIS** | Distance to next waypoint (NM/mi) | — |
@@ -484,14 +485,14 @@ Instrument tiles float as a full-screen overlay on top of the map. Each tile can
 | **UTC** | Current UTC time (HH:MM) | — |
 | **SRC** | GPS source mode. Shows `Internal`, `External`, `Internal-A`, or `External-A` (A=Auto mode) | Tap to cycle modes: Auto, Internal, External. Green=Internal, Blue=External |
 | **FLT** | Total flight time in hours | Reset timer |
-| **ADSB** | ADS-B receiver status (from GDL90 heartbeat + FIS-B uplinks). Shows your own tail number when the receiver reports it; otherwise a status circle — green filled circle ● = connected with GPS, yellow filled circle ● = connected without GPS (partial), empty circle ○ = disconnected. Only the text/circle is colored; the tile background is unchanged. Enable from the tiles menu. | Open the **ADS-B Status** screen |
-| **RES** | App memory use (resident set size) in MB. First line is current, second line is the maximum since the app started. Enable from the tiles menu. | — |
+| **ADSB** | ADS-B receiver status (from GDL90 heartbeat + FIS-B uplinks). Shows your own tail number when the receiver reports it; otherwise a status circle — green filled circle ● = connected with GPS, yellow filled circle ● = connected without GPS (partial), empty circle ○ = disconnected. Only the text/circle is colored; the instrument background is unchanged. Enable from the instruments menu. | Open the **ADS-B Status** screen |
+| **RES** | App memory use (resident set size) in MB. First line is current, second line is the maximum since the app started. Enable from the instruments menu. | — |
 
 Interactions:
 
-- **Drag** any tile to move it anywhere on the screen; its position is saved automatically.
-- **Dropdown arrow** (top-left menu): **Expand Tiles**/**Contract Tiles** to change tile size, **Lock Tiles**/**Unlock Tiles** to prevent or allow moving tiles (locked by default), **Add Tile** / **Remove Tile** plus the tile code (for example `Add Tile GS` and `Remove Tile GS`) to show or hide that tile, **Rearrange Tiles** to line the tiles that are showing into even rows (their left-to-right order is kept), **Reset Tile Layout** to restore the default tiles and positions, and a **Help** entry with tile descriptions.
-- **Tap the `ADSB` tile** to open the **ADS-B Status** screen (back button in the app bar). It shows live receiver status (connected, GPS position valid, UTC timing OK, UAT initialized, ground stations received) and a scrolling log of the **last 50 received messages**, newest first. Use the **filter** button (funnel icon) to choose which message types appear in the log — toggle Heartbeat, Uplink, Ownship, Traffic, Basic/Long report, AHRS, Device, and more. **AHRS is off by default** because it arrives many times per second and would crowd out other messages. For FIS-B uplinks, the collapsed row also shows a short summary of the products carried (e.g. `uplink (0x07) — METAR, NEXRAD, TFR`). **Tap any message** to expand its decoded fields along with the **raw bytes** (selectable hex). Decoded detail per message type includes:
+- **Drag** any instrument to move it anywhere on the screen; its position is saved automatically.
+- **Dropdown arrow** (top-left menu): an `Instruments` header, then a list with a leading icon on every row. **Expand**/**Contract** change the size, **Lock**/**Unlock** prevent or allow moving instruments (locked by default), **Rearrange** lines the instruments that are showing into even rows (their left-to-right order is kept), and **Reset Layout** restores the default instruments and positions. Those rows are a title only. Under a divider, each instrument is titled with its code, such as `ALT`, and the line under the title is `Add Altitude` or `Remove Altitude`. The text of a `Remove` row is green, because that instrument is already on the screen.
+- **Tap the `ADSB` instrument** to open the **ADS-B Status** screen (back button in the app bar). It shows live receiver status (connected, GPS position valid, UTC timing OK, UAT initialized, ground stations received) and a scrolling log of the **last 50 received messages**, newest first. Use the **filter** button (funnel icon) to choose which message types appear in the log — toggle Heartbeat, Uplink, Ownship, Traffic, Basic/Long report, AHRS, Device, and more. **AHRS is off by default** because it arrives many times per second and would crowd out other messages. For FIS-B uplinks, the collapsed row also shows a short summary of the products carried (e.g. `uplink (0x07) — METAR, NEXRAD, TFR`). **Tap any message** to expand its decoded fields along with the **raw bytes** (selectable hex). Decoded detail per message type includes:
   - **Heartbeat**: GPS position valid, maintenance required, GPS battery low, UTC timing OK, UAT initialized, receiver UTC time, and uplink/traffic message counts.
   - **Traffic**: alert status, address type (ADS-B/TIS-B/surface/beacon), NIC/NACp integrity and accuracy, emergency/priority code, callsign, ICAO, position, altitude, ground speed, track/heading, vertical speed, emitter category, and airborne state.
   - **Basic/Long report**: target type, NIC, address qualifier, plus the common traffic fields above.
@@ -1752,7 +1753,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 
 - When **DatabasesX** is missing, the `MAP` tab downloads it. A progress circle in the center of the map has bold black `Downloading` text under it and does not block the map. The circle stays hidden when that database is already on the device. Charts and later updates are installed from `MAP` → `Menu` → `Download`. The warning drawer opens that screen when critical data is missing or expired.
 - Weather downloads refresh periodically (10-minute cycle in storage timer).
-- GPS source modes (tap `SRC` tile to cycle):
+- GPS source modes (tap `SRC` instrument to cycle):
   - **Auto**: Prefers external GPS when available, falls back to internal after 30s timeout. Shows `Internal-A` or `External-A`.
   - **Internal**: Uses only internal GPS, discards external GPS data. Shows `Internal` with green background.
   - **External**: Uses only external GPS, discards internal GPS data. Shows `External` with blue background.
@@ -1816,8 +1817,8 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Bluetooth pairing/connection | `MAP → Menu → IO` (Android) |
 | Follow an X-Plane session | Same Wi-Fi; X-Plane `Settings → Network` → broadcast to all mapping apps. See UC-29 |
 | Share the plan with other AvareX devices | `MAP → Menu → Link` |
-| Check ADS-B receiver status | `MAP → ADSB instrument tile` (movable; tap opens ADS-B Status screen) |
-| Enable Stratus 3 Open ADS-B Mode | `MAP → ADSB instrument tile → antenna icon (top-right)` |
+| Check ADS-B receiver status | `MAP → ADSB instrument` (movable; tap opens ADS-B Status screen) |
+| Enable Stratus 3 Open ADS-B Mode | `MAP → ADSB instrument → antenna icon (top-right)` |
 | Notes/drawing | `MAP → Menu → Write a Note` |
 | Notes with aviation sheet | `MAP → Menu → Write a Note → sheet icon → select template` |
 | Notes number keypad | `MAP → Menu → Write a Note → dialpad icon` |
@@ -1866,7 +1867,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Enable wind vectors | `MAP → Layers → Weather > 0 → Wind Vectors > 0` (use altitude slider) |
 | Enable ceiling overlay | `MAP → Layers → Weather > 0 → Ceiling > 0` (use altitude slider) |
 | Change traffic volume (S/M/L) | `MAP → Layers → Traffic > 0 → Volume` |
-| Change GPS source mode | Tap `SRC` tile in instrument overlay |
+| Change GPS source mode | Tap `SRC` instrument |
 | Measure distances | `MAP → Map Settings → Measure Distance Off → long-press map to add points` |
 | Rubber band waypoints | `MAP → Map Settings → Rubber Banding Off → long-press and drag waypoints` |
 | Mute audible alerts | `MAP → Map Settings → Audible Alerts On` (label flips to `Audible Alerts Off`) |
@@ -1874,8 +1875,8 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Day / Night | `MAP → Map Settings → Day` (label flips to `Night`) |
 | Nautical miles or statute miles | `MAP → Map Settings → Nautical Miles / Knots` (label flips to `Statute Miles / MPH`) |
 | Terms of Use and privacy | `MAP → Menu → Terms` (also a popup on `MAP` until you sign) |
-| Line up instrument tiles | Instrument tiles menu → `Rearrange Tiles` |
-| North-up / track-up orientation | Tap the `MT` tile, or `MAP → Map Settings → North Up / Track Up` (olive tile = track up) |
+| Line up instruments | Instruments menu → `Rearrange` |
+| North-up / track-up orientation | Tap the `MT` instrument, or `MAP → Map Settings → North Up / Track Up` (olive instrument = track up) |
 | Insert waypoint at position | `PLAN → long-press waypoint row → FIND → select destination` |
 | View winds & terrain analysis | `PLAN → analytics icon → tap diagram for details` |
 
@@ -1918,7 +1919,7 @@ Best when your receiver broadcasts GDL90/NMEA over local network.
 3. Open AvareX and go to `MAP`.
 4. **iOS only — first launch on a new device**: when iOS shows the *"AvareX would like to find and connect to devices on your local network"* prompt, tap **Allow**. Without this permission iOS will silently drop all ADS-B/GPS UDP packets and traffic/weather will never appear, even though ownship over internal GPS still works. If the prompt was previously dismissed or denied, enable it under `Settings → Privacy & Security → Local Network → AvareX`.
 5. Wait for incoming data on supported UDP ports: `4000`, `43211`, or `49002` (automatic listener).
-6. **Stratus 3 / 3i only**: if the receiver is not in Open ADS-B mode, open `MAP → ADSB` tile → **ADS-B Status**, then tap the antenna icon (top-right). Confirm the toast, then wait for the Receiver status to show Connected.
+6. **Stratus 3 / 3i only**: if the receiver is not in Open ADS-B mode, open `MAP → ADSB` instrument → **ADS-B Status**, then tap the antenna icon (top-right). Confirm the toast, then wait for the Receiver status to show Connected.
 7. Turn on useful map layers:
    - `Traffic`
    - `Weather`
@@ -2395,7 +2396,7 @@ The following FAQs are derived from recent threads in the Apps4Av forum and mapp
 ### FAQ-01: How do I connect an external ADS-B / GPS receiver?
 
 - For Wi-Fi receivers: connect the device to receiver network and AvareX auto-listens on UDP `4000`, `43211`, `49002`.
-- **Stratus 3 / 3i**: if traffic/weather never appear, put the unit in Open ADS-B mode from `MAP → ADSB` tile → antenna icon (top-right) (or via Appareo Stratus Horizon Pro).
+- **Stratus 3 / 3i**: if traffic/weather never appear, put the unit in Open ADS-B mode from `MAP → ADSB` instrument → antenna icon (top-right) (or via Appareo Stratus Horizon Pro).
 - For Bluetooth receivers (Android): `Menu → IO`, pair/connect, then return to map.
 - **iOS only**: AvareX must have **Local Network** permission enabled (`Settings → Privacy & Security → Local Network → AvareX`). Without it, iOS silently blocks all ADS-B/GDL90 broadcasts and traffic/weather will never show, even though ownship from the internal phone GPS still works. The first time you launch AvareX after install you should see a prompt — tap **Allow**. See FAQ-16.
 - Source threads:

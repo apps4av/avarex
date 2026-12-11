@@ -40,7 +40,7 @@ MOVING MAP
 • IFR Enroute Low, High, and Area charts
 • Vector map with Class B/C/D airspace and special-use airspace (MOA, Restricted, Warning, Alert, Prohibited)
 • Track-up or North-up, georeferenced ownship, range/speed/glide rings
-• Movable instrument tiles (GS, ALT, track, ETA, ETE, distance, bearing and more)
+• Movable instruments (GS, ALT, track, ETA, ETE, distance, bearing and more)
 • Topo and color-coded terrain/elevation layers
 • Offline charts — download once, fly without internet
 

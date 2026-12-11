@@ -7,7 +7,6 @@ import 'package:avaremp/instruments/cdi_vdi.dart';
 import 'package:avaremp/plan/plan_route.dart';
 import 'package:avaremp/storage.dart';
 import 'package:avaremp/plan/waypoint.dart';
-import 'package:avaremp/utils/toast.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -39,14 +38,14 @@ class InstrumentList extends StatefulWidget {
 
 class InstrumentListState extends State<InstrumentList> {
   static final DateFormat _hourMinuteFormatter = DateFormat('HH:mm');
-  // Tile background while the map is track-up. North-up keeps the normal tile color.
+  // Instrument background while the map is track-up. North-up keeps the normal instrument color.
   static const Color _trackUpColor = Color(0xFF808000);
   final List<String> _items = Storage().settings.getInstruments().split(","); // get instruments
   late List<Color> _itemsColors;
-  // Fractional (0..1) top-left position of each tile, keyed by tile code.
+  // Fractional (0..1) top-left position of each instrument, keyed by instrument code.
   final Map<String, Offset> _positions = {};
   bool? _loadedPortrait; // orientation whose positions are currently loaded
-  // Tiles currently shown, in the order they were added. The rest are hidden
+  // Instruments currently shown, in the order they were added. The rest are hidden
   // and can be added one by one from the menu.
   final List<String> _visible = [];
   static const int _defaultVisibleCount = 5;
@@ -66,8 +65,8 @@ class InstrumentListState extends State<InstrumentList> {
   String _vsr = "";
   String _flightTime = "00:00";
   String _gel = "DL";
-  String _adsb = "\u25cb"; // ADSB tile value: ownship tail number, else status circle
-  String _res = "0\n0"; // RES tile: current and maximum RSS memory
+  String _adsb = "\u25cb"; // ADSB instrument value: ownship tail number, else status circle
+  String _res = "0\n0"; // RES instrument: current and maximum RSS memory
   Color? _adsbColor; // callsign/circle color: null=default/disconnected, yellow=partial, green=connected
 
   @override
@@ -256,11 +255,11 @@ class InstrumentListState extends State<InstrumentList> {
           : (Storage().flightDownTimer.isStarted() ? Colors.green : defaultColor);
       // UPT: green when counting, default otherwise
       _itemsColors[_items.indexOf("UPT")] = Storage().flightTimer.isStarted() ? Colors.green : defaultColor;
-      // MT: olive while track-up, normal tile color while north-up
+      // MT: olive while track-up, normal instrument color while north-up
       _itemsColors[_items.indexOf("MT")] = Storage().settings.getNorthUp() ? defaultColor : _trackUpColor;
       _utc = _truncate(_hourMinuteFormatter.format(DateTime.now().toUtc()));
       _source = Storage().getGpsSourceModeString();
-      // Auto = default tile color, Green = Internal, Blue = External
+      // Auto = default instrument color, Green = Internal, Blue = External
       _itemsColors[_items.indexOf("SRC")] = {"Auto": defaultColor, "Internal": Colors.green, "External": Colors.blue}[Storage().gpsSourceMode] ?? defaultColor;
       // ADSB: show the ownship tail number when the receiver reports it;
       // otherwise fall back to a status circle (filled when connected, empty
@@ -276,7 +275,7 @@ class InstrumentListState extends State<InstrumentList> {
     });
   }
 
-  // RES tile: resident set size of the app, current and maximum, in MB.
+  // RES instrument: resident set size of the app, current and maximum, in MB.
   String _memoryString() {
     try {
       final int current = (ProcessInfo.currentRss / (1024 * 1024)).round();
@@ -347,27 +346,27 @@ class InstrumentListState extends State<InstrumentList> {
     });
   }
 
-  // MT tile: flip the map between north-up and track-up.
+  // MT instrument: flip the map between north-up and track-up.
   void _toggleNorthUp() {
     Storage().toggleNorthUp();
     setState(() {});
   }
 
-  // ADS-B tile tap: open the receiver status screen.
+  // ADS-B instrument tap: open the receiver status screen.
   void _showAdsbDetails() {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const AdsbStatusScreen()),
     );
   }
 
-  // tile dimensions, scaled by the user adjustable factor
-  double _tileWidth() {
+  // instrument dimensions, scaled by the user adjustable factor
+  double _instrumentWidth() {
     bool portrait = Constants.isPortrait(context);
     double factor = Storage().settings.getInstrumentScaleFactor();
     return (portrait ? Constants.screenWidth(context) / 5.7 : Constants.screenWidth(context) / 9.7) / factor;
   }
 
-  double _tileHeight() {
+  double _instrumentHeight() {
     bool portrait = Constants.isPortrait(context);
     double factor = Storage().settings.getInstrumentScaleFactor();
     return (portrait ? Constants.screenHeight(context) / 12 : Constants.screenHeight(context) / 8) / factor;
@@ -378,8 +377,8 @@ class InstrumentListState extends State<InstrumentList> {
   Map<String, Offset> _rowPositions(Iterable<String> codes) {
     double w = Constants.screenWidth(context);
     double h = Constants.screenHeight(context);
-    double tw = _tileWidth();
-    double th = _tileHeight();
+    double tw = _instrumentWidth();
+    double th = _instrumentHeight();
     const double gap = 4;
     const double startX = 5;
     const double startY = 42;
@@ -397,7 +396,7 @@ class InstrumentListState extends State<InstrumentList> {
     return pos;
   }
 
-  // default layout: every tile, in menu order
+  // default layout: every instrument, in menu order
   Map<String, Offset> _defaultPositions() {
     return _rowPositions(_items);
   }
@@ -439,7 +438,7 @@ class InstrumentListState extends State<InstrumentList> {
     return _items.where((c) => c.isNotEmpty).take(_defaultVisibleCount).toList();
   }
 
-  // load which tiles are shown; first run / empty falls back to the default few
+  // load which instruments are shown; first run / empty falls back to the default few
   void _loadVisible() {
     String raw = Storage().settings.getInstrumentVisible();
     _visible.clear();
@@ -459,8 +458,8 @@ class InstrumentListState extends State<InstrumentList> {
     Storage().settings.setInstrumentVisible(_visible.join(","));
   }
 
-  // show/hide a tile from the menu; added tiles get their default slot
-  void _toggleTile(String code) {
+  // show/hide an instrument from the menu; added instruments get their default slot
+  void _toggleInstrument(String code) {
     setState(() {
       if(_visible.contains(code)) {
         _visible.remove(code);
@@ -487,12 +486,12 @@ class InstrumentListState extends State<InstrumentList> {
     _savePositions();
   }
 
-  // line up the tiles that are showing. Order follows where they sit now
+  // line up the instruments that are showing. Order follows where they sit now
   // (top to bottom, then left to right) so a tidy-up does not reshuffle them.
-  void _rearrangeTiles() {
+  void _rearrangeInstruments() {
     double screenW = Constants.screenWidth(context);
     double screenH = Constants.screenHeight(context);
-    double rowBand = _tileHeight() / 2;
+    double rowBand = _instrumentHeight() / 2;
     List<String> codes = List<String>.from(_visible);
     codes.sort((String a, String b) {
       Offset pa = _positions[a] ?? const Offset(0, 0);
@@ -503,7 +502,7 @@ class InstrumentListState extends State<InstrumentList> {
       }
       return (pa.dx * screenW).compareTo(pb.dx * screenW);
     });
-    // tiles whose tops are within half a tile of the row's first tile stay on
+    // instruments whose tops are within half an instrument of the row's first instrument stay on
     // that row, then that row is ordered left to right
     List<List<String>> rows = [];
     for(String code in codes) {
@@ -533,87 +532,106 @@ class InstrumentListState extends State<InstrumentList> {
     _savePositions();
   }
 
-  // make a draggable instrument tile
-  Widget _makeInstrument(String code) {
-    double width = _tileWidth();
-    double height = _tileHeight();
+  // make a draggable instrument, and the full name used under Add or Remove
+  ({Widget widget, String name}) _makeInstrument(String code) {
+    double width = _instrumentWidth();
+    double height = _instrumentHeight();
     double screenW = Constants.screenWidth(context);
     double screenH = Constants.screenHeight(context);
     int index = _items.indexOf(code);
     Offset frac = _positions[code] ?? const Offset(0, 0);
 
     String value = "";
-    Color? valueColor; // override the value text color (used by the ADSB tile)
+    String name = code;
+    Color? valueColor; // override the value text color (used by the ADSB instrument)
     Function() cb = () {};
 
     // set callbacks and connect values
     switch(code) {
       case "GS":
         value = _gndSpeed;
+        name = "Ground Speed";
         break;
       case "ALT":
         value = _altitude;
+        name = "Altitude";
         break;
       case "MT":
         value = _magneticHeading;
+        name = "Magnetic Track";
         cb = _toggleNorthUp;
         break;
       case "PRV":
         value = _previousDestination;
+        name = "Previous Waypoint";
         cb = _planPreviousWaypoint;
         break;
       case "NXT":
         value = _destination;
+        name = "Next Waypoint";
         cb = _planNextWaypoint;
         break;
       case "BRG":
         value = _bearing;
+        name = "Bearing";
         break;
       case "DIS":
         value = _distance;
+        name = "Distance";
         break;
       case "GEL":
         value = _gel;
+        name = "Ground Elevation";
         break;
       case "ETA":
         value = _eta;
+        name = "Estimated Time of Arrival";
         break;
       case "ETE":
         value = _ete;
+        name = "Estimated Time Enroute";
         break;
       case "VSR":
         value = _vsr;
+        name = "Vertical Speed Required";
         break;
       case "UTC":
         value = _utc;
+        name = "UTC Time";
         break;
       case "UPT":
         value = _timerUp;
+        name = "Up Timer";
         cb = _startUpTimer;
         break;
       case "DNT":
         value = _timerDown;
+        name = "Down Timer";
         cb = _startDownTimer;
         break;
       case "SRC":
         value = _source;
+        name = "GPS Source";
         cb = _cycleGpsSourceMode;
         break;
       case "FLT":
         value = _flightTime;
+        name = "Flight Time";
         cb = _resetTacTimer;
         break;
       case "RES":
         value = _res;
+        name = "Memory Use";
         break;
       case "ADSB":
         value = _adsb; // tail number when reported, otherwise the status circle
+        name = "ADS-B";
         valueColor = _adsbColor;
         cb = _showAdsbDetails;
         break;
     }
 
-    return Positioned(
+    return (name: name, widget: Positioned(
       left: frac.dx * screenW,
       top: frac.dy * screenH,
       width: width,
@@ -631,7 +649,7 @@ class InstrumentListState extends State<InstrumentList> {
         onPanEnd: Storage().settings.isInstrumentsLocked() ? null : (_) => _savePositions(),
         child: Container(
           width: width,
-          decoration: _tileDecoration(_itemsColors[index]),
+          decoration: _instrumentDecoration(_itemsColors[index]),
           child: Column(
             children: [
               Expanded(flex: 2, child: SizedBox(width: width - 10, child: FittedBox(child: Text(_items[index], style: const TextStyle( ), maxLines: 1,)))),
@@ -639,18 +657,18 @@ class InstrumentListState extends State<InstrumentList> {
             ]),
         ),
       ),
-    );
+    ));
   }
 
-  // tile and menu button look: outline and shadow separate them from light or dark maps
-  BoxDecoration _tileDecoration(Color color, {bool circle = false}) => BoxDecoration(
+  // instrument and menu button look: outline and shadow separate them from light or dark maps
+  BoxDecoration _instrumentDecoration(Color color, {bool circle = false}) => BoxDecoration(
       shape: circle ? BoxShape.circle : BoxShape.rectangle,
       borderRadius: circle ? null : const BorderRadius.all(Radius.circular(20)),
       color: color,
       border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4)),
       boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 4, offset: Offset(1, 1))]);
 
-  // corner menu: tile sizing, reset layout, and help. Lives top-left and is fixed.
+  // corner menu: instrument sizing and layout. Lives top-left and is fixed.
   Widget _makeMenu() {
     return Positioned(
       left: 5,
@@ -658,63 +676,43 @@ class InstrumentListState extends State<InstrumentList> {
       child: DropdownButtonHideUnderline(
         child: DropdownButton2<String>(
           dropdownStyleData: DropdownStyleData(
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
-            width: Constants.screenWidth(context) / 2,
+            maxHeight: Constants.screenHeight(context) * 0.7,
+            width: min(340, Constants.screenWidth(context) - 16),
+            elevation: 8,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: Theme.of(context).colorScheme.surface,
+            ),
           ),
+          menuItemStyleData: const MenuItemStyleData(padding: EdgeInsets.zero),
           isExpanded: false,
-          customButton: Container(width: 32, height: 32, decoration: _tileDecoration(Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.7), circle: true), child: const Icon(Icons.arrow_drop_down)),
+          // Same diameter as the Pro button (CircleAvatar's default 40px).
+          customButton: Container(width: 40, height: 40, decoration: _instrumentDecoration(Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.7), circle: true), child: const Icon(Icons.arrow_drop_down, size: 40)),
           onChanged: (value) {
             setState(() {
             });
           },
           items: [
             DropdownItem(
-              value: "4",
-              onTap:() {
-                // Make a toast and show
-                Toast.showToast(context,
-                    "You may adjust the size of the tiles using Expand Tiles and Contract Tiles.\n"
-                    "Tiles are locked on first start. Use Unlock Tiles, then drag any tile to move it anywhere on the screen.\n"
-                    "Use Lock Tiles to prevent accidentally moving tiles again.\n"
-                    "Each tile is listed as Add Tile or Remove Tile.\n"
-                    "Use Rearrange Tiles to line up the tiles that are showing into even rows.\n"
-                    "Use Reset Tile Layout to restore the default tiles and positions.\n\n"
-                    "Available Tiles:\n"
-                    "GS  - Ground speed.\n"
-                    "ALT - GPS altitude.\n"
-                    "MT  - Magnetic track. Tap to toggle North Up and Track Up. Olive means Track Up.\n"
-                    "PRV - Tap to go to the previous waypoint as shown.\n"
-                    "NXT - Tap to go to the next waypoint as shown.\n"
-                    "DIS - Distance to the next waypoint.\n"
-                    "BRG - Bearing to the next waypoint.\n"
-                    "GEL - Ground elevation. Needs Elevation charts.\n"
-                    "ETA - Estimated time of arrival at the next waypoint.\n"
-                    "ETE - Estimated time en-route to the next waypoint.\n"
-                    "VSR - VSI required to arrive at the NXT airport 1000ft above its elevation.\n"
-                    "UPT - Tap to start/stop the up timer.\n"
-                    "DNT - Tap to start/stop the down timer.\n"
-                    "UTC - Coordinated Universal Time.\n"
-                    "SRC - GPS source. Tap to cycle modes. Green=Internal, Blue=External, otherwise auto switch.\n"
-                    "FLT - Total flight time in hours. Tap to reset.\n"
-                    "ADSB- ADS-B receiver status. Shows your tail number when the receiver reports it; otherwise a circle (green \u25cf=connected, yellow \u25cf=connected without GPS, \u25cb=disconnected). Click on the tile to open the status screen.\n"
-                    "RES - App RSS memory use. First line is current, second is maximum, in MB.\n",
-                    null, 30);
-                },
-                child: _menuRow(Icons.help_outline, "Help"),
+              enabled: false,
+              height: 40,
+              child: _menuHeader("Instruments"),
             ),
             DropdownItem(
               value: "1",
               onTap:() {
                 Storage().settings.setInstrumentScaleFactor(Storage().settings.getInstrumentScaleFactor() - 0.1);
               },
-              child: _menuRow(Icons.zoom_in, "Expand Tiles"),
+              height: 48,
+              child: _menuRow(Icons.zoom_in, "Expand"),
             ),
             DropdownItem(
               value: "2",
               onTap:() {
                 Storage().settings.setInstrumentScaleFactor(Storage().settings.getInstrumentScaleFactor() + 0.1);
               },
-              child: _menuRow(Icons.zoom_out, "Contract Tiles"),
+              height: 48,
+              child: _menuRow(Icons.zoom_out, "Contract"),
             ),
             DropdownItem(
               value: "lock",
@@ -723,27 +721,39 @@ class InstrumentListState extends State<InstrumentList> {
                   Storage().settings.setInstrumentsLocked(!Storage().settings.isInstrumentsLocked());
                 });
               },
+              height: 48,
               child: Storage().settings.isInstrumentsLocked()
-                  ? _menuRow(Icons.lock_open, "Unlock Tiles")
-                  : _menuRow(Icons.lock_outline, "Lock Tiles"),
+                  ? _menuRow(Icons.lock_open, "Unlock")
+                  : _menuRow(Icons.lock_outline, "Lock"),
             ),
             DropdownItem(
               value: "rearrange",
-              onTap: _rearrangeTiles,
-              child: _menuRow(Icons.view_agenda, "Rearrange Tiles"),
+              onTap: _rearrangeInstruments,
+              height: 48,
+              child: _menuRow(Icons.view_agenda, "Rearrange"),
             ),
             DropdownItem(
               value: "3",
               onTap: _resetLayout,
-              child: _menuRow(Icons.restart_alt, "Reset Tile Layout"),
+              height: 48,
+              child: _menuRow(Icons.restart_alt, "Reset Layout"),
+            ),
+            DropdownItem(
+              enabled: false,
+              height: 12,
+              child: Divider(height: 12, thickness: 1, color: Theme.of(context).colorScheme.outlineVariant),
             ),
             for(final String code in _items.where((c) => c.isNotEmpty))
               DropdownItem(
                 value: "toggle-$code",
-                onTap: () => _toggleTile(code),
+                height: 64,
+                onTap: () => _toggleInstrument(code),
                 child: _menuRow(
                   _visible.contains(code) ? Icons.remove_circle_outline : Icons.add_circle_outline,
-                  _visible.contains(code) ? "Remove Tile $code" : "Add Tile $code",
+                  code,
+                  subtitle: "${_visible.contains(code) ? "Remove" : "Add"} ${_makeInstrument(code).name}",
+                  // Green text marks an instrument already on the screen.
+                  textColor: _visible.contains(code) ? Colors.green : null,
                 ),
               ),
           ],
@@ -752,14 +762,44 @@ class InstrumentListState extends State<InstrumentList> {
     );
   }
 
-  // a dropdown menu entry with a leading icon
-  Widget _menuRow(IconData icon, String label) {
-    return Row(
-      children: [
-        Icon(icon, size: 16),
-        const SizedBox(width: 8),
-        Flexible(child: Text(label, style: const TextStyle(fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis)),
-      ],
+  // Section title above the instrument rows.
+  Widget _menuHeader(String title) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+        child: Text(
+          title,
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: 0.2, color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
+      ),
+    );
+  }
+
+  // A menu row: leading icon and title. Instrument rows also get an Add or Remove subtitle.
+  Widget _menuRow(IconData icon, String title, {String? subtitle, Color? textColor}) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final Color foreground = textColor ?? scheme.onSurface;
+    final Color detail = textColor ?? scheme.onSurfaceVariant;
+    return ListTile(
+      dense: true,
+      minTileHeight: subtitle == null ? 48 : 64,
+      minLeadingWidth: 24,
+      horizontalTitleGap: 12,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+      leading: Icon(icon, size: 22, color: scheme.onSurface),
+      title: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.1, color: foreground),
+      ),
+      subtitle: subtitle == null ? null : Text(
+        subtitle,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontSize: 12, height: 1.1, color: detail),
+      ),
     );
   }
 
@@ -772,25 +812,25 @@ class InstrumentListState extends State<InstrumentList> {
     _routeListener();
     _timeListener();
 
-    // (re)load tile positions when first built or when orientation changes
+    // (re)load instrument positions when first built or when orientation changes
     bool portrait = Constants.isPortrait(context);
     if(_loadedPortrait != portrait || _positions.length != _items.length) {
       _loadPositions();
     }
-    // Always reload the shown-tiles list from settings. The map and plate
+    // Always reload the shown-instruments list from settings. The map and plate
     // screens each host their own InstrumentList that share this saved list;
     // reloading every build keeps them in sync so a long-lived instance can't
-    // overwrite the setting with a stale list (which previously made tiles such
+    // overwrite the setting with a stale list (which previously made instruments such
     // as ADSB disappear after being toggled on the other screen).
     _loadVisible();
 
     // Full screen overlay. The Stack itself does not absorb touches in empty
-    // areas, so the underlying map remains fully interactive; only the tiles
+    // areas, so the underlying map remains fully interactive; only the instruments
     // and the menu button receive gestures.
     return Stack(
       children: <Widget>[
         for(final String code in _visible)
-          _makeInstrument(code),
+          _makeInstrument(code).widget,
         _makeMenu(),
       ],
     );

@@ -87,7 +87,7 @@ class AppSettings {
     return provider.getValue("key-chart-center-longitude", defaultValue: -95.0) as double;
   }
 
-  // Default instrument tiles, in order. New tiles must be added here so they
+  // Default instruments, in order. New instruments must be added here so they
   // become available to everyone (see getInstruments merge below).
   static const String _instrumentsDefault =
       "GS,ALT,MT,PRV,NXT,DIS,BRG,GEL,ETA,ETE,VSR,UPT,DNT,UTC,SRC,FLT,ADSB,RES";
@@ -99,9 +99,9 @@ class AppSettings {
   String getInstruments() {
     String stored = provider.getValue("key-instruments-v16",
         defaultValue: _instrumentsDefault) as String;
-    // Users who saved an instrument list before a tile was added (e.g. ADSB)
-    // would otherwise never see the new tile or its add/remove menu entry.
-    // Append any default codes missing from the stored list so new tiles are
+    // Users who saved an instrument list before an instrument was added (e.g. ADSB)
+    // would otherwise never see the new instrument or its add/remove menu entry.
+    // Append any default codes missing from the stored list so new instruments are
     // always available while preserving the user's existing order.
     List<String> items = stored.split(",").where((c) => c.isNotEmpty).toList();
     for (final String code in _instrumentsDefault.split(",")) {
@@ -112,8 +112,8 @@ class AppSettings {
     return items.join(",");
   }
 
-  // Which instrument tiles are currently shown, in the order they were added.
-  // Empty means "use default" (the first few tiles).
+  // Which instruments are currently shown, in the order they were added.
+  // Empty means "use default" (the first few instruments).
   void setInstrumentVisible(String codes) {
     provider.setString("key-instruments-visible", codes);
   }
@@ -122,7 +122,7 @@ class AppSettings {
     return provider.getValue("key-instruments-visible", defaultValue: "") as String;
   }
 
-  // Free-floating instrument tile positions, stored per orientation.
+  // Free-floating instrument positions, stored per orientation.
   // Format: "CODE:dxFraction:dyFraction,CODE:dxFraction:dyFraction,..."
   void setInstrumentPositions(bool portrait, String positions) {
     provider.setString(portrait ? "key-instrument-positions-portrait" : "key-instrument-positions-landscape", positions);
