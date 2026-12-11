@@ -17,6 +17,20 @@ jobs:
         shell: bash
         run: |
           echo "APP_VERSION=$(sed -n 's/^  msix_version: //p' pubspec.yaml)" >> "$GITHUB_ENV"
+      # Git for Windows 2.56.1.windows.2 (windows-2022 image 20261207) no
+      # longer ships unzip. subosito/flutter-action unpacks the SDK with
+      # `unzip -q -o ARCHIVE -d DIR` (actions/runner-images#15504,
+      # subosito/flutter-action#408). Install it only when the image does
+      # not already provide it.
+      - name: Ensure unzip is available
+        shell: bash
+        run: |
+          if command -v unzip >/dev/null 2>&1; then
+            echo "unzip is available: $(command -v unzip)"
+            exit 0
+          fi
+          choco install unzip --version 6.0.0.20250209 --yes --no-progress
+          echo 'C:\ProgramData\chocolatey\bin' >> "$GITHUB_PATH"
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'

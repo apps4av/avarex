@@ -95,7 +95,7 @@ class Constants {
   // feel, so the Menu / plate selector, Center, and the right-hand buttons sit at
   // the same spot on both screens.
   static const double bottomRowHeight = 56; // box every bottom button is centered in
-  static const double bottomMenuLeft = 35; // left edge of Menu / plate selector
+  static const double bottomMenuLeft = 8; // left edge of Menu / plate selector, same inset as the right-hand buttons
   static const double bottomButtonWidth = 68; // Menu, Center, plate selector
   static const double bottomButtonHeight = 52; // a bit oversized to hit in turbulence
   static const double bottomLabelSize = 16;
