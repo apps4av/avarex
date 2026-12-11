@@ -752,7 +752,7 @@ class InstrumentListState extends State<InstrumentList> {
                   _visible.contains(code) ? Icons.remove_circle_outline : Icons.add_circle_outline,
                   code,
                   subtitle: "${_visible.contains(code) ? "Remove" : "Add"} ${_makeInstrument(code).name}",
-                  // Green text marks an instrument already on the screen.
+                  // A green title marks an instrument already on the screen.
                   textColor: _visible.contains(code) ? Colors.green : null,
                 ),
               ),
@@ -780,7 +780,6 @@ class InstrumentListState extends State<InstrumentList> {
   Widget _menuRow(IconData icon, String title, {String? subtitle, Color? textColor}) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final Color foreground = textColor ?? scheme.onSurface;
-    final Color detail = textColor ?? scheme.onSurfaceVariant;
     return ListTile(
       dense: true,
       minTileHeight: subtitle == null ? 48 : 64,
@@ -798,7 +797,7 @@ class InstrumentListState extends State<InstrumentList> {
         subtitle,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: 12, height: 1.1, color: detail),
+        style: TextStyle(fontSize: 12, height: 1.1, color: scheme.onSurfaceVariant),
       ),
     );
   }

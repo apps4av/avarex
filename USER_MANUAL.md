@@ -22,7 +22,7 @@ This manual documents all features in the current AvareX app, including:
 - A bar above `Menu` downloads databases and regional charts on first start.
 - Instruments start locked. Use `Unlock` to move them.
 - Tap `support@apps4av.com` in the menu header to email support.
-- The instruments menu opens under an `Instruments` header. Commands are `Expand`, `Contract`, `Lock`, `Rearrange`, and `Reset Layout`. Each instrument is titled `ALT`, with `Add Altitude` or `Remove Altitude` underneath. The text of a `Remove` row is green, because that instrument is already on the screen.
+- The instruments menu opens under an `Instruments` header. Commands are `Expand`, `Contract`, `Lock`, `Rearrange`, and `Reset Layout`. Each instrument is titled `ALT`, with `Add Altitude` or `Remove Altitude` underneath. The title of a `Remove` row is green, because that instrument is already on the screen.
 - Removed `Help` from the instruments menu. Instrument descriptions are in this manual.
 - Chart downloads use a secure connection.
 - Removed the tail number from traffic labels.
@@ -465,7 +465,7 @@ Notes:
 
 ### 4.6 Instruments
 
-Instruments float as a full-screen overlay on top of the map. Each instrument can be **dragged independently** to any position on the screen, and its position is remembered across app restarts (separate layouts are kept for portrait and landscape orientation). By default only the first few instruments are shown; the menu opens with an `Instruments` header. Each instrument is a row titled with its code, such as `ALT`, with `Add Altitude` or `Remove Altitude` underneath. The text of a `Remove` row is green, because that instrument is already on the screen. Available instruments include:
+Instruments float as a full-screen overlay on top of the map. Each instrument can be **dragged independently** to any position on the screen, and its position is remembered across app restarts (separate layouts are kept for portrait and landscape orientation). By default only the first few instruments are shown; the menu opens with an `Instruments` header. Each instrument is a row titled with its code, such as `ALT`, with `Add Altitude` or `Remove Altitude` underneath. The title of a `Remove` row is green, because that instrument is already on the screen. Available instruments include:
 
 | Instrument | Description | Tap Action |
 |------|-------------|------------|
@@ -491,7 +491,7 @@ Instruments float as a full-screen overlay on top of the map. Each instrument ca
 Interactions:
 
 - **Drag** any instrument to move it anywhere on the screen; its position is saved automatically.
-- **Dropdown arrow** (top-left menu): an `Instruments` header, then a list with a leading icon on every row. **Expand**/**Contract** change the size, **Lock**/**Unlock** prevent or allow moving instruments (locked by default), **Rearrange** lines the instruments that are showing into even rows (their left-to-right order is kept), and **Reset Layout** restores the default instruments and positions. Those rows are a title only. Under a divider, each instrument is titled with its code, such as `ALT`, and the line under the title is `Add Altitude` or `Remove Altitude`. The text of a `Remove` row is green, because that instrument is already on the screen.
+- **Dropdown arrow** (top-left menu): an `Instruments` header, then a list with a leading icon on every row. **Expand**/**Contract** change the size, **Lock**/**Unlock** prevent or allow moving instruments (locked by default), **Rearrange** lines the instruments that are showing into even rows (their left-to-right order is kept), and **Reset Layout** restores the default instruments and positions. Those rows are a title only. Under a divider, each instrument is titled with its code, such as `ALT`, and the line under the title is `Add Altitude` or `Remove Altitude`. The title of a `Remove` row is green, because that instrument is already on the screen.
 - **Tap the `ADSB` instrument** to open the **ADS-B Status** screen (back button in the app bar). It shows live receiver status (connected, GPS position valid, UTC timing OK, UAT initialized, ground stations received) and a scrolling log of the **last 50 received messages**, newest first. Use the **filter** button (funnel icon) to choose which message types appear in the log — toggle Heartbeat, Uplink, Ownship, Traffic, Basic/Long report, AHRS, Device, and more. **AHRS is off by default** because it arrives many times per second and would crowd out other messages. For FIS-B uplinks, the collapsed row also shows a short summary of the products carried (e.g. `uplink (0x07) — METAR, NEXRAD, TFR`). **Tap any message** to expand its decoded fields along with the **raw bytes** (selectable hex). Decoded detail per message type includes:
   - **Heartbeat**: GPS position valid, maintenance required, GPS battery low, UTC timing OK, UAT initialized, receiver UTC time, and uplink/traffic message counts.
   - **Traffic**: alert status, address type (ADS-B/TIS-B/surface/beacon), NIC/NACp integrity and accuracy, emergency/priority code, callsign, ICAO, position, altitude, ground speed, track/heading, vertical speed, emitter category, and airborne state.
