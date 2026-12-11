@@ -293,6 +293,7 @@ class Storage {
   }
 
   StreamSubscription<Position>? _gpsStream;
+  int _gpsEpoch = 0;
 
   // for transition from plan to find for waypoint insert at a specific index
   bool planSearch = false;
@@ -443,10 +444,31 @@ class Storage {
     }
   }
 
-  void startIO() {
-    // GPS data receive
-    // start both external and internal
-    if(!gpsDisabled) {
+  // Replace the device-GPS listen. The previous subscription is canceled
+  // first so the platform starts a new one after backgrounding or after
+  // location permission changes.
+  void _listenGps() {
+    final int epoch = ++_gpsEpoch;
+    try {
+      _gpsStream?.cancel();
+    } catch (e) {
+      AppLog.logMessage("Error stopping GPS: $e");
+    }
+    _gpsStream = null;
+    () async {
+      final bool denied = await Gps().isPermissionDenied().onError((Object error, StackTrace stackTrace) => true);
+      if (epoch != _gpsEpoch) {
+        return;
+      }
+      final bool disabled = await Gps().isDisabled().onError((Object error, StackTrace stackTrace) => true);
+      if (epoch != _gpsEpoch) {
+        return;
+      }
+      gpsNotPermitted = denied;
+      gpsDisabled = disabled;
+      if (denied || disabled) {
+        return;
+      }
       _gpsStream = _gps.getStream();
       _gpsStream?.onDone(() {});
       _gpsStream?.onError((obj) {});
@@ -464,7 +486,11 @@ class Storage {
           tracks.add(data);
         } // provide internal GPS when external is not available
       });
-    }
+    }();
+  }
+
+  void startIO() {
+    _listenGps();
 
     // GPS data receive
     // 49002 is X-Plane's mapping-app broadcast (XGPS / XATT / XTRAFFIC).
@@ -503,8 +529,10 @@ class Storage {
     catch(e) {
       AppLog.logMessage("Error stopping device link: $e");
     }
+    _gpsEpoch++;
     try {
       _gpsStream?.cancel();
+      _gpsStream = null;
     }
     catch(e) {
       AppLog.logMessage("Error stopping GPS: $e");
@@ -671,15 +699,15 @@ class Storage {
 
       if((timeChange.value % 5) == 0) {
         if(gpsInternal) {
-          // check system for any issues
-          bool permissionDenied = await Gps().isPermissionDenied().onError((error, stackTrace) => true);
-          if(permissionDenied == false && gpsNotPermitted == true) {
-            // restart GPS since permission was denied, and now its allowed
-            stopIO();
-            startIO();
-          }
+          // Refresh both flags before subscribing. The old restart ran while
+          // gpsDisabled was still true, then never tried again.
+          final bool permissionDenied = await Gps().isPermissionDenied().onError((error, stackTrace) => true);
+          final bool disabled = await Gps().isDisabled().onError((error, stackTrace) => true);
           gpsNotPermitted = permissionDenied;
-          gpsDisabled = await Gps().isDisabled().onError((error, stackTrace) => true);
+          gpsDisabled = disabled;
+          if (!permissionDenied && !disabled && _gpsStream == null) {
+            _listenGps();
+          }
           warningChange.value =
               gpsNotPermitted || gpsDisabled || gpsNoLock || dataExpired || chartsMissing || _exceptions.isNotEmpty;
         }

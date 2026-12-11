@@ -720,6 +720,10 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver { //
         Storage().startIO();
         _checkAppNotices();
         break;
+      case AppLifecycleState.inactive:
+        // Returning from the background reports inactive before resumed.
+        // Stopping here drops the GPS listen that resume just opened.
+        break;
       default:
         Storage().stopIO();
         break;
