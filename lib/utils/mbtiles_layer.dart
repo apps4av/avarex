@@ -3,18 +3,33 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:avaremp/place/airspace_volume.dart';
+import 'package:avaremp/storage.dart';
+import 'package:avaremp/utils/path_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:mbtiles/mbtiles.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
 import 'package:vector_tile_renderer/vector_tile_renderer.dart' as vtr;
 
 class MBTilesLayerManager {
+  /// Vector Map database installed with the aeronautical databases.
+  static String get nasrPath => PathUtils.getFilePath(
+        Storage().dataDir,
+        PathUtils.getFilePath('maps', 'nasr.mbtiles'),
+      );
+
   MbTiles? _mbtiles;
   String? _currentPath;
   MbTilesMetadata? _metadata;
   bool _isVector = false;
   List<String> _layerNames = [];
+  // Bumped when the open file changes so the tile layer drops its cache.
+  int _epoch = 0;
+  // Invalidates a load that was closed while MbTiles() was running.
+  int _loadGeneration = 0;
+  // File mtime and size, used to skip reopening an unchanged file.
+  String _fileStamp = '';
 
   bool get isLoaded => _mbtiles != null;
   bool get isVector => _isVector;
@@ -24,37 +39,84 @@ class MBTilesLayerManager {
   int? get minZoom => _metadata?.minZoom?.toInt();
   int? get maxZoom => _metadata?.maxZoom?.toInt();
   List<String> get layerNames => _layerNames;
+  int get epoch => _epoch;
 
-  Future<bool> loadMBTiles(String path) async {
-    if (path.isEmpty) {
-      return false;
-    }
-
-    if (_currentPath == path && _mbtiles != null) {
+  /// [force] reopens the file even when [path] is already open. A database
+  /// update writes a new file at the same path.
+  Future<bool> loadMBTiles(String path, {bool force = false}) async {
+    final String stamp = _stampOf(path);
+    if (!force && _mbtiles != null && _currentPath == path && _fileStamp == stamp) {
       return true;
     }
 
-    close();
+    final bool hadFile = _mbtiles != null;
+    final int generation = ++_loadGeneration;
+    _release();
+    if (stamp.isEmpty) {
+      if (hadFile) {
+        _epoch++;
+      }
+      return false;
+    }
 
+    MbTiles? opened;
     try {
-      final file = File(path);
-      if (!file.existsSync()) {
+      opened = MbTiles(path: path);
+      final MbTilesMetadata metadata = opened.getMetadata();
+      if (generation != _loadGeneration) {
+        opened.close();
         return false;
       }
-
-      _mbtiles = MbTiles(path: path);
-      _metadata = _mbtiles!.getMetadata();
+      _mbtiles = opened;
+      opened = null;
+      _metadata = metadata;
       _currentPath = path;
-
-      _isVector = _metadata?.format == 'pbf' || _metadata?.format == 'mvt';
-      
-      _layerNames = _extractLayerNames(_metadata);
-
+      _fileStamp = stamp;
+      _isVector = metadata.format == 'pbf' || metadata.format == 'mvt';
+      _layerNames = _extractLayerNames(metadata);
+      _epoch++;
       return true;
     } catch (e) {
-      close();
+      try {
+        opened?.close();
+      } catch (_) {}
+      if (generation == _loadGeneration) {
+        _release();
+        _epoch++;
+      }
       return false;
     }
+  }
+
+  String _stampOf(String path) {
+    if (path.isEmpty) {
+      return '';
+    }
+    final File file = File(path);
+    if (!file.existsSync()) {
+      return '';
+    }
+    try {
+      final FileStat stat = file.statSync();
+      if (stat.type != FileSystemEntityType.file) {
+        return '';
+      }
+      return '${stat.modified.microsecondsSinceEpoch}_${stat.size}';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  void _release() {
+    try {
+      _mbtiles?.close();
+    } catch (_) {}
+    _mbtiles = null;
+    _metadata = null;
+    _currentPath = null;
+    _fileStamp = '';
+    _isVector = false;
+    _layerNames = [];
   }
 
   List<String> _extractLayerNames(MbTilesMetadata? metadata) {
@@ -73,12 +135,24 @@ class MBTilesLayerManager {
   }
 
   void close() {
-    _mbtiles?.close();
-    _mbtiles = null;
-    _metadata = null;
-    _currentPath = null;
-    _isVector = false;
-    _layerNames = [];
+    _loadGeneration++;
+    if (_mbtiles == null) {
+      return;
+    }
+    _release();
+    _epoch++;
+  }
+
+  /// Drop tiles cached by z/x/y. A new database is written at the same path,
+  /// and those files would otherwise keep drawing the previous cycle.
+  static Future<void> clearTileCache() async {
+    try {
+      final Directory temp = await getTemporaryDirectory();
+      final Directory cache = Directory('${temp.path}/.vector_map');
+      if (cache.existsSync()) {
+        cache.deleteSync(recursive: true);
+      }
+    } catch (_) {}
   }
 
   List<Widget> buildVectorMapLayers({double opacity = 1.0, String? airportDbPath}) {
@@ -99,7 +173,7 @@ class MBTilesLayerManager {
       Opacity(
         opacity: opacity,
         child: VectorTileLayer(
-          key: const ValueKey('mbtiles_vector_layer'),
+          key: ValueKey('mbtiles_vector_$_epoch'),
           tileProviders: TileProviders({
             'mbtiles': provider,
           }),
@@ -110,7 +184,12 @@ class MBTilesLayerManager {
       IgnorePointer(
         child: Opacity(
           opacity: opacity,
-          child: _AirspaceLabelOverlay(mbtiles: _mbtiles!, maxTileZoom: maxZ, airportDbPath: airportDbPath),
+          child: _AirspaceLabelOverlay(
+            key: ValueKey('mbtiles_labels_$_epoch'),
+            mbtiles: _mbtiles!,
+            maxTileZoom: maxZ,
+            airportDbPath: airportDbPath,
+          ),
         ),
       ),
     ];
@@ -124,6 +203,7 @@ class MBTilesLayerManager {
     return Opacity(
       opacity: opacity,
       child: TileLayer(
+        key: ValueKey('mbtiles_raster_$_epoch'),
         tileProvider: MBTilesRasterTileProvider(_mbtiles!),
         minZoom: _metadata?.minZoom?.toDouble() ?? 0,
         // maxNativeZoom is the max zoom of actual tile data
@@ -465,7 +545,7 @@ class _AirspaceLabelOverlay extends StatefulWidget {
   final int maxTileZoom;
   final String? airportDbPath;
 
-  const _AirspaceLabelOverlay({required this.mbtiles, required this.maxTileZoom, this.airportDbPath});
+  const _AirspaceLabelOverlay({super.key, required this.mbtiles, required this.maxTileZoom, this.airportDbPath});
 
   @override
   State<_AirspaceLabelOverlay> createState() => _AirspaceLabelOverlayState();

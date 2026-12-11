@@ -79,6 +79,10 @@ class MapScreenState extends State<MapScreen> {
   LatLng? _rubberBandQueryPoint;
   final Ruler _ruler = Ruler();
   final MBTilesLayerManager _mbtilesManager = MBTilesLayerManager();
+  // False while a database download is swapping nasr.mbtiles, so the tile
+  // layer is gone before its on-disk cache is deleted.
+  bool _vectorTilesReady = true;
+  int _vectorReload = 0;
   String _type = Storage().settings.getChartType();
   int _maxZoom = ChartCategory.chartTypeToZoom(Storage().settings.getChartType());
   final MapController _controller = MapController();
@@ -219,10 +223,39 @@ class MapScreenState extends State<MapScreen> {
     Storage().airSigmet.change.addListener(_airSigmetListen);
     Storage().tfr.change.addListener(_tfrListen);
     Storage().geoParser.change.addListener(_geoJsonListen);
-    // load vector tiles
-    _mbtilesManager.loadMBTiles(PathUtils.getFilePath(Storage().dataDir, PathUtils.getFilePath("maps", "nasr.mbtiles")));
+    Storage().downloadManager.downloads.addListener(_onChartDownload);
+    _mbtilesManager.loadMBTiles(MBTilesLayerManager.nasrPath);
 
     super.initState();
+  }
+
+  // A finished download may have added or replaced the Vector Map file.
+  void _onChartDownload() {
+    _reloadVectorMap();
+  }
+
+  Future<void> _reloadVectorMap() async {
+    final int token = ++_vectorReload;
+    final int epoch = _mbtilesManager.epoch;
+    await _mbtilesManager.loadMBTiles(MBTilesLayerManager.nasrPath);
+    if (!mounted || token != _vectorReload || epoch == _mbtilesManager.epoch) {
+      return;
+    }
+    // Take the layer down first so it cannot rewrite tiles we are about to delete.
+    _vectorTilesReady = false;
+    if (mounted) {
+      setState(() {});
+    }
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || token != _vectorReload) {
+      return;
+    }
+    await MBTilesLayerManager.clearTileCache();
+    if (!mounted || token != _vectorReload) {
+      return;
+    }
+    _vectorTilesReady = true;
+    setState(() {});
   }
 
   @override
@@ -239,6 +272,7 @@ class MapScreenState extends State<MapScreen> {
     Storage().airSigmet.change.removeListener(_airSigmetListen);
     Storage().tfr.change.removeListener(_tfrListen);
     Storage().geoParser.change.removeListener(_geoJsonListen);
+    Storage().downloadManager.downloads.removeListener(_onChartDownload);
     _previousPosition = null;
     _rubberBandQuery++;
     _rubberBandPlaces.dispose();
@@ -749,7 +783,7 @@ class MapScreenState extends State<MapScreen> {
     // MBTiles vector/raster map layer
     lIndex = _layers.indexOf('Vector Map');
     opacity = _layersOpacity[lIndex];
-    if (opacity > 0 && _mbtilesManager.isLoaded) {
+    if (opacity > 0 && _vectorTilesReady && _mbtilesManager.isLoaded) {
       layers.addAll(_mbtilesManager.buildVectorMapLayers(
         opacity: opacity,
         airportDbPath: PathUtils.getFilePath(Storage().dataDir, 'main.db'),

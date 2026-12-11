@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:avaremp/constants.dart';
 import 'package:avaremp/io/gps.dart';
 import 'package:avaremp/place/airspace_volume.dart';
+import 'package:avaremp/utils/mbtiles_layer.dart';
 import 'package:avaremp/place/elevation_cache.dart';
 import 'package:avaremp/storage.dart';
 import 'package:avaremp/utils/path_utils.dart';
@@ -400,6 +401,7 @@ class Airspace3DView extends StatefulWidget {
         ? null
         : '${center.latitude.toStringAsFixed(4)},${center.longitude.toStringAsFixed(4)}';
     _Airspace3DViewState._cache = scene;
+    _Airspace3DViewState._cacheStamp = _Airspace3DViewState._nasrStamp();
   }
 
   @override
@@ -413,6 +415,7 @@ class _Airspace3DViewState extends State<Airspace3DView> {
   static const double _recenterNm = 8;
   static String? _cacheKey;
   static AirspaceScene? _cache;
+  static String _cacheStamp = '';
 
   AirspaceScene? _scene;
   bool _loading = true;
@@ -465,6 +468,7 @@ class _Airspace3DViewState extends State<Airspace3DView> {
   @override
   void initState() {
     super.initState();
+    Storage().downloadManager.downloads.addListener(_onChartDownload);
     _attachTfr();
     if (widget.weather) {
       for (final layer in _WeatherLayer.values) {
@@ -505,6 +509,7 @@ class _Airspace3DViewState extends State<Airspace3DView> {
 
   @override
   void dispose() {
+    Storage().downloadManager.downloads.removeListener(_onChartDownload);
     _lifeClock?.cancel();
     if (widget.weather) {
       for (final layer in _WeatherLayer.values) {
@@ -719,17 +724,36 @@ class _Airspace3DViewState extends State<Airspace3DView> {
     return '${center.latitude.toStringAsFixed(4)},${center.longitude.toStringAsFixed(4)}';
   }
 
+  static String _nasrStamp() {
+    try {
+      final String path = MBTilesLayerManager.nasrPath;
+      final File file = File(path);
+      if (!file.existsSync()) {
+        return '';
+      }
+      final FileStat stat = file.statSync();
+      return '${stat.modified.microsecondsSinceEpoch}_${stat.size}';
+    } catch (_) {
+      return '';
+    }
+  }
+
   static AirspaceScene? _cached(String key) {
-    if (_cache != null && _cacheKey == key) {
+    if (_cache != null && _cacheKey == key && _cacheStamp == _nasrStamp()) {
       return _cache;
     }
     return null;
   }
 
-  String get _nasrPath => PathUtils.getFilePath(
-        Storage().dataDir,
-        PathUtils.getFilePath('maps', 'nasr.mbtiles'),
-      );
+  // A finished download may have replaced the file this view was drawn from.
+  void _onChartDownload() {
+    if (!mounted || widget.weather || _center == null || _cached(_placeKey) != null) {
+      return;
+    }
+    _load();
+  }
+
+  String get _nasrPath => MBTilesLayerManager.nasrPath;
 
   Future<void> _load() async {
     final center = _center;
@@ -777,6 +801,7 @@ class _Airspace3DViewState extends State<Airspace3DView> {
     if (scene.message == null && !widget.weather) {
       _cache = scene;
       _cacheKey = key;
+      _cacheStamp = _nasrStamp();
     }
     setState(() {
       _scene = scene;
