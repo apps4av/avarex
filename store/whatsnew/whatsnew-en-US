@@ -1,5 +1,6 @@
-While rubber banding, crosses mark nearby airports, navaids, and fixes around the waypoint you are dragging.
-Changed the 3D north mark to a red crosshair. `N`, `E`, `S`, and `W` sit on the arms and turn with the view.
-`Invert Colors` also inverts the plate drawn on the map.
-Fixed opening a regional CSUP book from the page list so the PDF stays on screen.
-Thank you for flying with AvareX. Send feedback to support@apps4av.com.
+Removed the intro screens. The app opens on `MAP`.
+On `MAP`, scroll the Terms of Use and tap `I Agree & Sign`. Open it later from `Menu` → `Terms`.
+A bar above `Menu` downloads databases and regional charts on first start.
+Instrument tiles start locked. Use `Unlock Tiles` to move them.
+Tap `support@apps4av.com` in the menu header to email support.
+Renamed the tiles menu to `Expand Tiles`, `Contract Tiles`, `Add Tile`, `Remove Tile`, `Rearrange Tiles`, and `Reset Tile Layout`.

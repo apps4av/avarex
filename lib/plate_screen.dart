@@ -673,7 +673,7 @@ class PlateScreenState extends State<PlateScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                "Search for an airport to view plates",
+                "Search for an airport to view its plates",
                 style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.outline),
               ),
             ],

@@ -53,15 +53,14 @@ class Traffic {
   /// Pixel size of the [Marker] used to render this traffic icon.
   /// The [TrafficPainter] circle is centered exactly at the marker's anchor
   /// point so that the on-map projection line appears to emerge from the
-  /// center of the circle (and is masked by the circle until it exits the
-  /// dot).
+  /// center of the circle (and is masked by it until it exits the mark).
   static const double iconWidth = 200;
   static const double iconHeight = 64;
   static const double _kCircleHalf = TrafficPainter._kCanvasSize / 2;
   static const double _kLabelLeft = iconWidth / 2 + _kCircleHalf;
   static const double _kCircleTop = iconHeight / 2 - _kCircleHalf;
 
-  Widget getIcon(double angle) {
+  Widget getIcon() {
     return SizedBox(
       width: iconWidth,
       height: iconHeight,
@@ -77,23 +76,11 @@ class Traffic {
               size: const Size(96, 24),
             ),
           ),
-          // Callsign / ID text label, sits below the vertical-status label
-          Positioned(
-            left: _kLabelLeft,
-            top: _kCircleTop + 20,
-            child: CustomPaint(
-              painter: TrafficIdPainter(this),
-              size: const Size(140, 24),
-            ),
-          ),
-          // Centered Avare-style circle dot at the marker's anchor point
+          // Centered circle at the marker's anchor point. The outline blinks.
           Positioned(
             left: iconWidth / 2 - _kCircleHalf,
             top: iconHeight / 2 - _kCircleHalf,
-            child: CustomPaint(
-              painter: TrafficPainter(this),
-              size: const Size(TrafficPainter._kCanvasSize, TrafficPainter._kCanvasSize),
-            ),
+            child: _BlinkingOutline(traffic: this),
           ),
         ],
       ),
@@ -339,10 +326,82 @@ class TrafficCache {
   }
 }
 
-/// Avare-style simple traffic icon: a small filled circle with a black outline.
-/// Cyan for normal/proximate traffic, red for threat (advisory or resolution) traffic,
-/// brown for ground traffic. The directional/1-minute projection line is rendered
-/// separately on the map (in real coordinates) by the traffic layer in `map_screen.dart`.
+/// One animation flips every traffic outline between black and white.
+class TrafficOutlineBlink extends StatefulWidget {
+  const TrafficOutlineBlink({super.key, required this.child});
+
+  final Widget child;
+
+  static Animation<double> of(BuildContext context) {
+    final _TrafficOutlineBlinkScope? scope =
+        context.dependOnInheritedWidgetOfExactType<_TrafficOutlineBlinkScope>();
+    return scope?.animation ?? const AlwaysStoppedAnimation<double>(0);
+  }
+
+  @override
+  State<TrafficOutlineBlink> createState() => _TrafficOutlineBlinkState();
+}
+
+class _TrafficOutlineBlinkState extends State<TrafficOutlineBlink>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _blink;
+
+  @override
+  void initState() {
+    super.initState();
+    _blink = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _blink.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _TrafficOutlineBlinkScope(animation: _blink, child: widget.child);
+  }
+}
+
+class _TrafficOutlineBlinkScope extends InheritedWidget {
+  const _TrafficOutlineBlinkScope({required this.animation, required super.child});
+
+  final Animation<double> animation;
+
+  @override
+  bool updateShouldNotify(_TrafficOutlineBlinkScope oldWidget) =>
+      animation != oldWidget.animation;
+}
+
+class _BlinkingOutline extends StatelessWidget {
+  const _BlinkingOutline({required this.traffic});
+
+  final Traffic traffic;
+
+  @override
+  Widget build(BuildContext context) {
+    final Animation<double> blink = TrafficOutlineBlink.of(context);
+    return AnimatedBuilder(
+      animation: blink,
+      builder: (BuildContext context, Widget? _) {
+        return CustomPaint(
+          painter: TrafficPainter(traffic, blackOutline: blink.value < 0.5),
+          size: const Size(TrafficPainter._kCanvasSize, TrafficPainter._kCanvasSize),
+        );
+      },
+    );
+  }
+}
+
+/// Avare-style traffic icon: a filled circle whose outline blinks black and white.
+/// Cyan for normal/proximate traffic, red for threat (advisory or resolution)
+/// traffic, brown for ground traffic. The directional/1-minute projection line
+/// is rendered separately on the map (in real coordinates) by the traffic
+/// layer in `map_screen.dart`.
 class TrafficPainter extends AbstractCachedCustomPainter {
 
   static const double _kCanvasSize = 32;
@@ -362,11 +421,13 @@ class TrafficPainter extends AbstractCachedCustomPainter {
 
   final TrafficAlertLevel _alertLevel;
   final bool _isAirborne;
+  final bool _blackOutline;
 
-  TrafficPainter(Traffic traffic)
+  TrafficPainter(Traffic traffic, {required bool blackOutline})
     : _alertLevel = traffic.alertLevel,
       _isAirborne = traffic.message.airborne,
-      super([traffic.alertLevel.index, traffic.message.airborne ? 1 : 0],
+      _blackOutline = blackOutline,
+      super([traffic.alertLevel.index, traffic.message.airborne ? 1 : 0, _kCircleRadius.toInt(), blackOutline ? 1 : 0],
         false, const Size(_kCanvasSize, _kCanvasSize));
 
   @override
@@ -387,7 +448,7 @@ class TrafficPainter extends AbstractCachedCustomPainter {
       Paint()..color = fillColor.withValues(alpha: opacity));
     canvas.drawCircle(center, _kCircleRadius,
       Paint()
-        ..color = _kOutlineColor.withValues(alpha: opacity)
+        ..color = _blackOutline ? _kOutlineColor : Colors.white
         ..style = PaintingStyle.stroke
         ..strokeWidth = _kOutlineWidth);
   }
@@ -480,44 +541,6 @@ class TrafficVerticalStatusPainter extends AbstractCachedCustomPainter {
   @pragma("vm:prefer-inline")
   static int getFlightLevelDiff(final Traffic traffic) {
     return -(traffic.verticalOwnshipDistanceFt / 100).round();
-  }
-}
-
-/// Painter for traffic identifier (N-number if in ADSB message, ICAO number if not)
-class TrafficIdPainter extends AbstractCachedCustomPainter {
-  static const double _trafficIdFontSize = 16;
-  static final _boundingBoxPaint = Paint()..color = const Color.fromRGBO(0, 0, 0, .2);
-  static const _trafficIdTextStyle = TextStyle(shadows: [Shadow(offset: Offset(2, 2))], color: Colors.white, fontWeight: FontWeight.w600, fontSize: _trafficIdFontSize);
-  static const double _offsetX = 0, _offsetY = 0;
-  static const double _charPixeslWidth = 12;
-
-  final String _trafficId;
-  final bool _isAirborne;
-
-  TrafficIdPainter(final Traffic t): 
-    _trafficId = t.message.callSign.isNotEmpty ? t.message.callSign : t.message.icao.toString(),
-    _isAirborne = t.message.airborne,
-    super([ (t.message.callSign.isNotEmpty ? t.message.callSign : t.message.icao.toString()).hashCode, t.message.airborne ? 1 : 0 ], 
-      false, Size((t.message.callSign.isNotEmpty ? t.message.callSign : t.message.icao.toString()).length*_charPixeslWidth+24, 42));
-    
-  @override
-  void freshPaint(ui.Canvas canvas) {
-    if (!_isAirborne) { // Don't clutter UI with ID's of aircraft on the ground--airports would be a mess
-      return;
-    }
-    // paint transluscent bounding box
-    final ui.Path statusBoundingBox = ui.Path()
-      ..addRRect(RRect.fromRectAndRadius(
-        Rect.fromLTRB(_offsetX, _offsetY, _offsetX+(_trafficId.length)*_charPixeslWidth+_charPixeslWidth, _offsetY+32),
-        const Radius.circular(6)));
-    canvas.drawPath(statusBoundingBox, _boundingBoxPaint);
-    // paint traffic ID
-    final trafficIdTextPainter = TextPainter(text: TextSpan(text: _trafficId, style: _trafficIdTextStyle), textDirection: TextDirection.ltr);
-    trafficIdTextPainter.layout(
-      minWidth: 0,
-      maxWidth: _trafficId.length*_charPixeslWidth,
-    );    
-    trafficIdTextPainter.paint(canvas, const Offset(_offsetX, _offsetY));    
   }
 }
 

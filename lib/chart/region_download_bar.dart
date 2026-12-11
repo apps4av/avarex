@@ -10,7 +10,7 @@ import 'package:geolocator/geolocator.dart';
 /// On first start, downloads DatabasesX plus the Sectional, Plates, CSUP, and
 /// Elevation for the current region when any of them are missing or expired.
 ///
-/// The bar does not block the map. Later starts do not show it.
+/// The circle does not block the map. Later starts do not show it.
 class RegionDownloadBar extends StatefulWidget {
   const RegionDownloadBar({super.key});
 
@@ -24,7 +24,6 @@ class _RegionDownloadBarState extends State<RegionDownloadBar> {
   bool _acquiringGps = false;
   bool _cancelled = false;
   bool _regionQueued = false;
-  String _regionName = "";
   VoidCallback? _gpsListener;
   final List<Chart> _charts = [];
   int _index = 0;
@@ -136,7 +135,6 @@ class _RegionDownloadBarState extends State<RegionDownloadBar> {
       return const [];
     }
     final String prefix = region.toUpperCase();
-    _regionName = DownloadScreenState.getChartByFilename("${prefix}_SEC")?.name ?? "";
     final List<Chart> needed = [];
     for (final String filename in [
       "${prefix}_SEC",
@@ -231,16 +229,6 @@ class _RegionDownloadBarState extends State<RegionDownloadBar> {
     await Storage().checkDataExpiry();
   }
 
-  String _message() {
-    if (_acquiringGps && _current == null) {
-      return "acquiring gps";
-    }
-    if (_regionQueued && _index > 0 && _regionName.isNotEmpty) {
-      return "Downloading $_regionName data...";
-    }
-    return "Downloading data...";
-  }
-
   double _fraction() {
     final int value = (_current?.progress.value ?? 0).clamp(0, 100);
     if (!_regionQueued) {
@@ -259,29 +247,28 @@ class _RegionDownloadBarState extends State<RegionDownloadBar> {
       return const SizedBox.shrink();
     }
     return IgnorePointer(
-      child: Material(
-        color: Colors.black.withValues(alpha: 0.75),
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                _message(),
-                style: const TextStyle(color: Colors.white, fontSize: 13),
-              ),
-              const SizedBox(height: 6),
-              LinearProgressIndicator(
-                value: _acquiringGps ? null : _fraction(),
-                color: Colors.white,
-                backgroundColor: Colors.white24,
-                minHeight: 4,
-              ),
-            ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 40,
+            height: 40,
+            child: CircularProgressIndicator(
+              value: _acquiringGps ? null : _fraction(),
+              strokeWidth: 6,
+              backgroundColor: Theme.of(context).colorScheme.outlineVariant,
+            ),
           ),
-        ),
+          const SizedBox(height: 6),
+          const Text(
+            "Downloading",
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
       ),
     );
   }

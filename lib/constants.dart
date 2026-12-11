@@ -59,12 +59,12 @@ class Constants {
   static Color bottomNavBarIconColor = Colors.white;
 
   static const Color distanceCircleColor = Color.fromARGB(255, 58, 58, 58);
-  static const Color speedCircleColor = Color.fromARGB(255, 0, 0, 255);
   static const Color glideCircleColor = Color.fromARGB(255, 255, 255, 255);
-  // halos drawn under the glide and 1 minute rings, which are otherwise hard to
-  // pick out against the chart
+  // halo drawn under the glide ring, which is otherwise hard to pick out
+  // against the chart
   static const Color glideCircleHaloColor = Color.fromARGB(255, 255, 140, 0);
-  static const Color speedCircleHaloColor = Color.fromARGB(255, 255, 235, 0);
+  // icon one minute of travel ahead of the aircraft
+  static const Color minuteIconColor = Color.fromARGB(255, 255, 152, 0);
   static const Color planCurrentColor = Colors.purpleAccent;
   static const Color planNextColor = Colors.grey;
   static const Color planPassedColor = Colors.cyanAccent;

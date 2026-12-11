@@ -15,6 +15,19 @@ This manual documents all features in the current AvareX app, including:
 
 ## AvareX Releases
 
+**1.0.151**
+
+- Removed the intro screens. The app opens on `MAP`.
+- On `MAP`, scroll the Terms of Use and tap `I Agree & Sign`. Open it later from `Menu` → `Terms`.
+- A bar above `Menu` downloads databases and regional charts on first start.
+- Instrument tiles start locked. Use `Unlock Tiles` to move them.
+- Tap `support@apps4av.com` in the menu header to email support.
+- Renamed the tiles menu to `Expand Tiles`, `Contract Tiles`, `Add Tile`, `Remove Tile`, `Rearrange Tiles`, and `Reset Tile Layout`.
+- Chart downloads use a secure connection.
+- Removed the tail number from traffic labels.
+- Traffic circles stay filled, and the outline blinks black and white.
+- Replaced the 1-minute speed ring with an orange icon, white edge, one minute ahead of the aircraft.
+
 **0.0.150**
 
 - While rubber banding, crosses mark nearby airports, navaids, and fixes around the waypoint you are dragging.
@@ -258,7 +271,7 @@ On the `MAP` tab, until you have signed, a popup shows **Sign the Terms of Use**
 
 Open the same popup later from `MAP` → `Menu` → `Terms`.
 
-On the first start, the `MAP` tab downloads **DatabasesX** immediately. The bar sits just above `Menu` and reads `Downloading data...`. **Sectional**, **Plates**, **CSUP**, and **Elevation** for the GPS region wait for a fix. If the database finishes first, the bar reads `acquiring gps`, then `Downloading Northeast data...` (the region name follows that fix). The bar does not block the map and does not appear on later starts. Add other regions, or update data later, from `MAP` → `Menu` → `Download`. `Day` / `Night` and distance units are in `MAP` → `Map Settings`. Support is `support@apps4av.com`. Tap that address in the `MAP` menu header to open an email.
+On the first start, the `MAP` tab downloads **DatabasesX** immediately. A progress circle in the center of the map has bold black `Downloading` text under it. **Sectional**, **Plates**, **CSUP**, and **Elevation** for the GPS region wait for a fix, and the circle does not name that region. It does not block the map and does not appear on later starts. Add other regions, or update data later, from `MAP` → `Menu` → `Download`. `Day` / `Night` and distance units are in `MAP` → `Map Settings`. Support is `support@apps4av.com`. Tap that address in the `MAP` menu header to open an email.
 
 ---
 
@@ -330,7 +343,7 @@ Tap bottom tab **MAP**.
 
 The **instrument tiles** float as a movable overlay over the map (GS, ALT, MT, PRV, NXT, DIS, BRG, GEL, ETA, ETE, VSR, UPT…); each tile can be dragged anywhere and its position is remembered. All map controls sit on a single bottom row: **Menu** (drawer) at the left, **Center** in the middle, and **Map Settings, Chart Type, Layers** at the right, plus the warning icon top-right.
 
-On the first start, a bar just above `Menu` reads `Downloading data...` while **DatabasesX** downloads. That starts immediately. **Sectional**, **Plates**, **CSUP**, and **Elevation** for the GPS region wait for a fix. If the database finishes first, the bar reads `acquiring gps`, then `Downloading Northeast data...` with the name of that region. The map stays usable while it runs. The bar does not return on later starts.
+On the first start, a progress circle in the center of the map has bold black `Downloading` text under it while **DatabasesX** downloads. That starts immediately. **Sectional**, **Plates**, **CSUP**, and **Elevation** for the GPS region wait for a fix. The circle does not name that region. The map stays usable while it runs. The circle does not return on later starts.
 
 ### 4.2 Core interactions
 
@@ -422,7 +435,7 @@ Layer list from settings (with per-layer opacity 0-100%):
 | Layer | Description |
 |-------|-------------|
 | **Nav** | Route lines (cyan=passed, purple=current, gray=next), runway depiction, waypoint markers/labels, ownship symbol, wind barb, north indicator. **Obstacles**, **Tape**, **Circles**, and **CAP Grid** are listed under **Nav** in this popup, each with its own opacity slider. |
-| **Circles** (under Nav) | Range rings (10/5/2 NM black rings), speed ring (blue with a yellow halo, 1-minute travel distance), glide circle (white with an orange halo, power-off glide range at the selected aircraft's best glide speed) + labels. The 10 NM ring carries a magnetic compass rose with ticks and labels at the eight major points: `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW`. |
+| **Circles** (under Nav) | Range rings (10/5/2 NM dark rings with a white edge), an orange icon with a white edge one minute of travel ahead of the aircraft, and the glide circle (white with an orange halo, power-off glide range at the selected aircraft's best glide speed) + labels. The 10 NM ring carries a magnetic compass rose with ticks and labels at the eight major points: `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW`. |
 | **Chart** | Downloaded FAA chart tiles (offline chart base). |
 | **Vector Map** | NASR vector tiles from MBTiles files, with Class B/C/D airspace and SUA (MOA, Restricted, Warning, Alert, Prohibited, NSA) rendered with standard aviation colors. Zoomed out, only Class B is drawn. MOAs, restricted areas, and warning areas appear next, then Class C. Class D, smaller special-use areas, and each sector altitude (`25-43`, `05` is 500 ft, `SF` is the surface) appear up close. The airport name, such as `KMHT`, is at the center. |
 | **CAP Grid** (under Nav) | Civil Air Patrol grid overlay with grid identifiers (e.g., BOS42, SEA123). Only visible at zoom level 9+. |
@@ -433,7 +446,7 @@ Layer list from settings (with per-layer opacity 0-100%):
 | **Game TFR** | Stadium / motor speedway TFRs (14 CFR 99.7): orange 3 NM rings and a stadium marker at NFL, MLB, NCAA Division I football, and major speedway venues. Applies when the event is in progress, SFC–3000 ft AGL. Tap a marker for the venue name. |
 | **Cameras** | FAA WeatherCams (weathercams.faa.gov) camera sites as a black camera icon at each site (grey if the site is in maintenance). Icons show at zoom level 10+. Needs internet; not on the web build. Tap an icon to open that site's latest picture from every camera. |
 | **Plate** | Georeferenced plate overlay on map (when loaded). `Invert Colors` inverts this picture the same way as on the `PLATE` tab. |
-| **Traffic** | Avare-style simple traffic dots with a 1-minute projection line drawn in the direction of travel. Cyan circle (with black outline) for normal/proximate traffic, red circle (with black outline) for threat traffic (advisory or resolution alert). Each dot is annotated with the relative flight-level offset, vertical trend arrow, and callsign. Integrates with audible alerts. |
+| **Traffic** | On by default. Avare-style traffic circles with a 1-minute projection line drawn in the direction of travel. Cyan circle for normal/proximate traffic, red circle for threat traffic (advisory or resolution alert). The outline blinks black and white. Each one is annotated with the relative flight-level offset and vertical trend arrow. Integrates with audible alerts. |
 | **Obstacles** (under Nav) | Obstacle markers (red squares) in your vicinity. |
 | **Tape** (under Nav) | Distance tape labels from ownship upward in NM. |
 | **GeoJSON** | Imported user GeoJSON polygons/markers. |
@@ -1737,7 +1750,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 
 ## 13) Data Lifecycle and Auto-Update Behavior
 
-- On the first start, the `MAP` tab downloads **DatabasesX** immediately. A non-blocking bar just above `Menu` reads `Downloading data...`. **Sectional**, **Plates**, **CSUP**, and **Elevation** for the current GPS region wait for a fix. If the database finishes first, the bar reads `acquiring gps`, then `Downloading Northeast data...`, naming that region. The bar does not appear again after that first start. Other regions, and later updates, are installed from `MAP` → `Menu` → `Download`. The warning drawer opens that screen when critical data is missing or expired.
+- On the first start, the `MAP` tab downloads **DatabasesX** immediately. A progress circle in the center of the map has bold black `Downloading` text under it. **Sectional**, **Plates**, **CSUP**, and **Elevation** for the current GPS region wait for a fix. The circle does not name that region. The circle does not appear again after that first start. Other regions, and later updates, are installed from `MAP` → `Menu` → `Download`. The warning drawer opens that screen when critical data is missing or expired.
 - Weather downloads refresh periodically (10-minute cycle in storage timer).
 - GPS source modes (tap `SRC` tile to cycle):
   - **Auto**: Prefers external GPS when available, falls back to internal after 30s timeout. Shows `Internal-A` or `External-A`.
@@ -2358,7 +2371,7 @@ X-Plane 10.11 and later can drive ownship, the PFD, and traffic without an iPad 
 4. Open `Settings → Network`. Expand **iPhone & iPad** (some X-Plane 12 builds label this **iPhone, iPad, and External Apps**).
 5. Turn on **Broadcast to all mapping apps** (older builds say **Broadcast to all copies of ForeFlight**).
 6. Open AvareX on `MAP`. Leave the GPS source on `Auto`. Ownship follows the sim.
-7. Turn the `Traffic` layer on to see the other aircraft X-Plane is sending.
+7. `Traffic` is on by default. Turn it on if it was switched off to see the other aircraft X-Plane is sending.
 8. Open `MAP → Menu → PFD` for pitch, roll, and heading.
 
 Quit other EFB apps on the iPad if ownship never moves. They listen on the same UDP port.
@@ -2434,8 +2447,8 @@ If the IFD has an ADS-B receiver, AvareX also picks up its **Capstone** ADS-B tr
 ### FAQ-06: What are the colored rings on map?
 
 - In the `Circles` layer:
-  - **Black rings**: fixed 2/5/10 NM reference rings; the 10 NM ring is marked with a magnetic compass rose (ticks and labels at the eight major points: `N` / `NE` / `E` / `SE` / `S` / `SW` / `W` / `NW`)
-  - **Blue ring with a yellow halo**: speed-based 1-minute travel distance
+  - **Dark rings with a white edge**: fixed 2/5/10 NM reference rings; the 10 NM ring is marked with a magnetic compass rose (ticks and labels at the eight major points: `N` / `NE` / `E` / `SE` / `S` / `SW` / `W` / `NW`)
+  - **Orange icon**: one minute of travel ahead of the aircraft at the current ground speed, with a white edge, pointing along the track
   - **White ring with an orange halo**: glide circle based on the selected aircraft's best glide speed and sink rate, plus winds aloft, terrain, and altitude. The same ring is drawn on the surface in the 3D view, with a cone from the aircraft down to it
 - Source thread:  
   `https://groups.google.com/g/apps4av-forum/c/VJ0S3ejWPC8`
@@ -2530,7 +2543,7 @@ Fix:
 2. Find **AvareX** in the list and turn the toggle **ON**.
 3. Force-quit AvareX (swipe up from app switcher) and relaunch it.
 4. Make sure the device's Wi-Fi is joined to the receiver's network (e.g. `stratux`, `Stratus-XXXX`, `EchoUAT-XXXX`).
-5. Open `MAP` and turn the `Traffic` layer on. Traffic should appear within a few seconds.
+5. Open `MAP`. `Traffic` is on by default; turn it on if it was switched off. Traffic should appear within a few seconds.
 
 If **AvareX** is not listed at all under `Local Network`, you are running an older build that predates the Local Network entitlement — update to the latest AvareX from the App Store.
 

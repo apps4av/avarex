@@ -160,7 +160,7 @@ class AppSettings {
 
   List<double> getLayersOpacity() {
     return (provider.getValue("key-layers-opacity-v53", defaultValue:
-        "1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0") as String).split(",").map((String e) => double.parse(e)).toList();
+        "1,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0") as String).split(",").map((String e) => double.parse(e)).toList();
   }
 
   void setLayersOpacity(List<double> opacity) {

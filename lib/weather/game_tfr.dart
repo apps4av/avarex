@@ -1,4 +1,5 @@
 import 'package:avaremp/utils/toast.dart';
+import 'package:avaremp/widgets/border_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
@@ -233,7 +234,7 @@ class GameTfr {
                       30,
                     );
                   },
-                  child: Icon(MdiIcons.stadium, color: Colors.black),
+                  child: const BorderIcon(MdiIcons.stadium),
                 ),
               ),
           ],

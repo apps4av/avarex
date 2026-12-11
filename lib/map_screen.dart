@@ -31,6 +31,7 @@ import 'package:avaremp/weather/airsigmet.dart';
 import 'package:avaremp/weather/game_tfr.dart';
 import 'package:avaremp/weather/taf.dart';
 import 'package:avaremp/weather/tfr.dart';
+import 'package:avaremp/widgets/border_icon.dart';
 import 'package:avaremp/widgets/warnings_widget.dart';
 import 'package:avaremp/weather/weather.dart';
 import 'package:avaremp/weather/weather_cams.dart';
@@ -522,7 +523,7 @@ class MapScreenState extends State<MapScreen> {
                         Toast.showToast(context, a.toString(), const Icon(Icons.person, color: Colors.black,), 30, translate: true);
                       });
                     },
-                    child: const Icon(Icons.person, color: Colors.black,),))
+                    child: const BorderIcon(Icons.person),))
           ],
     );
 
@@ -578,7 +579,7 @@ class MapScreenState extends State<MapScreen> {
                           Toast.showToast(context, t.toString(), Icon(MdiIcons.clockAlert, color: Colors.black,), 30);
                         });
                       },
-                      child: Icon(MdiIcons.clockAlert, color: Colors.black,),))
+                      child: const BorderIcon(MdiIcons.clockAlert),))
           ],
         );
     return _tfrCluster!;
@@ -624,8 +625,10 @@ class MapScreenState extends State<MapScreen> {
           alignment: Alignment.center,
           child: GestureDetector(
             onTap: () => WeatherCamsScreen.open(context, s),
-            child: Icon(Icons.videocam,
-                color: s.inMaintenance ? Colors.grey : Colors.black),
+            child: BorderIcon(
+              Icons.videocam,
+              color: s.inMaintenance ? Colors.grey : Colors.black,
+            ),
           ),
         ),
     ]);
@@ -1063,12 +1066,12 @@ class MapScreenState extends State<MapScreen> {
         )),
       );
       layers.add(
-        // traffic layer (Avare-style circles)
+        // traffic layer (circles with a blinking outline)
           IgnorePointer(child: Opacity(opacity: opacity, child: ValueListenableBuilder<int>(
           valueListenable: Storage().trafficChange,
           builder: (context, value, _) {
             double angle = _northUp ? 0 : Storage().position.heading;
-            return MarkerLayer(
+            return TrafficOutlineBlink(child: MarkerLayer(
               markers:
               Storage().trafficCache.getTraffic().map((e) {
                 return Marker( // dot is centered at the traffic position; labels offset to the right
@@ -1076,10 +1079,10 @@ class MapScreenState extends State<MapScreen> {
                   width: Traffic.iconWidth,
                   height: Traffic.iconHeight,
                   alignment: Alignment.center,
-                  child: Transform.rotate(angle: angle * pi / 180, child: e.getIcon(angle)),
+                  child: Transform.rotate(angle: angle * pi / 180, child: e.getIcon()),
                 );
               }).toList(),
-            );
+            ));
           },
         ),
       )));
@@ -1117,12 +1120,11 @@ class MapScreenState extends State<MapScreen> {
         IgnorePointer(child: Opacity(opacity: opacity, child: ValueListenableBuilder<Position>(
             valueListenable: Storage().gpsChange,
             builder: (context, value, _) {
-              // Inputs to the circles are position, ground speed (speed ring) and
-              // the glide profile (carried by area.change). Recompute the trig
-              // only when one of those actually changes.
+              // Inputs to the circles are position and the glide profile
+              // (carried by area.change). Recompute the trig only when one of
+              // those actually changes.
               final String key = "${value.latitude.toStringAsFixed(5)},"
                   "${value.longitude.toStringAsFixed(5)},"
-                  "${value.speed.toStringAsFixed(1)},"
                   "${Storage().area.change.value}";
               if (_circlesKey != key || _circlesLayer == null) {
                 _circlesKey = key;
@@ -1135,6 +1137,8 @@ class MapScreenState extends State<MapScreen> {
                       points: geo.calculateCircle(center, 10),
                       color: Constants.distanceCircleColor,
                       strokeWidth: 3,
+                      borderColor: Colors.white,
+                      borderStrokeWidth: 4,
                     ),
                     ...CompassRose.ticks(center, Storage().area.variation),
                     // 5 nm circle
@@ -1142,20 +1146,16 @@ class MapScreenState extends State<MapScreen> {
                       points: geo.calculateCircle(center, 5),
                       color: Constants.distanceCircleColor,
                       strokeWidth: 3,
+                      borderColor: Colors.white,
+                      borderStrokeWidth: 4,
                     ),
                     // 2 nm circle
                     Polyline(
                       points: geo.calculateCircle(center, 2),
                       color: Constants.distanceCircleColor,
                       strokeWidth: 3,
-                    ),
-                    // speed marker
-                    Polyline(
-                      points: geo.calculateCircle(center, GeoCalculations.convertSpeed(value.speed) / 60),
-                      color: Constants.speedCircleColor,
-                      strokeWidth: 3,
-                      borderColor: Constants.speedCircleHaloColor,
-                      borderStrokeWidth: 4, // halo, 2 px either side of the ring
+                      borderColor: Colors.white,
+                      borderStrokeWidth: 4,
                     ),
                     Polyline(
                       points: Storage().area.glideProfile.getGlideCircle(),
@@ -1179,10 +1179,17 @@ class MapScreenState extends State<MapScreen> {
             builder: (context, value, _) {
               final LatLng center = Gps.toLatLng(value);
               final double labelAngle = _northUp ? 0 : Storage().position.heading * pi / 180;
+              final double minuteNm = GeoCalculations.convertSpeed(value.speed) / 60;
               return MarkerLayer(
                 markers: [
                   ...CompassRose.labelMarkers(
                       center, Storage().area.variation, labelAngle),
+                  if(minuteNm > 0) Marker(point: GeoCalculations().calculateOffset(
+                      center, minuteNm, value.heading),
+                      width: 36, height: 36, alignment: Alignment.center,
+                      child: Transform.rotate(
+                          angle: value.heading * pi / 180, child:
+                      const BorderIcon(Icons.navigation, color: Constants.minuteIconColor))),
                   Marker(point: GeoCalculations().calculateOffset(
                       center, 5, -30),
                       child: Transform.rotate(
@@ -1712,12 +1719,9 @@ class MapScreenState extends State<MapScreen> {
                       )
                   )
               ),
-              // First-start download, just above Menu.
-              Positioned(
-                left: Constants.bottomMenuLeft,
-                right: 8,
-                bottom: Constants.bottomPaddingSize(context) + Constants.bottomRowHeight + 8,
-                child: const RegionDownloadBar(),
+              // First-start download, centered on the map.
+              const Positioned.fill(
+                child: Center(child: RegionDownloadBar()),
               ),
               // menus
               Positioned(
