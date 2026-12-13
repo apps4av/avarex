@@ -267,6 +267,7 @@ AvareX displays an in-app Terms of Use in a popup on the `MAP` tab. A notice und
   - Weather/doc products
   - Flight Intelligence (AI)
   - FAA plan services / cloud backup
+  - Street-address search on `FIND` (see UC-18b)
 - GPS can come from:
   - Internal device GPS
   - External ADS-B / GPS streams over **UDP ports 4000, 43211, 49002**
@@ -595,7 +596,7 @@ Alerts share the global **Audible Alerts** control (`MAP → Map Settings`) with
 
 Possible tabs:
 
-- **Main**: destination summary (airport info, runway diagram, or VOR/navaid info with nearby VORs). Each runway end is a circle (green is best for the current wind). Right traffic shows `RP` under the runway number; left traffic has no pattern mark. For a fix or navaid, the name and type (such as `YREPPOINT, GPS`) has **Hold** beside it. That opens a dialog for a holding pattern at this fix: inbound course, **Right** (standard) or **Left** turns, and a straight-leg length of **1.5**, **2**, **3**, or **4 NM** (default 4). **Draw on Map** draws a standard-rate racetrack; the turns use your ground speed (90 kt if you are slower than 60). Arrows on the two turns show the direction of flight. An orange dot on the fix is the entry point. Parallel and teardrop draw that entry from the fix, with arrows along it for the direction of travel. **Clear hold** removes it. One hold at a time.
+- **Main**: destination summary (airport info, runway diagram, or VOR/navaid info with nearby VORs). Each runway end is a circle (green is best for the current wind). Right traffic shows `RP` under the runway number; left traffic has no pattern mark. For a fix, navaid, or GPS point, the name and type (such as `YREPPOINT, GPS`) has **Hold** beside it. That opens a dialog for a holding pattern at this fix: inbound course, **Right** (standard) or **Left** turns, and a straight-leg length of **1.5**, **2**, **3**, or **4 NM** (default 4). **Draw on Map** draws a standard-rate racetrack; the turns use your ground speed (90 kt if you are slower than 60). Arrows on the two turns show the direction of flight. An orange dot on the fix is the entry point. Parallel and teardrop draw that entry from the fix, with arrows along it for the direction of travel. **Clear hold** removes it. One hold at a time. The steps are in UC-30.
 - **AD**: airport diagram/runway depiction (interactive viewer with zoom)
 - **METAR**: METAR + TAF text with flight category color indicator
 - **NOTAM**: fetched NOTAM list from the FAA production NOTAM service (downloaded async). On iOS/Android, each NOTAM has a **Translate** icon that opens `Flight Intelligence` with only that NOTAM, asking for a plain-English translation (Pro).
@@ -848,6 +849,8 @@ The `Transfer` sub-page exchanges flight plans with a panel-mounted **Avidyne IF
 | Airway | Victor (V) and Jet (J) routes |
 | Procedure | SID/STAR/Approach (format: `AIRPORT.PROCEDURE.TRANSITION`) |
 
+A bearing-and-distance point is one word in the `Route` field: an airport, navaid, or fix, then a 3-digit magnetic bearing, then a 3-digit distance. `BOS270015` is bearing 270 and distance 015 from `BOS`. Distance uses the unit in `MAP` → `Map Settings`. Details are in Section 8.4 and UC-18c. A street address is typed on `FIND`, not in this field, because `Create` splits the route on spaces.
+
 **Airway processing:**
 - Automatically finds entry and exit points when airway is between two waypoints
 - Max segment length: 500nm (separates AK/HI from lower 48)
@@ -873,7 +876,7 @@ Tap bottom tab **FIND**.
 
 ### 8.2 What it does
 
-- Search destinations by text (airports, navaids, fixes, GPS coordinates)
+- Search destinations by text (airports, navaids, fixes, procedures, GPS coordinates, a street address, or a bearing and distance). The codes are in Section 8.4.
 - Browse:
   - Recent (previously viewed destinations)
   - Nearest (nearest airports)
@@ -894,7 +897,35 @@ Type into the **Search** box to find airports, navaids, fixes, or procedures by 
 - Each of these actions shows a toast with an icon, such as `KBVY inserted in the plan`, `KBVY appended to the plan`, or `Destination set to KBVY`
 - Right-side bearing@distance button: centers map on item and switches to MAP
 - Swipe right-to-left to delete recent entry
-- For GPS-type recents, tap edit icon to modify custom facility name
+- For a `GPS` row, tap the pencil icon to change the name shown beside the coordinate
+
+### 8.4 Address, GPS coordinate, and bearing/distance
+
+The `Search` box takes three exact codes in addition to an identifier. The row that comes back is a `GPS` point: the bold text is the coordinate, and the address or code is the name beside it. Tap the row for Direct-To. Tap the left icon for the destination popup, then `+Plan` or `↓Plan` to put it in the plan. If `FIND` was opened from the plan `+` button, tapping the row inserts it and returns to `PLAN`.
+
+**Street address** (internet required):
+
+Wrap the whole address in `!` on both ends. Spaces and commas stay inside the marks.
+
+`!123 Main Street, Beverly, MA!`
+
+**GPS coordinate:**
+
+Degrees, minutes, and seconds. Latitude degrees are padded to 3 digits.
+
+`0422134N,0710012W`
+
+That is 42°22'13"N, 071°00'12"W. The text is 3 degree digits, 2 minute digits, 2 second digits, `N` or `S`, a comma, then the same for longitude with `E` or `W`.
+
+**Bearing and distance:**
+
+An airport, navaid, or fix of 2 to 4 characters, then a 3-digit magnetic bearing, then a 3-digit distance. No spaces. Use leading zeros.
+
+`BOS270015`
+
+That point is magnetic bearing 270 and distance 015 from `BOS`. Distance uses the unit in `MAP` → `Map Settings`: nautical miles when that row says `Nautical Miles / Knots`, statute miles when it says `Statute Miles / MPH`. The place must be in the database. A VOT is not used.
+
+The same word works in a route. On `PLAN` → `Create`, type `KBED BOS270015 KBVY` and tap `Create As Entered`.
 
 ---
 
@@ -999,7 +1030,7 @@ Document behavior:
 
 #### Track Viewer (KML files)
 
-When you tap a KML file in Documents, the Track Viewer opens with three view modes (toggle via app bar icons):
+Open `MAP` → `Menu` → `Documents`. A track AvareX saved is in the `tracks` folder. A `.kml` you bring in with **Import** is copied into the folder you are viewing. **Tap the KML file.** Track Viewer opens with three view modes (toggle via app bar icons):
 
 - **2D Map** (map icon): displays the track on a USGS topo background with:
   - Flight track polyline (blue)
@@ -1781,7 +1812,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 |---------|------|
 | Download charts/data | `MAP → Menu → Download` |
 | Read weather docs / import files | `MAP → Menu → Documents` |
-| View saved tracks (KML) | `MAP → Menu → Documents → tracks folder → tap KML file` |
+| View saved tracks (KML) | `MAP → Menu → Documents → tracks folder → tap KML file`. See UC-10a |
 | Create logbook from track | `Documents → tracks → tap KML → 2D Map → Log Flight` |
 | Create folder for documents | `MAP → Menu → Documents → folder icon in app bar` |
 | Build or modify plan | `PLAN tab` |
@@ -1793,12 +1824,16 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Show recent ATC routes | `PLAN → Create → Show IFR ATC Routes` |
 | Send plan to / get plan from Avidyne IFD (Wi-Fi) | `PLAN → Transfer` |
 | Destination details | Long-press on map or tap FIND result |
+| Search a street address | `FIND` → `Search` → `!123 Main Street, Beverly, MA!` (internet). See UC-18b |
+| Search a GPS coordinate | `FIND` → `Search` → `0422134N,0710012W`. See Section 8.4 |
+| Waypoint at bearing and distance | `FIND` → `Search`, or `PLAN` → `Create` → `Create As Entered`, using `BOS270015`. See UC-18c |
+| View a KML track | `MAP` → `Menu` → `Documents` → `tracks` → tap the file, or **Import** a `.kml` and tap it. See UC-10a |
 | 3D Class B/C/D, restricted, warning, prohibited, and MOA airspace, plus obstacles and runway diagrams | Destination popup `3D` tab (after `Wind`, before `ST`) |
 | 3D winds aloft, NEXRAD radar, lightning, icing, and turbulence, with terrain and runway diagrams | Destination popup `3DW` tab (after `3D`, before `ST`) |
 | 3D airspace around the aircraft, with terrain, runway diagrams, and ADS-B traffic | `MAP → Menu → 3D` (under `Aircraft & Performance`) |
 | 3D winds aloft, NEXRAD radar, lightning, icing, and turbulence around the aircraft | `MAP → Menu → 3D Weather` (under `3D`) |
 | PFD on its own screen | `MAP → Menu → PFD` (under `3D Weather`) |
-| Draw a holding pattern | Long-press a fix or navaid → `Main` → `Hold` → `Draw on Map` |
+| Draw a holding pattern | Long-press a fix, navaid, or GPS point → `Main` → `Hold` → `Draw on Map`. See UC-30 |
 | Show plates for airport | Destination popup `Plates` or `PLATE tab` |
 | Show the Chart Supplement for an airport | Destination popup `CSUP` or `CSUP tab` |
 | Sync plates to the active airport | `PLATE` airport diagram → sync icon |
@@ -1976,7 +2011,7 @@ There are three ways to add a waypoint to the plan; the fastest for a brand-new 
 
 ![Step 4 — Create tab; type a route into the **Route** field](assets/docs/screenshots/25_plan_actions_create.png)
 
-4. Tap into the **Route** text field and type your route as space-separated identifiers (airports, navaids, fixes, airways). Example: `KBOS BOS CMK KHPN`.
+4. Tap into the **Route** text field and type your route as space-separated identifiers (airports, navaids, fixes, airways). Example: `KBOS BOS CMK KHPN`. A bearing-and-distance point is one word, such as `BOS270015` (see UC-18c).
 5. Tap **Create As Entered**. The app parses each identifier, looks it up in the database, and returns to the main PLAN view.
 
 ![Step 6 — your route now populates with per-leg distance/ground speed/course/time/fuel; the active leg is highlighted purple with **ACTIVE**](assets/docs/screenshots/22_plan_with_route.png)
@@ -2065,13 +2100,17 @@ Prereq: register your 1800wxbrief.com email under `PLAN → Brief & File`.
 3. App saves track automatically as KML in Documents/tracks folder.
 4. Open `MAP → Menu → Documents → tracks` to access/share file.
 
-### UC-10a: View a saved track and create a logbook entry
+### UC-10a: View a KML track file
 
-1. Open `MAP → Menu → Documents → tracks`.
-2. Tap a KML file to open the Track Viewer.
-3. Use view icons to switch between 2D Map, Altitude Profile, and 3D View.
-4. In 2D Map view, tap **Log Flight** to create a logbook entry from the track.
-5. The entry auto-fills route (nearest airports), time (from timestamps or distance/TAS), and aircraft info from selected profile.
+A KML file is a flight track. Track Viewer draws it on a map, as an altitude profile, and in 3D.
+
+1. Open `MAP` → `Menu` → `Documents`.
+2. For a track AvareX recorded, tap the `tracks` folder (UC-10 saves it there when you turn the `Tracks` layer off).
+3. To open a file from somewhere else, tap **Import** and choose a `.kml` file. It is copied into the folder you are viewing.
+4. **Tap the KML file.** Track Viewer opens on **2D Map** (map icon): the track, a green start marker, and a red end marker, on a topo background.
+5. Tap the chart icon for **Altitude Profile**: altitude against distance, with the minimum, maximum, and total distance.
+6. Tap the 3D icon for **3D View**: terrain with the track colored from green to red. Drag to pan, pinch to zoom, and use two fingers to rotate. **Reset View** restores the camera.
+7. On **2D Map**, tap **Log Flight** to create a logbook entry. The entry fills the route from the nearest airports, the time from the track timestamps or from distance and cruise TAS, and the aircraft from the selected profile.
 
 ### UC-10b: Use aviation sheets for IFR clearance copydown
 
@@ -2179,7 +2218,7 @@ The **FIND** tab is the fastest way to locate any airport, navaid, fix, or proce
 
 ![Nearest filter active — bearing/distance pill on the right of each row](assets/docs/screenshots/29_find_tab_nearest.png)
 
-3. To search by identifier or text, tap into the **Search** field and start typing. Results appear immediately.
+3. To search by identifier or text, tap into the **Search** field and start typing. Results appear immediately. A street address is UC-18b. A point at a bearing and distance is UC-18c. A GPS coordinate is Section 8.4.
 
 ![Search results for `KBOS` — airport at the top with `AIRPORT` chip; matching procedures listed below](assets/docs/screenshots/30_find_tab_search_kbos.png)
 
@@ -2188,14 +2227,45 @@ The **FIND** tab is the fastest way to locate any airport, navaid, fix, or proce
    - **Tap the left icon** — open the destination popup with airport info, plates, METAR/TAF, NOTAMs, etc.
    - **Tap the bearing/distance pill on the right** — center the map on that destination and switch to MAP.
    - **Swipe right-to-left** — delete an entry from the Recent list.
-   - For GPS-coordinate recent entries, an **edit (pencil) icon** lets you set a custom facility name.
+   - For a `GPS` row, the **pencil** icon sets the name shown beside the coordinate.
 5. From the destination popup you can:
    - **→D** Direct-To this destination
    - **+Plan** insert into the current plan after the active waypoint
-   - **Hold** beside the name and type on the Main tab of a fix or navaid opens the holding-pattern dialog
+   - **Hold** beside the name and type on the Main tab of a fix, navaid, or GPS point opens the holding-pattern dialog (UC-30)
    - **↓Plan** append to the end of the plan
    - **Plates** (airports) jump to the PLATE tab for that airport, even when it is not the active waypoint
    - **CSUP** (airports) jumps to the CSUP tab for that airport
+
+---
+
+### UC-18b: Search for a street address
+
+`FIND` looks up a street address and returns it as a GPS point. This needs an internet connection.
+
+1. Tap the **FIND** bottom tab.
+2. Tap the **Search** field.
+3. Type the address with `!` at the start and the end. Keep spaces and commas inside the marks. Example: `!123 Main Street, Beverly, MA!`
+4. When the row appears, the bold text is the coordinate and the address is the name beside it. The type chip says `GPS`.
+5. **Tap the row** to Direct-To that point and switch to MAP.
+6. To put it in the plan, tap the left icon, then `+Plan` or `↓Plan`. If you opened `FIND` from the plan `+` button, tapping the row inserts the point and returns to `PLAN`.
+7. Tap the pencil on the row to rename it.
+
+### UC-18c: Set a waypoint at a bearing and distance
+
+The code is an airport, navaid, or fix (2 to 4 characters), then a 3-digit magnetic bearing, then a 3-digit distance. No spaces. `BOS270015` is magnetic bearing 270 and distance 015 from `BOS`. Use leading zeros (`005` is 5). Distance follows `MAP` → `Map Settings`: nautical miles, or statute miles when that row says `Statute Miles / MPH`. The place must be in the database.
+
+From `FIND`:
+
+1. Tap the **FIND** bottom tab.
+2. In **Search**, type the code, for example `BOS270015`.
+3. The row is a `GPS` point named with that code.
+4. **Tap the row** for Direct-To, or tap the left icon and use `+Plan` or `↓Plan`. From the plan `+` button, tapping the row inserts it.
+
+From `PLAN`:
+
+1. Open `PLAN` → `Create`.
+2. In **Route**, type the code as one word among the other waypoints. Example: `KBED BOS270015 KBVY`.
+3. Tap **Create As Entered**. The point is added as a GPS waypoint.
 
 ---
 
@@ -2388,6 +2458,20 @@ X-Plane 10.11 and later can drive ownship, the PFD, and traffic without an iPad 
 Quit other EFB apps on the iPad if ownship never moves. They listen on the same UDP port.
 
 If that broadcast checkbox is missing and you can change the sim's settings, add an **Xavion or FlyQ** connection aimed at the iPad's IP and set its port to `4000`. That path sends GDL90 instead.
+
+### UC-30: Draw a holding pattern
+
+`Hold` is on the `Main` tab of a fix, navaid, or GPS point. One hold is drawn at a time.
+
+1. Long-press the place on `MAP` (Measure Distance off), or on `FIND` tap the left icon of that row. The destination popup opens.
+2. On `Main`, tap `Hold` beside the name and type.
+3. `Inbound` starts as the magnetic course from your position to the fix. When you are already at the fix, it starts as your track. Tap `-10`, `-1`, `+1`, or `+10` to change the course. The number is magnetic.
+4. Under `Turns`, choose `Right` (standard) or `Left`.
+5. Under `Length (NM)`, choose `1.5`, `2`, `3`, or `4`. The default is `4`. That is the straight leg.
+6. Tap `Draw on Map`. The popup closes and `MAP` centers on the fix.
+7. The racetrack is purple. The turns are standard rate and use your ground speed, or 90 kt when you are slower than 60. White arrows on the two turns show the direction of flight.
+8. An orange dot on the fix is the start of the entry. AvareX picks direct, parallel, or teardrop from your course to the fix. Parallel and teardrop are drawn in orange from the fix, with arrows for the direction of travel. A direct entry draws the racetrack only.
+9. To remove it, open `Hold` again and tap `Clear hold`. That button is shown while a hold is on the map.
 
 ---
 
