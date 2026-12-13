@@ -58,6 +58,17 @@ class Constants {
   static Color bottomNavBarBackgroundColor = Colors.black.withAlpha(156);
   static Color bottomNavBarIconColor = Colors.white;
 
+  /// Colored dropdown row. Night keeps a translucent tint. Day uses a dark
+  /// shade of the same hue so white text stays readable on the light menu.
+  static Color dropdownChipColor(BuildContext context, Color base, {required bool selected}) {
+    if (Theme.of(context).brightness != Brightness.light) {
+      return base.withAlpha(selected ? 180 : 100);
+    }
+    final HSLColor hsl = HSLColor.fromColor(base);
+    final double saturation = hsl.saturation < 0.45 ? 0.45 : hsl.saturation;
+    return hsl.withSaturation(saturation).withLightness(selected ? 0.34 : 0.26).toColor();
+  }
+
   static const Color distanceCircleColor = Color.fromARGB(255, 58, 58, 58);
   static const Color glideCircleColor = Color.fromARGB(255, 255, 255, 255);
   // halo drawn under the glide ring, which is otherwise hard to pick out
@@ -102,6 +113,10 @@ class Constants {
   static const double bottomRightInset = 8; // right edge of the right-hand icon buttons
   static const double bottomIconPadding = 3; // IconButton padding around the circle
   static const double bottomIconCircle = 42;
+  // MAP / PLATE / CSUP / PLAN / FIND. The whole cell is the touch target.
+  static const double bottomNavBarHeight = 84;
+  // Landscape has little vertical room, so the same bar is shorter.
+  static const double bottomNavBarHeightLandscape = 52;
 
   // Outline for the buttons floating over the Map, Plate and CSUP screens. It is the
   // opposite of the button fill (theme surface) so a button never blends into a

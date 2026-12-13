@@ -39,7 +39,7 @@ class AppSettings {
   }
 
   bool isLightMode() {
-    return provider.getValue("key-light-mode", defaultValue: false) as bool;
+    return provider.getValue("key-light-mode", defaultValue: true) as bool;
   }
 
   void setLightMode(bool lightMode) {
@@ -150,8 +150,13 @@ class AppSettings {
   }
 
   List<String> getLayers() {
-    return (provider.getValue("key-layers-v53", defaultValue:
-        "Nav,Circles,Chart,Topo,Vector Map,CAP Grid,Elevation,Weather,TFR,Game TFR,Cameras,Plate,Traffic,Obstacles,Tape,GeoJSON,PFD,Tracks") as String).split(",");
+    final List<String> layers = (provider.getValue("key-layers-v53", defaultValue:
+        "Nav,Circles,Chart,Topo,Vector Map,CAP Grid,Elevation,Weather,TFR,Game TFR,Cameras,Plate,Traffic,Obstacles,Tape,GeoJSON,PFD,Tracks,Instruments") as String).split(",");
+    if (!layers.contains("Instruments")) {
+      layers.add("Instruments");
+    }
+    layers.removeWhere((String layer) => layer == "Nautical");
+    return layers;
   }
 
   void setLayers(List<String> layers) {
@@ -159,8 +164,16 @@ class AppSettings {
   }
 
   List<double> getLayersOpacity() {
-    return (provider.getValue("key-layers-opacity-v53", defaultValue:
-        "1,0,1,1,0.75,0,0,0,0,0,0,0,1,0,0,0,0,0") as String).split(",").map((String e) => double.parse(e)).toList();
+    final List<String> layers = getLayers();
+    final List<double> opacity = (provider.getValue("key-layers-opacity-v53", defaultValue:
+        "1,0,1,1,0.75,0,0,0,0,0,0,0,1,0,0,0,0,0,1") as String).split(",").map((String e) => double.parse(e)).toList();
+    while (opacity.length < layers.length) {
+      opacity.add(layers[opacity.length] == "Instruments" ? 1.0 : 0.0);
+    }
+    if (opacity.length > layers.length) {
+      return opacity.sublist(0, layers.length);
+    }
+    return opacity;
   }
 
   void setLayersOpacity(List<double> opacity) {

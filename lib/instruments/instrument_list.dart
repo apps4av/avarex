@@ -7,7 +7,6 @@ import 'package:avaremp/instruments/cdi_vdi.dart';
 import 'package:avaremp/plan/plan_route.dart';
 import 'package:avaremp/storage.dart';
 import 'package:avaremp/plan/waypoint.dart';
-import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
@@ -27,6 +26,8 @@ class InstrumentList extends StatefulWidget {
   @override
   State<InstrumentList> createState() => InstrumentListState();
 
+  static const int defaultVisibleCount = 5;
+
   static double timeToWaypointSeconds(double distance, double groundSpeed) {
     if (groundSpeed <= 0) {
       return double.infinity;
@@ -34,9 +35,49 @@ class InstrumentList extends StatefulWidget {
     return 3600 * distance / groundSpeed;
   }
 
+  static List<String> instrumentCodes() {
+    return Storage().settings.getInstruments().split(",").where((String c) => c.isNotEmpty).toList();
+  }
+
+  static String instrumentName(String code) {
+    switch (code) {
+      case "GS": return "Ground Speed";
+      case "ALT": return "Altitude";
+      case "MT": return "Magnetic Track";
+      case "PRV": return "Previous Waypoint";
+      case "NXT": return "Next Waypoint";
+      case "BRG": return "Bearing";
+      case "DIS": return "Distance";
+      case "GEL": return "Ground Elevation";
+      case "ETA": return "Estimated Time of Arrival";
+      case "ETE": return "Estimated Time Enroute";
+      case "VSR": return "Vertical Speed Required";
+      case "UTC": return "UTC Time";
+      case "UPT": return "Up Timer";
+      case "DNT": return "Down Timer";
+      case "SRC": return "GPS Source";
+      case "FLT": return "Flight Time";
+      case "RES": return "Memory Use";
+      case "ADSB": return "ADS-B";
+      default: return code;
+    }
+  }
+
+  /// Opacity from the Instruments layer, 0 to 1.
+  static double layerOpacity() {
+    final List<String> layers = Storage().settings.getLayers();
+    final List<double> opacity = Storage().settings.getLayersOpacity();
+    final int index = layers.indexOf("Instruments");
+    if (index < 0 || index >= opacity.length) {
+      return 1;
+    }
+    return opacity[index].clamp(0.0, 1.0);
+  }
+
 }
 
 class InstrumentListState extends State<InstrumentList> {
+  static final Set<InstrumentListState> _alive = <InstrumentListState>{};
   static final DateFormat _hourMinuteFormatter = DateFormat('HH:mm');
   // Instrument background while the map is track-up. North-up keeps the normal instrument color.
   static const Color _trackUpColor = Color(0xFF808000);
@@ -71,6 +112,7 @@ class InstrumentListState extends State<InstrumentList> {
 
   @override
   void dispose() {
+    _alive.remove(this);
     Storage().gpsChange.removeListener(_gpsListener);
     Storage().route.change.removeListener(_routeListener);
     Storage().timeChange.removeListener(_timeListener);
@@ -288,6 +330,7 @@ class InstrumentListState extends State<InstrumentList> {
   }
 
   InstrumentListState() {
+    _alive.add(this);
     Storage().gpsChange.addListener(_gpsListener);
     // connect to dest change
     Storage().route.change.addListener(_routeListener);
@@ -456,6 +499,67 @@ class InstrumentListState extends State<InstrumentList> {
 
   void _saveVisible() {
     Storage().settings.setInstrumentVisible(_visible.join(","));
+  }
+
+  static InstrumentListState? _layoutHost() {
+    InstrumentListState? fallback;
+    for (final InstrumentListState state in _alive) {
+      if (!state.mounted) {
+        continue;
+      }
+      fallback ??= state;
+      if (state.widget.active) {
+        return state;
+      }
+    }
+    return fallback;
+  }
+
+  static void _refreshAll() {
+    for (final InstrumentListState state in List<InstrumentListState>.of(_alive)) {
+      if (!state.mounted) {
+        continue;
+      }
+      state._loadPositions();
+      state._loadVisible();
+      state.setState(() {});
+    }
+  }
+
+  static void expand() {
+    Storage().settings.setInstrumentScaleFactor(Storage().settings.getInstrumentScaleFactor() - 0.1);
+    _refreshAll();
+  }
+
+  static void contract() {
+    Storage().settings.setInstrumentScaleFactor(Storage().settings.getInstrumentScaleFactor() + 0.1);
+    _refreshAll();
+  }
+
+  static void toggleLock() {
+    Storage().settings.setInstrumentsLocked(!Storage().settings.isInstrumentsLocked());
+    _refreshAll();
+  }
+
+  static void rearrange() {
+    _layoutHost()?._rearrangeInstruments();
+    _refreshAll();
+  }
+
+  static void resetLayout() {
+    final InstrumentListState? host = _layoutHost();
+    if (host != null) {
+      host._resetLayout();
+    }
+    _refreshAll();
+  }
+
+  static void toggle(String code) {
+    final InstrumentListState? host = _layoutHost();
+    if (host != null) {
+      host._toggleInstrument(code);
+    }
+    _refreshAll();
   }
 
   // show/hide an instrument from the menu; shown instruments get their default slot
@@ -660,147 +764,12 @@ class InstrumentListState extends State<InstrumentList> {
     ));
   }
 
-  // instrument and menu button look: outline and shadow separate them from light or dark maps
-  BoxDecoration _instrumentDecoration(Color color, {bool circle = false}) => BoxDecoration(
-      shape: circle ? BoxShape.circle : BoxShape.rectangle,
-      borderRadius: circle ? null : const BorderRadius.all(Radius.circular(20)),
+  // outline and shadow separate instruments from light or dark maps
+  BoxDecoration _instrumentDecoration(Color color) => BoxDecoration(
+      borderRadius: const BorderRadius.all(Radius.circular(20)),
       color: color,
       border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4)),
       boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 4, offset: Offset(1, 1))]);
-
-  // corner menu: instrument sizing and layout. Lives top-left and is fixed.
-  Widget _makeMenu() {
-    return Positioned(
-      left: 5,
-      top: 5,
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton2<String>(
-          dropdownStyleData: DropdownStyleData(
-            maxHeight: Constants.screenHeight(context) * 0.7,
-            width: min(340, Constants.screenWidth(context) - 16),
-            elevation: 8,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              color: Theme.of(context).colorScheme.surface,
-            ),
-          ),
-          menuItemStyleData: const MenuItemStyleData(padding: EdgeInsets.zero),
-          isExpanded: false,
-          // Same diameter as the Pro button (CircleAvatar's default 40px).
-          customButton: Container(width: 40, height: 40, decoration: _instrumentDecoration(Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.7), circle: true), child: const Icon(Icons.arrow_drop_down, size: 40)),
-          onChanged: (value) {
-            setState(() {
-            });
-          },
-          items: [
-            DropdownItem(
-              enabled: false,
-              height: 40,
-              child: _menuHeader("Instruments"),
-            ),
-            DropdownItem(
-              value: "1",
-              onTap:() {
-                Storage().settings.setInstrumentScaleFactor(Storage().settings.getInstrumentScaleFactor() - 0.1);
-              },
-              height: 48,
-              child: _menuRow(Icons.zoom_in, "Expand"),
-            ),
-            DropdownItem(
-              value: "2",
-              onTap:() {
-                Storage().settings.setInstrumentScaleFactor(Storage().settings.getInstrumentScaleFactor() + 0.1);
-              },
-              height: 48,
-              child: _menuRow(Icons.zoom_out, "Contract"),
-            ),
-            DropdownItem(
-              value: "lock",
-              onTap:() {
-                setState(() {
-                  Storage().settings.setInstrumentsLocked(!Storage().settings.isInstrumentsLocked());
-                });
-              },
-              height: 48,
-              child: Storage().settings.isInstrumentsLocked()
-                  ? _menuRow(Icons.lock_open, "Unlock")
-                  : _menuRow(Icons.lock_outline, "Lock"),
-            ),
-            DropdownItem(
-              value: "rearrange",
-              onTap: _rearrangeInstruments,
-              height: 48,
-              child: _menuRow(Icons.view_agenda, "Rearrange"),
-            ),
-            DropdownItem(
-              value: "3",
-              onTap: _resetLayout,
-              height: 48,
-              child: _menuRow(Icons.restart_alt, "Reset Layout"),
-            ),
-            DropdownItem(
-              enabled: false,
-              height: 12,
-              child: Divider(height: 12, thickness: 1, color: Theme.of(context).colorScheme.outlineVariant),
-            ),
-            for(final String code in _items.where((c) => c.isNotEmpty))
-              DropdownItem(
-                value: "toggle-$code",
-                height: 64,
-                onTap: () => _toggleInstrument(code),
-                child: _menuRow(
-                  _visible.contains(code) ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                  code,
-                  subtitle: "${_visible.contains(code) ? "Hide" : "Show"} ${_makeInstrument(code).name}",
-                  // A green title marks an instrument already on the screen.
-                  textColor: _visible.contains(code) ? Colors.green : null,
-                ),
-              ),
-          ],
-        )
-      ),
-    );
-  }
-
-  // Section title above the instrument rows.
-  Widget _menuHeader(String title) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-        child: Text(
-          title,
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: 0.2, color: Theme.of(context).colorScheme.onSurfaceVariant),
-        ),
-      ),
-    );
-  }
-
-  // A menu row: leading icon and title. Instrument rows also get a Show or Hide subtitle.
-  Widget _menuRow(IconData icon, String title, {String? subtitle, Color? textColor}) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final Color foreground = textColor ?? scheme.onSurface;
-    return ListTile(
-      dense: true,
-      minTileHeight: subtitle == null ? 48 : 64,
-      minLeadingWidth: 24,
-      horizontalTitleGap: 12,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-      leading: Icon(icon, size: 22, color: scheme.onSurface),
-      title: Text(
-        title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.1, color: foreground),
-      ),
-      subtitle: subtitle == null ? null : Text(
-        subtitle,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: 12, height: 1.1, color: scheme.onSurfaceVariant),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -823,15 +792,98 @@ class InstrumentListState extends State<InstrumentList> {
     // as ADSB disappear after being toggled on the other screen).
     _loadVisible();
 
+    final double opacity = InstrumentList.layerOpacity();
+    if (opacity <= 0) {
+      return const SizedBox.shrink();
+    }
     // Full screen overlay. The Stack itself does not absorb touches in empty
     // areas, so the underlying map remains fully interactive; only the instruments
-    // and the menu button receive gestures.
-    return Stack(
-      children: <Widget>[
-        for(final String code in _visible)
-          _makeInstrument(code).widget,
-        _makeMenu(),
+    // receive gestures. Opacity follows the Instruments layer slider.
+    return Opacity(
+      opacity: opacity,
+      child: Stack(
+        children: <Widget>[
+          for(final String code in _visible)
+            _makeInstrument(code).widget,
+        ],
+      ),
+    );
+  }
+}
+
+/// Instrument commands shown under the Instruments layer. Taps leave the
+/// layers list open.
+class InstrumentLayerControls extends StatefulWidget {
+  const InstrumentLayerControls({super.key});
+
+  @override
+  State<InstrumentLayerControls> createState() => _InstrumentLayerControlsState();
+}
+
+class _InstrumentLayerControlsState extends State<InstrumentLayerControls> {
+  void _run(VoidCallback action) {
+    action();
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final List<String> visible = Storage().settings.getInstrumentVisible().isEmpty
+        ? InstrumentList.instrumentCodes().take(InstrumentList.defaultVisibleCount).toList()
+        : Storage().settings.getInstrumentVisible().split(",").where((String c) => c.isNotEmpty).toList();
+    final bool locked = Storage().settings.isInstrumentsLocked();
+    return Column(
+      children: [
+        _row(Icons.zoom_in, "Expand", InstrumentListState.expand),
+        _row(Icons.zoom_out, "Contract", InstrumentListState.contract),
+        _row(locked ? Icons.lock_open : Icons.lock_outline, locked ? "Unlock" : "Lock", InstrumentListState.toggleLock),
+        _row(Icons.view_agenda, "Rearrange", InstrumentListState.rearrange),
+        _row(Icons.restart_alt, "Reset Layout", InstrumentListState.resetLayout),
+        for (final String code in InstrumentList.instrumentCodes())
+          _row(
+            visible.contains(code) ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+            code,
+            () => InstrumentListState.toggle(code),
+            subtitle: "${visible.contains(code) ? "Hide" : "Show"} ${InstrumentList.instrumentName(code)}",
+            titleColor: visible.contains(code) ? Colors.green : null,
+          ),
       ],
+    );
+  }
+
+  Widget _row(IconData icon, String title, VoidCallback onTap, {String? subtitle, Color? titleColor}) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return InkWell(
+      onTap: () => _run(onTap),
+      child: Padding(
+        padding: const EdgeInsets.only(left: 46, right: 16, top: 6, bottom: 6),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: scheme.onSurface),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: titleColor ?? scheme.onSurface),
+                  ),
+                  if (subtitle != null)
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

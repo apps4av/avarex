@@ -396,12 +396,11 @@ Tap the gear icon in the bottom-right control row to open the `Map Settings` lis
 - **Audible Alerts On / Audible Alerts Off**: toggles audible alerts (traffic, GPWS, runway awareness).
 - **North Up / Track Up**: shows the current orientation mode; tap to switch. Tapping the **MT** instrument does the same thing. The instrument is olive in track-up and the normal instrument color in north-up.
 - **Invert Colors On / Invert Colors Off**: inverts the colors of the `Chart` and `Topo` map tiles (also on the Emergency map), of the plate picture on the `PLATE` tab, and of the plate drawn on the map. Ownship, routes, terrain warnings, and other layers keep their normal colors. Off by default, and the choice is remembered.
-- **Day / Night**: switches the app between light and dark. The choice is remembered.
+- **Day / Night**: switches the app between light and dark. Day is the default. The choice is remembered.
 - **Nautical Miles / Knots** or **Statute Miles / MPH**: switches distance and speed units. The choice is remembered.
 
 #### Top-left
-- **Instruments menu** (arrow dropdown): instrument sizing, lock, rearrange, and reset layout, and show/hide individual instruments (including the `ADSB` and `RES` instruments).
-- **Radar timeline** (right of the instruments menu, when the internet **Radar** weather product is on): shows the UTC time of the first and last radar frame with one bar segment per frame. The frame on screen is highlighted.
+- **Radar timeline** (when the internet **Radar** weather product is on): shows the UTC time of the first and last radar frame with one bar segment per frame. The frame on screen is highlighted. Instrument sizing, lock, rearrange, reset, and show/hide are under `Layers` → `Instruments`.
 
 All floating buttons and instruments on the `MAP`, `PLATE`, and `CSUP` screens have an outline so they stay visible over light or dark backgrounds.
 
@@ -461,6 +460,7 @@ Layer list from settings (with per-layer opacity 0-100%):
 | **Obstacles** (under Nav) | Obstacle markers (red squares) in your vicinity. |
 | **Tape** (under Nav) | Distance tape labels from ownship upward in NM. |
 | **GeoJSON** | Imported user GeoJSON polygons/markers. |
+| **Instruments** | Ownship instruments (GS, ALT, and the rest). The slider sets how transparent they are, the same way as the other layers. Under the slider: **Expand**, **Contract**, **Lock**/**Unlock**, **Rearrange**, **Reset Layout**, and each instrument as `Show Altitude` or `Hide Altitude`. A green title means that instrument is on the screen. A tap leaves the list open. The close (X) on this popup dismisses it. |
 | **PFD** | Inset Primary Flight Display panel (artificial horizon, speed/altitude tapes, VSI, compass, CDI/VDI, AOA indicator, turn coordinator). Requires AHRS data. Downloaded Elevation tiles are drawn in 3D behind the horizon (brown ground, red within 500 ft of altitude like the map Elevation layer). Within 10 NM of a runway you are lined up with, the runway is drawn in 3D on top of that terrain (pavement, edges, displaced threshold arrows and bar, threshold stripes, 1000-ft aiming point markers, centerline dashes, runway numbers). |
 | **Tracks** | Ownship breadcrumb/polyline track recording (green line). |
 
@@ -475,7 +475,7 @@ Notes:
 
 ### 4.6 Instruments
 
-Instruments float as a full-screen overlay on top of the map. Each instrument can be **dragged independently** to any position on the screen, and its position is remembered across app restarts (separate layouts are kept for portrait and landscape orientation). By default only the first few instruments are shown; the menu opens with an `Instruments` header. Each instrument is a row titled with its code, such as `ALT`, with `Show Altitude` or `Hide Altitude` underneath. The title of a `Hide` row is green, because that instrument is already on the screen. Available instruments include:
+Instruments float as a full-screen overlay on top of the map. Each instrument can be **dragged independently** to any position on the screen, and its position is remembered across app restarts (separate layouts are kept for portrait and landscape orientation). By default only the first few instruments are shown. Open `Layers` → `Instruments` to change them. The slider sets their transparency. Each instrument is a row titled with its code, such as `ALT`, with `Show Altitude` or `Hide Altitude` underneath. The title of a `Hide` row is green, because that instrument is already on the screen. A tap leaves the list open. Available instruments include:
 
 | Instrument | Description | Tap Action |
 |------|-------------|------------|
@@ -495,13 +495,13 @@ Instruments float as a full-screen overlay on top of the map. Each instrument ca
 | **UTC** | Current UTC time (HH:MM) | — |
 | **SRC** | GPS source mode. Shows `Internal`, `External`, `Internal-A`, or `External-A` (A=Auto mode) | Tap to cycle modes: Auto, Internal, External. Green=Internal, Blue=External |
 | **FLT** | Total flight time in hours | Reset timer |
-| **ADSB** | ADS-B receiver status (from GDL90 heartbeat + FIS-B uplinks). Shows your own tail number when the receiver reports it; otherwise a status circle — green filled circle ● = connected with GPS, yellow filled circle ● = connected without GPS (partial), empty circle ○ = disconnected. Only the text/circle is colored; the instrument background is unchanged. Enable from the instruments menu. | Open the **ADS-B Status** screen |
-| **RES** | App memory use (resident set size) in MB. First line is current, second line is the maximum since the app started. Enable from the instruments menu. | — |
+| **ADSB** | ADS-B receiver status (from GDL90 heartbeat + FIS-B uplinks). Shows your own tail number when the receiver reports it; otherwise a status circle — green filled circle ● = connected with GPS, yellow filled circle ● = connected without GPS (partial), empty circle ○ = disconnected. Only the text/circle is colored; the instrument background is unchanged. Enable from `Layers` → `Instruments`. | Open the **ADS-B Status** screen |
+| **RES** | App memory use (resident set size) in MB. First line is current, second line is the maximum since the app started. Enable from `Layers` → `Instruments`. | — |
 
 Interactions:
 
 - **Drag** any instrument to move it anywhere on the screen; its position is saved automatically.
-- **Dropdown arrow** (top-left menu): an `Instruments` header, then a list with a leading icon on every row. **Expand**/**Contract** change the size, **Lock**/**Unlock** prevent or allow moving instruments (locked by default), **Rearrange** lines the instruments that are showing into even rows (their left-to-right order is kept), and **Reset Layout** restores the default instruments and positions. Those rows are a title only. Under a divider, each instrument is titled with its code, such as `ALT`, and the line under the title is `Show Altitude` or `Hide Altitude`. The title of a `Hide` row is green, because that instrument is already on the screen.
+- **`Layers` → `Instruments`**: an opacity slider, then a list with a leading icon on every row. The slider fades the instruments the same way as the other layers. **Expand**/**Contract** change the size, **Lock**/**Unlock** prevent or allow moving instruments (locked by default), **Rearrange** lines the instruments that are showing into even rows (their left-to-right order is kept), and **Reset Layout** restores the default instruments and positions. Those rows are a title only. Under those, each instrument is titled with its code, such as `ALT`, and the line under the title is `Show Altitude` or `Hide Altitude`. The title of a `Hide` row is green, because that instrument is already on the screen. Tapping a row leaves the list open. The close (X) dismisses the layers popup.
 - **Tap the `ADSB` instrument** to open the **ADS-B Status** screen (back button in the app bar). It shows live receiver status (connected, GPS position valid, UTC timing OK, UAT initialized, ground stations received) and a scrolling log of the **last 50 received messages**, newest first. Use the **filter** button (funnel icon) to choose which message types appear in the log — toggle Heartbeat, Uplink, Ownship, Traffic, Basic/Long report, AHRS, Device, and more. **AHRS is off by default** because it arrives many times per second and would crowd out other messages. For FIS-B uplinks, the collapsed row also shows a short summary of the products carried (e.g. `uplink (0x07) — METAR, NEXRAD, TFR`). **Tap any message** to expand its decoded fields along with the **raw bytes** (selectable hex). Decoded detail per message type includes:
   - **Heartbeat**: GPS position valid, maintenance required, GPS battery low, UTC timing OK, UAT initialized, receiver UTC time, and uplink/traffic message counts.
   - **Traffic**: alert status, address type (ADS-B/TIS-B/surface/beacon), NIC/NACp integrity and accuracy, emergency/priority code, callsign, ICAO, position, altitude, ground speed, track/heading, vertical speed, emitter category, and airborne state.
@@ -1798,7 +1798,6 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
   - **Auto**: Prefers external GPS when available, falls back to internal after 30s timeout. Shows `Internal-A` or `External-A`.
   - **Internal**: Uses only internal GPS, discards external GPS data. Shows `Internal` with green background.
   - **External**: Uses only external GPS, discards internal GPS data. Shows `External` with blue background.
-- After the last GPS, ADS-B, or NMEA fix, ownship heading, speed, altitude, and position keep coasting until the **No GPS lock** warning (60 seconds with no fix from either source) so the aircraft symbol does not jump or spin at rest or during a brief signal loss. When that warning appears, coasting stops and ownship freezes.
 - Flight status tracks taxi/airborne transitions and accumulates flight time.
 - External autopilot/NMEA sentence output is generated continuously while app is running and IO connection exists.
 - X-Plane's mapping-app broadcast on UDP `49002` is an external GPS source. See UC-29.
@@ -1920,7 +1919,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Day / Night | `MAP → Map Settings → Day` (label flips to `Night`) |
 | Nautical miles or statute miles | `MAP → Map Settings → Nautical Miles / Knots` (label flips to `Statute Miles / MPH`) |
 | Terms of Use and privacy | `MAP → Menu → Terms` (also a popup on `MAP` until you sign) |
-| Line up instruments | Instruments menu → `Rearrange` |
+| Line up instruments | `MAP → Layers → Instruments → Rearrange` |
 | North-up / track-up orientation | Tap the `MT` instrument, or `MAP → Map Settings → North Up / Track Up` (olive instrument = track up) |
 | Insert waypoint at position | `PLAN → long-press waypoint row → FIND → select destination` |
 | View winds & terrain analysis | `PLAN → analytics icon → tap diagram for details` |

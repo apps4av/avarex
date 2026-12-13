@@ -854,7 +854,7 @@ class PlateScreenState extends State<PlateScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                           decoration: BoxDecoration(
-                            color: _getPlateColor(item).withAlpha(isSelected ? 180 : 100),
+                            color: Constants.dropdownChipColor(context, _getPlateColor(item), selected: isSelected),
                             borderRadius: BorderRadius.circular(6),
                             border: isSelected ? Border.all(color: Theme.of(context).colorScheme.primary, width: 2) : null,
                           ),

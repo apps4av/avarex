@@ -156,34 +156,26 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver { //
     );
   }
 
+  static MainScreenState? _instance;
+
   static void gotoPlate() {
-    final BottomNavigationBar navigationBar = Storage()
-        .globalKeyBottomNavigationBar.currentWidget as BottomNavigationBar;
-    navigationBar.onTap!(tabLocationPlates); // go to plate screen
+    _instance?.mOnItemTapped(tabLocationPlates);
   }
 
   static void gotoCsup() {
-    final BottomNavigationBar navigationBar = Storage()
-        .globalKeyBottomNavigationBar.currentWidget as BottomNavigationBar;
-    navigationBar.onTap!(tabLocationCsup); // go to CSUP screen
+    _instance?.mOnItemTapped(tabLocationCsup);
   }
 
   static void gotoFind() {
-    final BottomNavigationBar navigationBar = Storage()
-        .globalKeyBottomNavigationBar.currentWidget as BottomNavigationBar;
-    navigationBar.onTap!(tabLocationFind); // go to plate screen
+    _instance?.mOnItemTapped(tabLocationFind);
   }
 
   static void gotoPlan() {
-    final BottomNavigationBar navigationBar = Storage()
-        .globalKeyBottomNavigationBar.currentWidget as BottomNavigationBar;
-    navigationBar.onTap!(tabLocationPlan); // go to plate screen
+    _instance?.mOnItemTapped(tabLocationPlan);
   }
 
   static void gotoMap() {
-    final BottomNavigationBar navigationBar = Storage()
-        .globalKeyBottomNavigationBar.currentWidget as BottomNavigationBar;
-    navigationBar.onTap!(tabLocationMap); // go to plate screen
+    _instance?.mOnItemTapped(tabLocationMap);
   }
 
 
@@ -255,16 +247,9 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver { //
               children: [
                 Container(
                   width: double.infinity,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Theme.of(context).colorScheme.primary,
-                        Theme.of(context).colorScheme.primaryContainer,
-                      ],
-                    ),
-                    borderRadius: const BorderRadius.only(topRight: Radius.circular(20)),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF0000FF),
+                    borderRadius: BorderRadius.only(topRight: Radius.circular(20)),
                   ),
                   padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
                   child: Column(
@@ -596,64 +581,99 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver { //
               _widgetOptions[_selectedIndex],
           ],
         ),
-        bottomNavigationBar: Container(
-          padding: const EdgeInsets.all(5),
-          child:BottomNavigationBar(
-            key: Storage().globalKeyBottomNavigationBar,
-            type: BottomNavigationBarType.fixed,
-            backgroundColor: Colors.transparent,
-            showUnselectedLabels: false,
-            selectedItemColor: Colors.white,
-            items: <BottomNavigationBarItem>[
-              BottomNavigationBarItem(
-                icon: Icon(Icons.map, size: 24, color: Constants.bottomNavBarIconColor, shadows: const [Shadow(offset: Offset(1, 1))]),
-                label: 'MAP',
-                tooltip: "View the maps and overlays",
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.book, size: 24, color: Constants.bottomNavBarIconColor, shadows: const [Shadow(offset: Offset(1, 1))]),
-                label: 'PLATE',
-                tooltip: "Look at approach plates, airport diagrams, Minimums, etc.",
-              ),
-              BottomNavigationBarItem(
-                icon: SizedBox(
-                  height: 24,
-                  child: Center(
-                    child: Text("CS", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, height: 1, color: Constants.bottomNavBarIconColor, shadows: const [Shadow(offset: Offset(1, 1))])),
-                  ),
-                ),
-                label: 'CSUP',
-                tooltip: "Look at the Chart Supplement (CSUP) for the airport",
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.route, size: 24, color: Constants.bottomNavBarIconColor, shadows: const [Shadow(offset: Offset(1, 1))]),
-                label: 'PLAN',
-                tooltip: "Create a flight plan",
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.search, size: 24, color: Constants.bottomNavBarIconColor, shadows: const [Shadow(offset: Offset(1, 1))],),
-                label: 'FIND',
-                tooltip: "Search for Airports, NavAids, etc.",
-              ),
-            ],
-            currentIndex: _selectedIndex,
-            onTap: mOnItemTapped,
-          ),
-        )
+        bottomNavigationBar: _buildTabBar(),
       )
     );
   }
 
   @override
   void dispose() {
+    if (identical(_instance, this)) {
+      _instance = null;
+    }
     WidgetsBinding.instance.removeObserver(this);
     Storage().stopIO();
     super.dispose();
   }
 
+  /// Each tab fills the bar, so a tap anywhere in the row selects it.
+  /// Avare tabs: blue when selected, white in day and black at night otherwise.
+  Widget _buildTabBar() {
+    final bool day = Theme.of(context).brightness == Brightness.light;
+    const Color selectedBackground = Color(0x990000FF);
+    final Color idleBackground = (day ? Colors.white : Colors.black).withValues(alpha: 0.6);
+    const List<({IconData? icon, String label, String tooltip})> tabs = [
+      (icon: Icons.map, label: 'MAP', tooltip: 'View the maps and overlays'),
+      (icon: Icons.book, label: 'PLATE', tooltip: 'Look at approach plates, airport diagrams, Minimums, etc.'),
+      (icon: null, label: 'CSUP', tooltip: 'Look at the Chart Supplement (CSUP) for the airport'),
+      (icon: Icons.route, label: 'PLAN', tooltip: 'Create a flight plan'),
+      (icon: Icons.search, label: 'FIND', tooltip: 'Search for Airports, NavAids, etc.'),
+    ];
+
+    final bool portrait = Constants.isPortrait(context);
+    return SizedBox(
+      height: portrait ? Constants.bottomNavBarHeight : Constants.bottomNavBarHeightLandscape,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (int i = 0; i < tabs.length; i++)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(2),
+                child: Tooltip(
+                  message: tabs[i].tooltip,
+                  preferBelow: false,
+                  child: Material(
+                    color: _selectedIndex == i ? selectedBackground : idleBackground,
+                    surfaceTintColor: Colors.transparent,
+                    elevation: 0,
+                    borderRadius: BorderRadius.circular(8),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: () => mOnItemTapped(i),
+                      child: SizedBox.expand(
+                        child: _tabFace(
+                          tabs[i],
+                          _selectedIndex == i ? Colors.white : (day ? Colors.black : Colors.white),
+                          compact: !portrait,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tabFace(({IconData? icon, String label, String tooltip}) tab, Color color, {required bool compact}) {
+    final double iconSize = compact ? 22 : 32;
+    final TextStyle labelStyle = TextStyle(color: color, fontSize: compact ? 12 : 14, height: 1, fontWeight: FontWeight.w600);
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (tab.icon != null)
+          Icon(tab.icon, size: iconSize, color: color)
+        else
+          SizedBox(
+            height: iconSize,
+            child: Center(
+              child: Text('CS', style: TextStyle(fontSize: compact ? 16 : 24, fontWeight: FontWeight.bold, height: 1, color: color)),
+            ),
+          ),
+        SizedBox(height: compact ? 2 : 4),
+        Text(tab.label, style: labelStyle),
+      ],
+    );
+  }
+
   @override
   void initState() {
     super.initState();
+    _instance = this;
     Storage().startIO();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {

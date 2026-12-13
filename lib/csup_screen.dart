@@ -271,7 +271,7 @@ class CsupScreenState extends State<CsupScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                         decoration: BoxDecoration(
-                          color: (isPdf ? Colors.indigo : Colors.blue).withAlpha(isSelected ? 180 : 100),
+                          color: Constants.dropdownChipColor(context, isPdf ? Colors.indigo : Colors.blue, selected: isSelected),
                           borderRadius: BorderRadius.circular(6),
                           border: isSelected ? Border.all(color: Theme.of(context).colorScheme.primary, width: 2) : null,
                         ),

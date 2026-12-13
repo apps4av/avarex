@@ -890,8 +890,8 @@ class MapScreenState extends State<MapScreen> {
 
         layers.add(
           IgnorePointer(child: Opacity(opacity: productOpacity, child: Align(alignment: Alignment.topLeft,
-            // on the row of the instrument menu button (40px circle at 5,5), right of it, above the instruments
-            child: Padding(padding: const EdgeInsets.fromLTRB(53, 11, 0, 0),
+            // top-left of the map, above the instruments
+            child: Padding(padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
               child: ValueListenableBuilder<int>(
                 valueListenable: Storage().timeRadarChange,
                 builder: (context, value, _) => _radarTimeline((value % (_mesonets.length * 2)).clamp(0, _mesonets.length - 1)),
@@ -1901,7 +1901,7 @@ class MapScreenState extends State<MapScreen> {
   // Radar loop position: UTC time of the first and last frame with one bar segment
   // per frame, the frame on screen highlighted and the earlier ones filled.
   Widget _radarTimeline(int frame) {
-    // small enough (about 28px tall) to fit on the instrument menu row above the instruments
+    // about 28px tall so it sits above the instruments
     final DateTime now = DateTime.now().toUtc();
     final int last = _mesonets.length - 1;
     String time(int f) {
@@ -1913,8 +1913,7 @@ class MapScreenState extends State<MapScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: Constants.buttonDecoration(context, Theme.of(context).cardColor.withValues(alpha: 0.8), radius: 12),
-      // Scale the bars and times down together when the row is wider than the
-      // gap between the instrument menu and the right edge of the map.
+      // Scale the bars and times down together when the row is wider than the map.
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.centerLeft,
@@ -2152,6 +2151,7 @@ class MapScreenState extends State<MapScreen> {
       case "Nav": return MdiIcons.navigation;
       case "Plate": return MdiIcons.fileDocument;
       case "PFD": return MdiIcons.airplaneCog;
+      case "Instruments": return Icons.speed;
       case "Tracks": return MdiIcons.mapMarkerPath;
       case "Circles": return MdiIcons.circleDouble;
       case "Tape": return MdiIcons.ruler;
@@ -3064,6 +3064,9 @@ class _LayerSelectorOverlayState extends State<_LayerSelectorOverlay> {
                         }
                         if (name == "Traffic" && _localOpacity[index] > 0) {
                           rows.add(_trafficVolumeRow(26));
+                        }
+                        if (name == "Instruments" && _localOpacity[index] > 0) {
+                          rows.add(const InstrumentLayerControls());
                         }
                         if (name == "Nav" && _localOpacity[index] > 0) {
                           for (final String subName in _navSubLayers) {
