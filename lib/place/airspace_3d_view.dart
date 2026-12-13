@@ -9,6 +9,7 @@ import 'package:avaremp/place/airspace_volume.dart';
 import 'package:avaremp/utils/mbtiles_layer.dart';
 import 'package:avaremp/place/elevation_cache.dart';
 import 'package:avaremp/storage.dart';
+import 'package:avaremp/utils/geo_calculations.dart';
 import 'package:avaremp/utils/path_utils.dart';
 import 'package:avaremp/weather/dafs_cache.dart';
 import 'package:avaremp/weather/game_tfr.dart';
@@ -747,7 +748,10 @@ class _Airspace3DViewState extends State<Airspace3DView> {
 
   // A finished download may have replaced the file this view was drawn from.
   void _onChartDownload() {
-    if (!mounted || widget.weather || _center == null || _cached(_placeKey) != null) {
+    if (!mounted ||
+        widget.weather ||
+        _center == null ||
+        _cached(_placeKey) != null) {
       return;
     }
     _load();
@@ -3077,7 +3081,26 @@ class _AirspacePainter extends CustomPainter {
   }
 }
 
+const _cardinals = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+
+/// Eight-point direction of a heading in degrees, such as `NE`.
+@visibleForTesting
+String ownshipCardinal(double headingDeg) {
+  final wrapped = ((headingDeg % 360) + 360) % 360;
+  return _cardinals[(wrapped / 45).round() % 8];
+}
+
+/// Magnetic direction and heading beside the aircraft, such as `E 090°`.
+@visibleForTesting
+String ownshipTrackLabel(double trueHeadingDeg, double variationDeg) {
+  final magnetic =
+      GeoCalculations.getMagneticHeading(trueHeadingDeg, variationDeg);
+  final shown = magnetic.round() % 360;
+  return '${ownshipCardinal(magnetic)} ${shown.toString().padLeft(3, '0')}°';
+}
+
 /// White ownship dot that pulses once per second, above the airspace scene.
+/// A track arrow and a magnetic direction and heading sit on the same dot.
 class _OwnshipPulse extends StatefulWidget {
   final LatLng center;
   final ValueListenable<Position>? ownship;
@@ -3168,7 +3191,9 @@ class _OwnshipPulsePainter extends CustomPainter {
     required this.zoom,
     required this.panX,
     required this.panY,
-  }) : super(repaint: Listenable.merge([cycle, ownship]));
+  }) : super(
+            repaint: Listenable.merge(
+                [cycle, ownship, Storage().area.change, Storage().pfdChange]));
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -3222,6 +3247,121 @@ class _OwnshipPulsePainter extends CustomPainter {
         ..strokeWidth = 2.5
         ..color = Colors.black,
     );
+    _drawTrack(canvas, size, at.o, offset, alt, _trackTrue(pos));
+  }
+
+  /// Nose heading when AHRS is live, otherwise the GPS track. Degrees true.
+  double? _trackTrue(Position pos) {
+    final pfd = Storage().pfdData;
+    if (pfd.ahrsHeadingLive) {
+      final magnetic = pfd.yaw;
+      if (!magnetic.isFinite) {
+        return null;
+      }
+      return (magnetic + Storage().area.variation + 360) % 360;
+    }
+    final heading = pos.heading;
+    if (!heading.isFinite || heading < 0 || heading > 360) {
+      return null;
+    }
+    return heading;
+  }
+
+  /// Arrow along the track, lined up with the north crosshair, and the
+  /// magnetic direction and heading beside it.
+  void _drawTrack(Canvas canvas, Size size, Offset at, NmPoint offset,
+      double alt, double? trueHeading) {
+    if (trueHeading == null) {
+      return;
+    }
+    final rad = trueHeading * math.pi / 180;
+    final ahead = _projectView(
+      size,
+      offset.e + math.sin(rad),
+      offset.n + math.cos(rad),
+      alt,
+      radius: radiusNm,
+      maxAlt: maxAltitudeFt,
+      pitch: pitch,
+      yaw: yaw,
+      zoom: zoom,
+      panX: panX,
+      panY: panY,
+    );
+    final raw = ahead.o - at;
+    if (raw.distance < 0.5) {
+      _drawTrackLabel(canvas, at + const Offset(18, -22), trueHeading);
+      return;
+    }
+    final dir = raw / raw.distance;
+    const gap = 16.0;
+    const length = 48.0;
+    final tail = at + dir * gap;
+    final tip = at + dir * (gap + length);
+    canvas.drawLine(
+      tail,
+      tip,
+      Paint()
+        ..color = Colors.black
+        ..strokeWidth = 4.6
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawLine(
+      tail,
+      tip,
+      Paint()
+        ..shader = ui.Gradient.linear(tail, tip, [Colors.red, Colors.white])
+        ..strokeWidth = 2.6
+        ..strokeCap = StrokeCap.round,
+    );
+    var side = Offset(-dir.dy, dir.dx);
+    if (side.dy > 0) {
+      side = -side;
+    }
+    final left = tip - dir * 9 + side * 5.5;
+    final right = tip - dir * 9 - side * 5.5;
+    final headUnder = Paint()
+      ..color = Colors.black
+      ..strokeWidth = 4.2
+      ..strokeCap = StrokeCap.round;
+    final head = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(tip, left, headUnder);
+    canvas.drawLine(tip, right, headUnder);
+    canvas.drawLine(tip, left, head);
+    canvas.drawLine(tip, right, head);
+    _drawTrackLabel(canvas, at + side * 52, trueHeading);
+  }
+
+  void _drawTrackLabel(Canvas canvas, Offset at, double trueHeading) {
+    final text = ownshipTrackLabel(trueHeading, Storage().area.variation);
+    Offset place(TextPainter painter) =>
+        at - Offset(painter.width / 2, painter.height / 2);
+    TextPainter span(TextStyle style) {
+      return TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: TextDirection.ltr,
+      )..layout();
+    }
+
+    final stroke = span(TextStyle(
+      fontSize: 13,
+      fontWeight: FontWeight.w800,
+      foreground: Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeJoin = StrokeJoin.round
+        ..color = Colors.black,
+    ));
+    stroke.paint(canvas, place(stroke));
+    final fill = span(const TextStyle(
+      color: Colors.white,
+      fontSize: 13,
+      fontWeight: FontWeight.w800,
+    ));
+    fill.paint(canvas, place(fill));
   }
 
   @override

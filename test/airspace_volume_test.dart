@@ -211,7 +211,8 @@ void main() {
     expect(runway.highIdent, '17');
   });
 
-  test('a single runway without ends is placed from its length and heading', () {
+  test('a single runway without ends is placed from its length and heading',
+      () {
     const center = LatLng(42.0, -71.0);
     final diagrams = airportDiagramsInView(
       [
@@ -384,6 +385,17 @@ void main() {
     final edge = ownshipOffsetNm(center, const LatLng(42.0 + 25 / 60, -71.0));
     expect(edge, isNotNull);
     expect(edge!.n, closeTo(25, 0.01));
+  });
+
+  test('ownship label is the magnetic direction and heading', () {
+    expect(ownshipCardinal(0), 'N');
+    expect(ownshipCardinal(22.5), 'NE');
+    expect(ownshipCardinal(90), 'E');
+    expect(ownshipCardinal(180), 'S');
+    expect(ownshipCardinal(337.5), 'N');
+    expect(ownshipTrackLabel(90, 0), 'E 090°');
+    expect(ownshipTrackLabel(90, 14), 'E 076°');
+    expect(ownshipTrackLabel(10, 15), 'N 355°');
   });
 
   test('restricted and warning altitudes use the designator', () {
@@ -984,7 +996,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('airport diagrams paint when the view has no shelves', (tester) async {
+  testWidgets('airport diagrams paint when the view has no shelves',
+      (tester) async {
     const center = LatLng(42.0, -71.0);
     final scene = AirspaceScene(
       radiusNm: airspaceViewRadiusNm,
