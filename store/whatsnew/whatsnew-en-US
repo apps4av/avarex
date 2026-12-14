@@ -1,5 +1,4 @@
 A line above `Menu` downloads `DatabasesX` when it is missing, then the Sectional, Plates, CSUP, and Elevation for the region of the first GPS fix. Tap the line to open `Download`.
-Fixed GPS after AvareX returns from the background.
-Fixed GPS on macOS after location is allowed in System Settings.
-Fixed `Vector Map` and 3D airspace after a database download so they draw the new cycle.
-A new install starts `Vector Map` at 75%.
+`3D` and `3D Weather` show the aircraft's direction and magnetic heading, on the menu screens and on the long-press `3D` and `3DW` tabs.
+A new install starts in `Day`.
+A new install leaves `Vector Map` off.

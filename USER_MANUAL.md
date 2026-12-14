@@ -15,15 +15,26 @@ This manual documents all features in the current AvareX app, including:
 
 ## AvareX Releases
 
-**1.0.152**
+**1.0.153**
 
 - A line above `Menu` downloads `DatabasesX` when it is missing, then the Sectional, Plates, CSUP, and Elevation for the region of the first GPS fix. Tap the line to open `Download`.
+- `3D` and `3D Weather` show the aircraft's direction and magnetic heading, on the menu screens and on the long-press `3D` and `3DW` tabs.
+- A new install starts in `Day`.
+- A new install leaves `Vector Map` off.
+- Instrument size, lock, and show/hide are under `Layers` → `Instruments`. The radar timeline is at the top left of the map.
+- The `MAP`, `PLATE`, `CSUP`, `PLAN`, and `FIND` tabs fill the bottom bar. The selected tab is blue, and the bar is shorter in landscape.
+- The `Menu` header is blue.
+- `PLATE` and `CSUP` page names use a darker color in `Day`.
+- Ownship follows each GPS fix.
+
+**1.0.152**
+
+- The bar above `Menu` downloads `DatabasesX` when it is missing. Install regional charts from `Download`.
 - Fixed GPS after AvareX returns from the background.
 - Fixed GPS on macOS after location is allowed in System Settings.
 - Fixed `Vector Map` and 3D airspace after a database download so they draw the new cycle.
 - A new install starts `Vector Map` at 75%.
 - Instrument rows say `Show Altitude` or `Hide Altitude`. A green title means that instrument is on the screen.
-- `3D` and `3D Weather` show the aircraft's direction and magnetic heading, on the menu screens and on the long-press `3D` and `3DW` tabs.
 
 **1.0.151**
 
@@ -324,6 +335,8 @@ The app opens to `MainScreen` with:
 4. **PLAN** — build, edit, brief/file, and manage flight plans.
 5. **FIND** — search destinations, recent list, nearest-airport shortcuts.
 
+Each tab fills its part of the bar, so a tap anywhere on that tab selects it. The selected tab is blue. In landscape the bar is shorter. In `Day`, an unselected tab is white with black text. At night it is black with white text.
+
 ### 3.2 Drawer menu entries
 
 Open from MAP with **Menu** button (bottom-left). Items are grouped by section headers:
@@ -335,7 +348,7 @@ Open from MAP with **Menu** button (bottom-left). Items are grouped by section h
 - **CONNECTIVITY**: `Link` (share the active plan with other AvareX devices on the same Wi-Fi). `IO` (Android only; Bluetooth & connections)
 - **SUPPORT**: `Messages` (Notices from Apps4Av; iOS, Android, Windows, and macOS), `Help` (User manual PDF; not available on Linux), `Terms` (Terms of Use and privacy; the map popup also opens this until you sign)
 
-The drawer header shows the support email, `support@apps4av.com`, under the logo. Tap it to open an email to that address.
+The drawer header is blue. It shows the support email, `support@apps4av.com`, under the logo. Tap it to open an email to that address.
 
 `3D`, under `Aircraft & Performance`, opens the same airspace view as the destination popup, centered on the aircraft, without the yellow long-press mark. Downloaded Elevation tiles are drawn as terrain (brown, and red within 500 ft of altitude). Shelf floors sit on that surface instead of extending below it. ADS-B traffic inside 25 NM is drawn as dots. The active plan is drawn at each leg's altitude. The glide ring, and `TFR` and `Game TFR` volumes, are drawn here too, whatever the map layers are set to. Each airport inside 25 NM is drawn as its runway diagram at the field. See Section 9.8. For winds aloft and 3D radar, use `3D Weather` (Section 9.8.1).
 
@@ -448,7 +461,7 @@ Layer list from settings (with per-layer opacity 0-100%):
 | **Nav** | Route lines (cyan=passed, purple=current, gray=next), runway depiction, waypoint markers/labels, ownship symbol, wind barb, north indicator. **Obstacles**, **Tape**, **Circles**, and **CAP Grid** are listed under **Nav** in this popup, each with its own opacity slider. |
 | **Circles** (under Nav) | Range rings (10/5/2 NM dark rings with a white edge), an orange icon with a white edge one minute of travel ahead of the aircraft, and the glide circle (white with an orange halo, power-off glide range at the selected aircraft's best glide speed) + labels. The 10 NM ring carries a magnetic compass rose with ticks and labels at the eight major points: `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW`. |
 | **Chart** | Downloaded FAA chart tiles (offline chart base). |
-| **Vector Map** | NASR vector tiles from MBTiles files. A new install starts this layer at 75%. It draws Class B/C/D airspace and SUA (MOA, Restricted, Warning, Alert, Prohibited, NSA) with standard aviation colors. Zoomed out, only Class B is drawn. MOAs, restricted areas, and warning areas appear next, then Class C. Class D, smaller special-use areas, and each sector altitude (`25-43`, `05` is 500 ft, `SF` is the surface) appear up close. The airport name, such as `KMHT`, is at the center. |
+| **Vector Map** | NASR vector tiles from MBTiles files. A new install leaves this layer off. It draws Class B/C/D airspace and SUA (MOA, Restricted, Warning, Alert, Prohibited, NSA) with standard aviation colors. Zoomed out, only Class B is drawn. MOAs, restricted areas, and warning areas appear next, then Class C. Class D, smaller special-use areas, and each sector altitude (`25-43`, `05` is 500 ft, `SF` is the surface) appear up close. The airport name, such as `KMHT`, is at the center. |
 | **CAP Grid** (under Nav) | Civil Air Patrol grid overlay with grid identifiers (e.g., BOS42, SEA123). Only visible at zoom level 9+. |
 | **Topo** | USGS topo online base map (max zoom 16). |
 | **Elevation** | Downloaded elevation tiles with color-coded terrain. |
