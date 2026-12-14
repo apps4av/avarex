@@ -1753,9 +1753,11 @@ class MapScreenState extends State<MapScreen> {
                       )
                   )
               ),
-              // First-start download, centered on the map.
-              const Positioned.fill(
-                child: Center(child: RegionDownloadBar()),
+              // First-start download, above Menu.
+              Positioned(
+                left: Constants.bottomMenuLeft,
+                bottom: Constants.bottomPaddingSize(context) + Constants.bottomRowHeight + 4,
+                child: const RegionDownloadBar(),
               ),
               // menus
               Positioned(

@@ -517,6 +517,22 @@ class DownloadScreenState extends State<DownloadScreen> {
     return (await Download.getChartCycleLocal(getDatabasesChart())).isNotEmpty;
   }
 
+  // Sectional, plates, CSUP, and elevation for one region code ("ne" -> NE_SEC, ...).
+  static List<Chart> chartsForRegion(String regionCode) {
+    final String prefix = "${regionCode.toUpperCase()}_";
+    final List<Chart> charts = [];
+    for (String suffix in const ["SEC", "TPP", "CSUP", "ELEVATION"]) {
+      for (ChartCategory category in _allCharts) {
+        for (Chart chart in category.charts) {
+          if (chart.filename == "$prefix$suffix") {
+            charts.add(chart);
+          }
+        }
+      }
+    }
+    return charts;
+  }
+
   Future<void> _getChartStateFromLocal(Chart chart) async {
     String cycle = await Download.getChartCycleLocal(chart);
     bool expired = await Download.isChartExpired(chart);

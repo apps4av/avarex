@@ -22,6 +22,15 @@ class AppSettings {
     return provider.getValue("key-chart-v1", defaultValue: ChartCategory.sectional) as String;
   }
 
+  // Set after the first GPS fix has had its region charts fetched once.
+  bool isHomeRegionDownloaded() {
+    return provider.getValue("key-home-region-downloaded", defaultValue: false) as bool;
+  }
+
+  void setHomeRegionDownloaded() {
+    provider.setBool("key-home-region-downloaded", true);
+  }
+
   bool getNorthUp() {
     return provider.getValue("key-north-up", defaultValue: true) as bool;
   }
@@ -166,7 +175,7 @@ class AppSettings {
   List<double> getLayersOpacity() {
     final List<String> layers = getLayers();
     final List<double> opacity = (provider.getValue("key-layers-opacity-v53", defaultValue:
-        "1,0,1,1,0.75,0,0,0,0,0,0,0,1,0,0,0,0,0,1") as String).split(",").map((String e) => double.parse(e)).toList();
+        "1,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1") as String).split(",").map((String e) => double.parse(e)).toList();
     while (opacity.length < layers.length) {
       opacity.add(layers[opacity.length] == "Instruments" ? 1.0 : 0.0);
     }
