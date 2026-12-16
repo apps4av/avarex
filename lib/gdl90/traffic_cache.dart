@@ -54,8 +54,8 @@ class Traffic {
   /// The [TrafficPainter] circle is centered exactly at the marker's anchor
   /// point so that the on-map projection line appears to emerge from the
   /// center of the circle (and is masked by it until it exits the mark).
-  static const double iconWidth = 200;
-  static const double iconHeight = 64;
+  static const double iconWidth = 300;
+  static const double iconHeight = 72;
   static const double _kCircleHalf = TrafficPainter._kCanvasSize / 2;
   static const double _kLabelLeft = iconWidth / 2 + _kCircleHalf;
   static const double _kCircleTop = iconHeight / 2 - _kCircleHalf;
@@ -73,10 +73,10 @@ class Traffic {
             top: _kCircleTop,
             child: CustomPaint(
               painter: TrafficVerticalStatusPainter(this),
-              size: const Size(96, 24),
+              size: const Size(128, 56),
             ),
           ),
-          // Centered circle at the marker's anchor point. The outline blinks.
+          // Centered circle at the marker's anchor point. Red threats blink.
           Positioned(
             left: iconWidth / 2 - _kCircleHalf,
             top: iconHeight / 2 - _kCircleHalf,
@@ -384,6 +384,14 @@ class _BlinkingOutline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Only red threat circles blink. Cyan and ground traffic stay steady.
+    final bool blinks = traffic.message.airborne && traffic.alertLevel != TrafficAlertLevel.none;
+    if (!blinks) {
+      return CustomPaint(
+        painter: TrafficPainter(traffic, blackOutline: true),
+        size: const Size(TrafficPainter._kCanvasSize, TrafficPainter._kCanvasSize),
+      );
+    }
     final Animation<double> blink = TrafficOutlineBlink.of(context);
     return AnimatedBuilder(
       animation: blink,
@@ -397,17 +405,19 @@ class _BlinkingOutline extends StatelessWidget {
   }
 }
 
-/// Avare-style traffic icon: a filled circle whose outline blinks black and white.
-/// Cyan for normal/proximate traffic, red for threat (advisory or resolution)
-/// traffic, brown for ground traffic. The directional/1-minute projection line
-/// is rendered separately on the map (in real coordinates) by the traffic
-/// layer in `map_screen.dart`.
+/// Avare-style traffic icon: a filled circle with a black outline. Cyan for
+/// normal/proximate traffic, brown for ground traffic; those stay steady.
+/// Red threat circles (advisory or resolution) blink the inner edge black
+/// and white. The directional/1-minute projection line is rendered separately
+/// on the map
+/// (in real coordinates) by the traffic layer in `map_screen.dart`.
 class TrafficPainter extends AbstractCachedCustomPainter {
 
-  static const double _kCanvasSize = 32;
+  static const double _kCanvasSize = 40;
   static const double _kCenter = _kCanvasSize / 2;
-  static const double _kCircleRadius = 7;
-  static const double _kOutlineWidth = 2;
+  static const double _kCircleRadius = 12;
+  static const double _kOutlineWidth = 2.5;
+  static const double _kBlackOutlineWidth = 2.5;
 
   static const double _kMetersToFeetCont = 3.28084;
   static const double _kGroundTrafficOpacity = 0.5;
@@ -427,7 +437,7 @@ class TrafficPainter extends AbstractCachedCustomPainter {
     : _alertLevel = traffic.alertLevel,
       _isAirborne = traffic.message.airborne,
       _blackOutline = blackOutline,
-      super([traffic.alertLevel.index, traffic.message.airborne ? 1 : 0, _kCircleRadius.toInt(), blackOutline ? 1 : 0],
+      super([traffic.alertLevel.index, traffic.message.airborne ? 1 : 0, _kCircleRadius.toInt(), (_kBlackOutlineWidth * 10).round(), blackOutline ? 1 : 0],
         false, const Size(_kCanvasSize, _kCanvasSize));
 
   @override
@@ -444,11 +454,14 @@ class TrafficPainter extends AbstractCachedCustomPainter {
     }
 
     const Offset center = Offset(_kCenter, _kCenter);
+    // Solid black ring outside the fill, always visible.
+    canvas.drawCircle(center, _kCircleRadius + _kBlackOutlineWidth,
+      Paint()..color = _kOutlineColor.withValues(alpha: opacity));
     canvas.drawCircle(center, _kCircleRadius,
       Paint()..color = fillColor.withValues(alpha: opacity));
     canvas.drawCircle(center, _kCircleRadius,
       Paint()
-        ..color = _blackOutline ? _kOutlineColor : Colors.white
+        ..color = (_blackOutline ? _kOutlineColor : Colors.white).withValues(alpha: opacity)
         ..style = PaintingStyle.stroke
         ..strokeWidth = _kOutlineWidth);
   }
@@ -467,18 +480,11 @@ class TrafficPainter extends AbstractCachedCustomPainter {
 
 /// Painter for traffic vertical status text box (+/- flight level, and vertical speed direction arrows)
 class TrafficVerticalStatusPainter extends AbstractCachedCustomPainter {
-  static const double _vertLocationFontSize = 16, _vertSpeedArrowFontSize = 24;
-  static const _vertLocationTextStyle = TextStyle(shadows: [Shadow(offset: Offset(2, 2))], color: Colors.white, fontWeight: FontWeight.w600, fontSize: _vertLocationFontSize);
-  static const _vertSpeedArrowStyle = TextStyle(shadows: [Shadow(offset: Offset(2, 2))], color: Colors.white, fontWeight: FontWeight.w900, fontSize: _vertSpeedArrowFontSize);
-  static final _boundingBoxPaint = Paint()..color = const Color.fromRGBO(0, 0, 0, .2);
-  static const double _offsetX = 0, _offsetY = 0;
-  static const double _charPixeslWidth = 10;
-
-  /// Bumped whenever the rendered text format changes so that the static
-  /// in-memory image cache (in [AbstractCachedCustomPainter]) does not return a
-  /// stale rasterization across hot reloads. Increment when the format string,
-  /// fonts, sizes, or layout offsets are changed.
-  static const int _formatVersion = 3;
+  static const double _vertLocationFontSize = 24, _vertSpeedArrowFontSize = 34;
+  static const double _kTextStrokeWidth = 3;
+  static const _vertLocationTextStyle = TextStyle(color: Colors.cyan, fontWeight: FontWeight.w600, fontSize: _vertLocationFontSize);
+  static const _vertSpeedArrowStyle = TextStyle(color: Colors.cyan, fontWeight: FontWeight.w900, fontSize: _vertSpeedArrowFontSize);
+  static const double _offsetX = _kTextStrokeWidth, _offsetY = (_vertSpeedArrowFontSize - _vertLocationFontSize) + _kTextStrokeWidth;
 
   final int _flightLevelDiff;
   final int _vspeedDirection;
@@ -488,8 +494,8 @@ class TrafficVerticalStatusPainter extends AbstractCachedCustomPainter {
     _flightLevelDiff = getFlightLevelDiff(t),
     _vspeedDirection = TrafficPainter.getVerticalSpeedDirection(t.message.verticalSpeed),
     _isAirborne = t.message.airborne,
-    super([_formatVersion, getFlightLevelDiff(t), TrafficPainter.getVerticalSpeedDirection(t.message.verticalSpeed), t.message.airborne ? 1 : 0], false,
-      const Size(96, 32));
+    super([getFlightLevelDiff(t), TrafficPainter.getVerticalSpeedDirection(t.message.verticalSpeed), t.message.airborne ? 1 : 0], false,
+      const Size(128, 56));
 
   /// Format a flight-level diff as a signed, zero-padded 3-digit string.
   /// Examples: 60 -> "+060", -60 -> "-060", 6 -> "+006", 0 -> "000", 100 -> "+100", -1234 -> "-1234".
@@ -512,29 +518,50 @@ class TrafficVerticalStatusPainter extends AbstractCachedCustomPainter {
 
     final String vertLocationMsg = formatFlightLevelDiff(_flightLevelDiff);
     final String directionText = (_vspeedDirection > 0 ? "↑" : (_vspeedDirection < 0 ? "↓": ""));
-    // Draw transluscent bounding box for greater visibility (especially sectionals)
-    final ui.Path statusBoundingBox = ui.Path()
-      ..addRRect(RRect.fromRectAndRadius(
-        Rect.fromLTRB(_offsetX, _offsetY, _offsetX+(vertLocationMsg.length+directionText.length)*_charPixeslWidth+_charPixeslWidth, _offsetY+24),
-        const Radius.circular(6)));
-    canvas.drawPath(statusBoundingBox, _boundingBoxPaint);
     // Paint vertical position. Use unbounded maxWidth so text never wraps and
     // hides a leading-zero digit (e.g. "+060" being collapsed to "+06" / "+0").
-    final vertLocationTextPainter = TextPainter(text: TextSpan(text: vertLocationMsg, style: _vertLocationTextStyle), textDirection: TextDirection.ltr);
-    vertLocationTextPainter.layout(
-      minWidth: 0,
-      maxWidth: double.infinity,
-    );
-    vertLocationTextPainter.paint(canvas, const Offset(_offsetX, _offsetY));
+    final vertLocationTextPainter = _layoutText(vertLocationMsg, _vertLocationTextStyle);
+    _paintOutlinedText(canvas, vertLocationTextPainter, vertLocationMsg, _vertLocationTextStyle, const Offset(_offsetX, _offsetY));
     // Paint ascending/descending direction arrows (if not flying level)
     if (directionText.isNotEmpty) {
-      final verticalSpeedTextPainter = TextPainter(text: TextSpan(text: directionText, style: _vertSpeedArrowStyle), textDirection: TextDirection.ltr);
-      verticalSpeedTextPainter.layout(
-        minWidth: 0,
-        maxWidth: double.infinity,
+      final verticalSpeedTextPainter = _layoutText(directionText, _vertSpeedArrowStyle);
+      _paintOutlinedText(
+        canvas,
+        verticalSpeedTextPainter,
+        directionText,
+        _vertSpeedArrowStyle,
+        Offset(_offsetX + vertLocationTextPainter.width + 2, _offsetY - (_vertSpeedArrowFontSize - _vertLocationFontSize)),
       );
-      verticalSpeedTextPainter.paint(canvas, Offset(_offsetX + vertLocationTextPainter.width + 2, _offsetY-(_vertSpeedArrowFontSize-_vertLocationFontSize)));
     }
+  }
+
+  static TextPainter _layoutText(String text, TextStyle style) {
+    final TextPainter painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+    );
+    painter.layout(minWidth: 0, maxWidth: double.infinity);
+    return painter;
+  }
+
+  /// Cyan fill with a black stroke and no drop shadow.
+  static void _paintOutlinedText(ui.Canvas canvas, TextPainter fillPainter, String text, TextStyle style, Offset offset) {
+    final TextPainter strokePainter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: style.copyWith(
+          foreground: Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = _kTextStrokeWidth
+            ..strokeJoin = StrokeJoin.round
+            ..color = const Color(0xFF000000),
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    );
+    strokePainter.layout(minWidth: 0, maxWidth: double.infinity);
+    strokePainter.paint(canvas, offset);
+    fillPainter.paint(canvas, offset);
   }
 
   /// get flight level

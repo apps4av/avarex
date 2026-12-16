@@ -1089,9 +1089,12 @@ class MapScreenState extends State<MapScreen> {
                     return Polyline(
                       points: [t.getCoordinates(), t.getOneMinuteProjection()],
                       color: lineColor,
+                      // Thick black casing so the cyan or red trend line stays
+                      // visible on a chart. borderStrokeWidth is the extra
+                      // width split across both sides of the stroke.
                       borderColor: Colors.black,
-                      borderStrokeWidth: 1,
-                      strokeWidth: 3,
+                      borderStrokeWidth: 8,
+                      strokeWidth: 4,
                     );
                   }).toList(),
               );
@@ -1100,7 +1103,7 @@ class MapScreenState extends State<MapScreen> {
         )),
       );
       layers.add(
-        // traffic layer (circles with a blinking outline)
+        // traffic layer (red threat circles blink; other traffic stays steady)
           IgnorePointer(child: Opacity(opacity: opacity, child: ValueListenableBuilder<int>(
           valueListenable: Storage().trafficChange,
           builder: (context, value, _) {
