@@ -769,10 +769,11 @@ packages:
   flutter_bluetooth_serial_ble:
     dependency: "direct main"
     description:
-      name: flutter_bluetooth_serial_ble
-      sha256: "771e46fa520e22c92f8d0b0c58c2796436c97dee17bde80beb3416c318746ccb"
-      url: "https://pub.dev"
-    source: hosted
+      path: "."
+      ref: ce628ea9869eed128d47a7aec1a6ce20ec4bfe4f
+      resolved-ref: ce628ea9869eed128d47a7aec1a6ce20ec4bfe4f
+      url: "https://github.com/Erhannis/flutter_bluetooth_serial_ble.git"
+    source: git
     version: "0.5.0"
   flutter_cache_manager:
     dependency: "direct main"
