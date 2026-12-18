@@ -157,6 +157,8 @@ class Constants {
   static final bool shouldShare = !(Platform.isLinux);
   static final bool shouldShowPdf = !(Platform.isLinux);
   static final bool shouldShowBluetoothSpp = (Platform.isAndroid);
+  // iOS has no SPP for apps: Bluetooth LE serial (Nordic UART, HM-10) receivers only
+  static final bool shouldShowBluetoothLe = (Platform.isIOS);
   // Phones and tablets on the same Wi-Fi can share a plan. No sockets on web.
   static final bool shouldShowDeviceLink = !kIsWeb;
   static final bool shouldShouldReview = (Platform.isMacOS || Platform.isIOS | Platform.isAndroid || Platform.isWindows);
