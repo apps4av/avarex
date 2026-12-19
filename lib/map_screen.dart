@@ -1104,7 +1104,7 @@ class MapScreenState extends State<MapScreen> {
       );
       layers.add(
         // traffic layer (red threat circles blink; other traffic stays steady)
-          IgnorePointer(child: Opacity(opacity: opacity, child: ValueListenableBuilder<int>(
+        Opacity(opacity: opacity, child: ValueListenableBuilder<int>(
           valueListenable: Storage().trafficChange,
           builder: (context, value, _) {
             double angle = _northUp ? 0 : Storage().position.heading;
@@ -1116,13 +1116,20 @@ class MapScreenState extends State<MapScreen> {
                   width: Traffic.iconWidth,
                   height: Traffic.iconHeight,
                   alignment: Alignment.center,
-                  child: Transform.rotate(angle: angle * pi / 180, child: e.getIcon()),
+                  child: Transform.rotate(
+                    angle: angle * pi / 180,
+                    child: e.getIcon(onTap: () {
+                      setState(() {
+                        Toast.showToast(context, e.toString(), null, 30);
+                      });
+                    }),
+                  ),
                 );
               }).toList(),
             ));
           },
-        ),
-      )));
+        )),
+      );
     }
 
     lIndex = _layers.indexOf('Tracks');

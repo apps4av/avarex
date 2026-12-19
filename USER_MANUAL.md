@@ -470,7 +470,7 @@ Layer list from settings (with per-layer opacity 0-100%):
 | **Game TFR** | Stadium / motor speedway TFRs (14 CFR 99.7): orange 3 NM rings and a stadium marker at NFL, MLB, NCAA Division I football, and major speedway venues. Applies when the event is in progress, SFC–3000 ft AGL. Tap a marker for the venue name. |
 | **Cameras** | FAA WeatherCams (weathercams.faa.gov) camera sites as a black camera icon at each site (grey if the site is in maintenance). Icons show at zoom level 10+. Needs internet; not on the web build. Tap an icon to open that site's latest picture from every camera. |
 | **Plate** | Georeferenced plate overlay on map (when loaded). `Invert Colors` inverts this picture the same way as on the `PLATE` tab. |
-| **Traffic** | On by default. Avare-style traffic circles with a 1-minute projection line drawn in the direction of travel. The line is cyan for normal traffic and red for a threat, drawn on a black background. Cyan circle for normal/proximate traffic, red circle for threat traffic (advisory or resolution alert), with a black outline. Only the red circle blinks black and white. Each one is annotated in cyan with a black border, showing the relative flight-level offset and vertical trend arrow. Integrates with audible alerts. |
+| **Traffic** | On by default. Avare-style traffic circles with a 1-minute projection line drawn in the direction of travel. The line is cyan for normal traffic and red for a threat, drawn on a black background. Cyan circle for normal/proximate traffic, red circle for threat traffic (advisory or resolution alert), with a black outline. Only the red circle blinks black and white. Each one is annotated in cyan with a black border, showing the relative flight-level offset. Tap a circle or its label to open a box with the traffic report. Callsign and aircraft type share the first line, then relative altitude, distance, altitude, track, ground speed, and vertical speed with climbing, descending, or level, then the other fields in the message. A receiver traffic alert is last when present. Integrates with audible alerts. |
 | **Obstacles** (under Nav) | Obstacle markers (red squares) in your vicinity. |
 | **Tape** (under Nav) | Distance tape labels from ownship upward in NM. |
 | **GeoJSON** | Imported user GeoJSON polygons/markers. |
@@ -573,6 +573,10 @@ Alerts share the global **Audible Alerts** control (`MAP → Map Settings`) with
 - **TFR tap**: Shows TFR details, including whether each altitude is `AGL` or `MSL`
 - **Game TFR tap**: Shows venue name and `Game TFR (3 NM, SFC-3000' AGL when active)`
 - **Cameras tap**: Opens the pictures from that camera site. Each camera shows its direction (with an arrow for the bearing), the age and UTC time of the picture, and a note if it is out of order or in maintenance. Tap a picture to open it full screen with pinch zoom. Pull down to reload.
+
+### 4.8.1 Traffic marker interactions
+
+- **Traffic tap**: Tap a traffic circle or its relative-altitude label. A box like the METAR box shows the traffic report as a two-column list. Callsign and aircraft type share the first line. Next come the collision fields: relative altitude, distance, altitude, track, ground speed, and vertical speed with climbing, descending, or level. After that: ICAO, address type, and NIC/NACp. Report status and airborne or on ground follow. An emergency is shown under the callsign when present. A receiver traffic alert is last when present.
 
 ### 4.9 Ruler/measurement tool
 
@@ -1927,6 +1931,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Enable wind vectors | `MAP → Layers → Weather > 0 → Wind Vectors > 0` (use altitude slider) |
 | Enable ceiling overlay | `MAP → Layers → Weather > 0 → Ceiling > 0` (use altitude slider) |
 | Change traffic volume (S/M/L) | `MAP → Layers → Traffic > 0 → Volume` |
+| Show traffic details | `MAP → tap a traffic circle or its label` |
 | Change GPS source mode | Tap `SRC` instrument |
 | Measure distances | `MAP → Map Settings → Measure Distance Off → long-press map to add points` |
 | Rubber band waypoints | `MAP → Map Settings → Rubber Banding Off → long-press and drag waypoints` |
@@ -1987,6 +1992,7 @@ Best when your receiver broadcasts GDL90/NMEA over local network.
 8. Verify data:
    - Ownship updates smoothly
    - Traffic symbols appear (if in range)
+   - Tap a traffic symbol to see callsign, relative altitude, distance, and the rest of the report
    - Weather products populate
 9. If needed, open warning drawer from red icon and resolve GPS/data warnings.
 

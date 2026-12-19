@@ -60,30 +60,51 @@ class Traffic {
   static const double _kLabelLeft = iconWidth / 2 + _kCircleHalf;
   static const double _kCircleTop = iconHeight / 2 - _kCircleHalf;
 
-  Widget getIcon() {
+  Widget getIcon({VoidCallback? onTap}) {
     return SizedBox(
       width: iconWidth,
       height: iconHeight,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // Vertical-status text label (flight-level diff + vertical-trend arrow)
+          // Vertical-status text label (flight-level diff)
           Positioned(
             left: _kLabelLeft,
             top: _kCircleTop,
-            child: CustomPaint(
-              painter: TrafficVerticalStatusPainter(this),
-              size: const Size(128, 56),
+            child: _tappable(
+              onTap,
+              const Size(128, 56),
+              CustomPaint(
+                painter: TrafficVerticalStatusPainter(this),
+                size: const Size(128, 56),
+              ),
             ),
           ),
           // Centered circle at the marker's anchor point. Red threats blink.
           Positioned(
             left: iconWidth / 2 - _kCircleHalf,
             top: iconHeight / 2 - _kCircleHalf,
-            child: _BlinkingOutline(traffic: this),
+            child: _tappable(
+              onTap,
+              const Size(TrafficPainter._kCanvasSize, TrafficPainter._kCanvasSize),
+              _BlinkingOutline(traffic: this),
+            ),
           ),
         ],
       ),
+    );
+  }
+
+  /// Hit target around the circle or label. Empty space in the marker stays
+  /// pass-through so the map can still pan and long-press.
+  static Widget _tappable(VoidCallback? onTap, Size size, Widget child) {
+    if (onTap == null) {
+      return child;
+    }
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: SizedBox(width: size.width, height: size.height, child: child),
     );
   }
 
@@ -103,9 +124,45 @@ class Traffic {
 
   @override
   String toString() {
-    return "${message.callSign}\n${message.altitude.toInt()} ft\n"
-    "${(message.velocity * Storage().units.mpsTo).toInt()} ${Storage().settings.getUnits() == "Imperial" ? "mph" : "knots" }\n"
-    "${(message.verticalSpeed * Storage().units.mToF).toInt()} fpm";
+    final String call = message.callSign.isEmpty
+        ? message.icao.toRadixString(16).toUpperCase().padLeft(6, "0")
+        : message.callSign;
+    final int relAlt = (-verticalOwnshipDistanceFt).round();
+    final String rel = relAlt > 0 ? "+$relAlt" : "$relAlt";
+    final double kts = message.velocity / 0.514444;
+    final String vs;
+    if (message.verticalSpeed >= 2000000000) {
+      vs = "-";
+    } else {
+      final int direction = TrafficPainter.getVerticalSpeedDirection(message.verticalSpeed);
+      final String trend = direction > 0
+          ? "climbing"
+          : (direction < 0 ? "descending" : "level");
+      vs = "${message.verticalSpeed.round()} fpm, $trend";
+    }
+    final String type = TrafficReportMessage.emitterName(message.emitter);
+    final StringBuffer buf = StringBuffer()
+      ..writeln("Callsign\t$call, $type");
+    if (message.emergencyCode != 0) {
+      buf.writeln("Emergency\t${TrafficReportMessage.emergencyName(message.emergencyCode)}");
+    }
+    buf
+      ..writeln("Relative altitude\t$rel ft")
+      ..writeln("Distance\t${horizontalOwnshipDistanceNmi.toStringAsFixed(1)} NM")
+      ..writeln("Altitude\t${message.altitude.round()} ft")
+      ..writeln("Track\t${message.heading.round()}\u00b0")
+      ..writeln("Ground speed\t${kts.round()} kt")
+      ..writeln("Vertical speed\t$vs")
+      ..writeln("ICAO\t${message.icao.toRadixString(16).toUpperCase().padLeft(6, "0")}")
+      ..writeln("Address type\t${TrafficReportMessage.addressTypeName(message.addressType)}")
+      ..writeln("NIC\t${message.nic}")
+      ..writeln("NACp\t${message.nacp}")
+      ..writeln("Report\t${message.extrapolated ? "extrapolated" : "updated"}")
+      ..write(message.airborne ? "Airborne\tyes" : "Airborne\tno");
+    if (message.alertStatus != 0) {
+      buf.write("\nAlert\ttraffic");
+    }
+    return buf.toString();
   }
 }
 
@@ -478,23 +535,20 @@ class TrafficPainter extends AbstractCachedCustomPainter {
   }
 }
 
-/// Painter for traffic vertical status text box (+/- flight level, and vertical speed direction arrows)
+/// Painter for traffic vertical status text box (+/- flight level)
 class TrafficVerticalStatusPainter extends AbstractCachedCustomPainter {
-  static const double _vertLocationFontSize = 24, _vertSpeedArrowFontSize = 34;
+  static const double _vertLocationFontSize = 24;
   static const double _kTextStrokeWidth = 3;
   static const _vertLocationTextStyle = TextStyle(color: Colors.cyan, fontWeight: FontWeight.w600, fontSize: _vertLocationFontSize);
-  static const _vertSpeedArrowStyle = TextStyle(color: Colors.cyan, fontWeight: FontWeight.w900, fontSize: _vertSpeedArrowFontSize);
-  static const double _offsetX = _kTextStrokeWidth, _offsetY = (_vertSpeedArrowFontSize - _vertLocationFontSize) + _kTextStrokeWidth;
+  static const double _offsetX = _kTextStrokeWidth, _offsetY = _kTextStrokeWidth;
 
   final int _flightLevelDiff;
-  final int _vspeedDirection;
   final bool _isAirborne;
 
   TrafficVerticalStatusPainter(Traffic t):
     _flightLevelDiff = getFlightLevelDiff(t),
-    _vspeedDirection = TrafficPainter.getVerticalSpeedDirection(t.message.verticalSpeed),
     _isAirborne = t.message.airborne,
-    super([getFlightLevelDiff(t), TrafficPainter.getVerticalSpeedDirection(t.message.verticalSpeed), t.message.airborne ? 1 : 0], false,
+    super([getFlightLevelDiff(t), t.message.airborne ? 1 : 0], false,
       const Size(128, 56));
 
   /// Format a flight-level diff as a signed, zero-padded 3-digit string.
@@ -517,22 +571,10 @@ class TrafficVerticalStatusPainter extends AbstractCachedCustomPainter {
     }
 
     final String vertLocationMsg = formatFlightLevelDiff(_flightLevelDiff);
-    final String directionText = (_vspeedDirection > 0 ? "↑" : (_vspeedDirection < 0 ? "↓": ""));
     // Paint vertical position. Use unbounded maxWidth so text never wraps and
     // hides a leading-zero digit (e.g. "+060" being collapsed to "+06" / "+0").
     final vertLocationTextPainter = _layoutText(vertLocationMsg, _vertLocationTextStyle);
     _paintOutlinedText(canvas, vertLocationTextPainter, vertLocationMsg, _vertLocationTextStyle, const Offset(_offsetX, _offsetY));
-    // Paint ascending/descending direction arrows (if not flying level)
-    if (directionText.isNotEmpty) {
-      final verticalSpeedTextPainter = _layoutText(directionText, _vertSpeedArrowStyle);
-      _paintOutlinedText(
-        canvas,
-        verticalSpeedTextPainter,
-        directionText,
-        _vertSpeedArrowStyle,
-        Offset(_offsetX + vertLocationTextPainter.width + 2, _offsetY - (_vertSpeedArrowFontSize - _vertLocationFontSize)),
-      );
-    }
   }
 
   static TextPainter _layoutText(String text, TextStyle style) {

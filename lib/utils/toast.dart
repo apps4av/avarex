@@ -15,7 +15,7 @@ class Toast {
       closeOnClick: true,
       closeButton: ToastCloseButton(showType: CloseButtonShowType.none),
       description: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(text, style: TextStyle(fontWeight: FontWeight.w500),),
+        _toastText(text),
         if(Constants.shouldShowProServices && translate)
           TextButton(onPressed:() {
             Toastification().dismissAll();
@@ -31,6 +31,31 @@ class Toast {
     );
   }
 
-
+  /// Plain text, or a left-aligned two-column table when lines are `label\tvalue`.
+  static Widget _toastText(String text) {
+    const TextStyle style = TextStyle(fontWeight: FontWeight.w500);
+    if (!text.contains("\t")) {
+      return Text(text, style: style);
+    }
+    return Table(
+      defaultColumnWidth: const IntrinsicColumnWidth(),
+      defaultVerticalAlignment: TableCellVerticalAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        for (final String line in text.split("\n"))
+          if (line.isNotEmpty)
+            TableRow(children: [
+              Padding(
+                padding: const EdgeInsets.only(right: 12, bottom: 2),
+                child: Text(line.split("\t").first, style: style),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Text(line.contains("\t") ? line.substring(line.indexOf("\t") + 1) : "", style: style),
+              ),
+            ]),
+      ],
+    );
+  }
 }
 

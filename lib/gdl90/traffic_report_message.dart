@@ -136,6 +136,14 @@ class TrafficReportMessage extends Message {
     4: "No communication", 5: "Unlawful interference", 6: "Downed aircraft",
   };
 
+  static String emitterName(int emitter) => _emitters[emitter] ?? "Unknown";
+
+  static String addressTypeName(int addressType) =>
+      _addressTypes[addressType] ?? "Reserved ($addressType)";
+
+  static String emergencyName(int emergencyCode) =>
+      _emergencyCodes[emergencyCode] ?? "Reserved ($emergencyCode)";
+
   /// Fields common to traffic, basic and long reports.
   String commonDecode() {
     double kts = velocity / 0.514444;
@@ -147,7 +155,7 @@ class TrafficReportMessage extends Message {
         "Ground speed: ${kts.toStringAsFixed(0)} kt\n"
         "Track/heading: ${heading.toStringAsFixed(0)}\u00b0\n"
         "Vertical speed: ${verticalSpeed.toStringAsFixed(0)} fpm\n"
-        "Emitter: ${_emitters[emitter] ?? "Unknown"} ($emitter)\n"
+        "Emitter: ${emitterName(emitter)} ($emitter)\n"
         "Report: ${extrapolated ? "extrapolated" : "updated"}\n"
         "Airborne: ${airborne ? "yes" : "no"}";
   }
@@ -155,10 +163,10 @@ class TrafficReportMessage extends Message {
   @override
   String decode() =>
       "Alert: ${alertStatus == 0 ? "none" : "traffic"}\n"
-      "Address type: ${_addressTypes[addressType] ?? "Reserved ($addressType)"}\n"
+      "Address type: ${addressTypeName(addressType)}\n"
       "NIC: $nic\n"
       "NACp: $nacp\n"
-      "Emergency: ${_emergencyCodes[emergencyCode] ?? "Reserved ($emergencyCode)"}\n"
+      "Emergency: ${emergencyName(emergencyCode)}\n"
       "${commonDecode()}";
 
 }

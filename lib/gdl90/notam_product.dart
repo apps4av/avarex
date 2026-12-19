@@ -28,15 +28,15 @@ class NotamProduct extends Product {
       DateTime endsDt;
       DateTime startsDt;
       try {
-        endsDt = DateTime.parse(fisGraphics.endTime);
+        endsDt = parseTfrTime(fisGraphics.endTime);
       } catch (e) {
-        endsDt=DateTime(2099); // need end time
+        endsDt = DateTime.utc(2099);
       }
 
       try {
-        startsDt = DateTime.parse(fisGraphics.startTime);
+        startsDt = parseTfrTime(fisGraphics.startTime);
       } catch (e) {
-        startsDt=DateTime(2000); // need end time
+        startsDt = DateTime.utc(2000);
       }
 
       Tfr t = Tfr("ADSB${fisGraphics.reportNumber}",

@@ -124,9 +124,8 @@ class TfrCache extends WeatherCache {
           for(int count = effectiveGroup.length - 1; count >= 0; count--) { // draw last first so first can be drawn on top
             String effective = effectiveGroup[count];
             String expire = expireGroup[count];
-            // parse date (UTC
-            DateTime startsDt = DateTime.parse(effective);
-            DateTime endsDt = DateTime.parse(expire);
+            DateTime startsDt = parseTfrTime(effective);
+            DateTime endsDt = parseTfrTime(expire);
 
             Tfr tfr = Tfr(
                 "$url@$code$gCount",

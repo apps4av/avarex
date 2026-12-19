@@ -16,7 +16,7 @@ class Tfr extends Weather {
   @override
   String toString() {
     return
-      "${super.toString()}Top $upperAltitude\nLow $lowerAltitude\n${DateTime.fromMillisecondsSinceEpoch(msEffective).toString().replaceAll(":00.000", "Z")} to\n${DateTime.fromMillisecondsSinceEpoch(msExpires).toString().replaceAll(":00.000", "Z")}";
+      "${super.toString()}Top $upperAltitude\nLow $lowerAltitude\n${formatTfrZulu(msEffective)} to\n${formatTfrZulu(msExpires)}";
   }
 
   bool isInEffect() {
@@ -78,6 +78,30 @@ class Tfr extends Weather {
     );
   }
 
+}
+
+/// FAA and FIS-B TFR times are Zulu. A value with no zone is still UTC.
+DateTime parseTfrTime(String raw) {
+  final DateTime parsed = DateTime.parse(raw.trim());
+  if (parsed.isUtc) {
+    return parsed;
+  }
+  return DateTime.utc(
+    parsed.year,
+    parsed.month,
+    parsed.day,
+    parsed.hour,
+    parsed.minute,
+    parsed.second,
+    parsed.millisecond,
+    parsed.microsecond,
+  );
+}
+
+/// `2026-06-15 18:30Z`
+String formatTfrZulu(int epochMs) {
+  final DateTime time = DateTime.fromMillisecondsSinceEpoch(epochMs, isUtc: true);
+  return time.toString().replaceFirst(RegExp(r':00\.000Z$'), 'Z');
 }
 
 /// One TFR altitude. [agl] is height above the ground. Otherwise the feet are MSL.

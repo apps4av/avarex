@@ -26,16 +26,17 @@ class FisGraphics {
   static const int shapePoint3DAgl = 9;
 
   static String _parseDate(int b0, int b1, int b2, int b3, int format) {
-    DateTime now = DateTime.now();
+    // FIS-B clock fields are Zulu. Build them as UTC; toUtc() would shift the clock.
+    final DateTime now = DateTime.now().toUtc();
     switch (format) {
       case 0: // No date/time used.
         return "";
       case 1: // Month, Day, Hours, Minutes.
-        return DateTime(now.year, b0, b1, b2, b3).toUtc().toString();
+        return DateTime.utc(now.year, b0, b1, b2, b3).toString();
       case 2: // Day, Hours, Minutes.
-        return DateTime(now.year, now.month, b0, b1, b2).toUtc().toString();
+        return DateTime.utc(now.year, now.month, b0, b1, b2).toString();
       case 3: // Hours, Minutes.
-        return DateTime(now.year, now.month, now.day, b0, b1).toUtc().toString();
+        return DateTime.utc(now.year, now.month, now.day, b0, b1).toString();
     }
 
     return "";
