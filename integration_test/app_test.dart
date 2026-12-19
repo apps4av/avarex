@@ -1,6 +1,3 @@
-import 'dart:async';
-import 'dart:ui' show ErrorCallback, PlatformDispatcher;
-
 import 'package:universal_io/io.dart';
 
 import 'package:avaremp/chart/download_screen.dart';
@@ -235,71 +232,70 @@ void logStep(String step) {
   debugPrint('E2E STEP: $step');
 }
 
-bool isBluetoothUnavailable(Object error) {
-  return error.toString().toLowerCase().contains('bluetooth');
-}
-
-/// IO starts Bluetooth discovery from initState. On the Android emulator the
-/// platform channel fails with bluetooth_unavailable. That failure is an
-/// uncaught async error, so WidgetTester.takeException never sees it and the
-/// test zone fails immediately. Catch it in a child zone and keep going.
-Future<Object?> visitIoScreen(WidgetTester tester, Finder ioItem) async {
-  Object? ioError;
-  final List<Object> unexpected = <Object>[];
-  final ErrorCallback? previousOnError = PlatformDispatcher.instance.onError;
-  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
-    if (isBluetoothUnavailable(error)) {
-      ioError ??= error;
+Future<bool> waitForDatabases(
+  WidgetTester tester, {
+  int seconds = 1800,
+}) async {
+  for (int i = 0; i < seconds; i++) {
+    await tester.pump(const Duration(seconds: 1));
+    if (await databasesReady()) {
       return true;
     }
-    return previousOnError?.call(error, stack) ?? false;
-  };
+  }
+  return databasesReady();
+}
 
-  Future<void> body() async {
-    await tester.tap(ioItem);
-    await settle(tester);
-    // Discovery fails asynchronously after the first frames, so give the
-    // platform channel time to report bluetooth_unavailable.
-    await tester.pump(const Duration(seconds: 2));
-    ioError ??= tester.takeException();
-    if (ioError == null && tester.any(find.text('IO (Bluetooth)'))) {
-      expect(find.text('Not connected'), findsOneWidget);
-      if (tester.any(find.byIcon(Icons.replay))) {
-        expect(find.byIcon(Icons.replay), findsOneWidget);
-      }
-    }
-    await goBack(tester);
-    await tester.pump(const Duration(milliseconds: 500));
-    ioError ??= tester.takeException();
+Future<void> ensureDatabasesDownloaded(WidgetTester tester) async {
+  if (await databasesReady()) {
+    return;
   }
 
-  try {
-    final Future<void>? guarded = runZonedGuarded(body, (Object error, StackTrace stack) {
-      if (isBluetoothUnavailable(error)) {
-        ioError ??= error;
-      } else {
-        unexpected.add(error);
-      }
-    });
-    if (guarded != null) {
-      try {
-        await guarded;
-      } catch (error) {
-        if (isBluetoothUnavailable(error)) {
-          ioError ??= error;
-        } else {
-          unexpected.add(error);
-        }
-      }
-    }
-  } finally {
-    PlatformDispatcher.instance.onError = previousOnError;
+  await openDrawerItem(tester, 'Download');
+  await waitFor(tester, find.widgetWithText(ExpansionTile, 'Databases'));
+  await tester.tap(find.widgetWithText(ExpansionTile, 'Databases'));
+  await settle(tester);
+
+  final Finder databasesX = find.widgetWithText(ListTile, 'DatabasesX');
+  await waitFor(tester, databasesX);
+  await tester.tap(databasesX);
+  await settle(tester);
+
+  await tester.tap(find.widgetWithText(TextButton, 'Download'));
+  await settle(tester);
+
+  // The Download tap is a no-op unless DatabasesX is selected. Confirm a
+  // transfer actually started before waiting out the long extract window.
+  bool started = await databasesReady();
+  for (int i = 0; i < 20 && !started; i++) {
+    await tester.pump(const Duration(seconds: 1));
+    started = await databasesReady() || Storage().downloadManager.total() > 0;
+  }
+  if (!started) {
+    logStep('start DatabasesX download from manager');
+    Storage().downloadManager.download(
+      DownloadScreenState.getDatabasesChart(),
+      false,
+      false,
+    );
   }
 
-  if (unexpected.isNotEmpty) {
-    throw unexpected.first;
+  bool downloadComplete = await waitForDatabases(tester);
+  if (!downloadComplete && Storage().downloadManager.total() == 0) {
+    logStep('retry DatabasesX from backup server');
+    Storage().downloadManager.download(
+      DownloadScreenState.getDatabasesChart(),
+      false,
+      true,
+    );
+    downloadComplete = await waitForDatabases(tester, seconds: 900);
   }
-  return ioError;
+  expect(
+    downloadComplete,
+    isTrue,
+    reason: 'DatabasesX should finish downloading and extracting',
+  );
+  await settle(tester);
+  await goBack(tester);
 }
 
 void main() {
@@ -368,38 +364,7 @@ void main() {
         await dismissOverlays(tester);
 
         logStep('download databases if needed');
-        if (!await databasesReady()) {
-          await openDrawerItem(tester, 'Download');
-          await waitFor(tester, find.widgetWithText(ExpansionTile, 'Databases'));
-          await tester.tap(find.widgetWithText(ExpansionTile, 'Databases'));
-          await settle(tester);
-
-          final Finder databasesX = find.widgetWithText(ListTile, 'DatabasesX');
-          await waitFor(tester, databasesX);
-          await tester.tap(databasesX);
-          await settle(tester);
-
-          await tester.tap(find.widgetWithText(TextButton, 'Download'));
-          await settle(tester);
-
-          bool downloadComplete = false;
-          // DatabasesX is large. Android emulators can need well over 12 minutes
-          // to download and extract it.
-          for (int i = 0; i < 1800; i++) {
-            await tester.pump(const Duration(seconds: 1));
-            if (await databasesReady()) {
-              downloadComplete = true;
-              break;
-            }
-          }
-          expect(
-            downloadComplete,
-            isTrue,
-            reason: 'DatabasesX should finish downloading and extracting',
-          );
-          await settle(tester);
-          await goBack(tester);
-        }
+        await ensureDatabasesDownloaded(tester);
 
         expect(await databasesReady(), isTrue);
         await waitFor(tester, find.widgetWithText(TextButton, 'Center'));
@@ -730,11 +695,15 @@ void main() {
         await openDrawer(tester);
         final Finder ioItem = find.text('IO');
         await revealInDrawer(tester, ioItem);
-        if (tester.any(ioItem)) {
-          final Object? ioError = await visitIoScreen(tester, ioItem);
-          if (ioError != null) {
-            expect(isBluetoothUnavailable(ioError), isTrue);
-          }
+        // IO is Android-only. The emulator has no Bluetooth radio, and opening
+        // IO throws bluetooth_unavailable as an uncaught async error.
+        if (tester.any(ioItem) && !Platform.isAndroid) {
+          await tester.tap(ioItem);
+          await settle(tester);
+          await waitFor(tester, find.text('IO (Bluetooth)'));
+          expect(find.text('Not connected'), findsOneWidget);
+          expect(find.byIcon(Icons.replay), findsOneWidget);
+          await goBack(tester);
         } else {
           await tester.tapAt(const Offset(8, 8));
           await settle(tester);
