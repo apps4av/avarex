@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:archive/archive_io.dart';
@@ -38,6 +39,21 @@ void main() {
     expect(File('$out.part').existsSync(), isFalse);
   });
 
+  test('replaces a file that Windows still has open for a moment', () async {
+    final Uint8List data = Uint8List.fromList(List.generate(300000, (i) => i % 251));
+    final String out = '${dir.path}${Platform.pathSeparator}main.db';
+    File(out).writeAsStringSync('old');
+
+    final ReceivePort ready = ReceivePort();
+    await Isolate.spawn(_holdFileBriefly, <Object>[out, ready.sendPort]);
+    await ready.first;
+
+    extractFileStreaming(_decode(makeZip(data)).first, out);
+
+    expect(File(out).readAsBytesSync(), data);
+    expect(File('$out.part').existsSync(), isFalse);
+  });
+
   test('damaged entry keeps the old file and leaves no partial file', () {
     final Uint8List data = Uint8List.fromList(List.generate(300000, (i) => i % 251));
     final String out = '${dir.path}/main.db';
@@ -50,4 +66,14 @@ void main() {
     expect(File(out).readAsStringSync(), 'old');
     expect(File('$out.part').existsSync(), isFalse);
   });
+}
+
+/// Holds [args] path open, signals [SendPort], then releases it.
+void _holdFileBriefly(List<Object> args) {
+  final String path = args[0] as String;
+  final SendPort send = args[1] as SendPort;
+  final RandomAccessFile open = File(path).openSync();
+  send.send(true);
+  sleep(const Duration(milliseconds: 300));
+  open.closeSync();
 }

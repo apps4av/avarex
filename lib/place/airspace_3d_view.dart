@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:avaremp/constants.dart';
+import 'package:avaremp/data/database_replace.dart';
 import 'package:avaremp/io/gps.dart';
 import 'package:avaremp/place/airspace_volume.dart';
 import 'package:avaremp/utils/mbtiles_layer.dart';
@@ -469,7 +470,7 @@ class _Airspace3DViewState extends State<Airspace3DView> {
   @override
   void initState() {
     super.initState();
-    Storage().downloadManager.downloads.addListener(_onChartDownload);
+    DatabaseReplace.resumed.addListener(_onChartDownload);
     _attachTfr();
     if (widget.weather) {
       for (final layer in _WeatherLayer.values) {
@@ -510,7 +511,7 @@ class _Airspace3DViewState extends State<Airspace3DView> {
 
   @override
   void dispose() {
-    Storage().downloadManager.downloads.removeListener(_onChartDownload);
+    DatabaseReplace.resumed.removeListener(_onChartDownload);
     _lifeClock?.cancel();
     if (widget.weather) {
       for (final layer in _WeatherLayer.values) {

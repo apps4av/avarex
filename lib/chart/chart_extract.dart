@@ -157,9 +157,47 @@ void extractFileStreaming(ArchiveFile file, String outPath) {
   }
 }
 
+// Windows error codes for a destination another handle still has open, or a
+// rename that will not replace an existing file.
+bool _windowsReplaceBlocked(FileSystemException error) {
+  final int code = error.osError?.errorCode ?? 0;
+  return code == 5 || code == 32 || code == 183;
+}
+
 void _commit(File tmpFile, String outPath) {
   _deleteStaleSqliteSideFiles(outPath);
-  tmpFile.renameSync(outPath);
+  if (!Platform.isWindows) {
+    tmpFile.renameSync(outPath);
+    return;
+  }
+  // A database the map just closed can stay locked for a moment. Retry instead
+  // of failing the install; the old file stays in place until a rename works.
+  const int attempts = 40;
+  for (var attempt = 0; attempt < attempts; attempt++) {
+    try {
+      tmpFile.renameSync(outPath);
+      return;
+    }
+    on FileSystemException catch (error) {
+      if (!_windowsReplaceBlocked(error) || attempt == attempts - 1) {
+        rethrow;
+      }
+      if (error.osError?.errorCode == 183) {
+        try {
+          final File destination = File(outPath);
+          if (destination.existsSync()) {
+            destination.deleteSync();
+          }
+          tmpFile.renameSync(outPath);
+          return;
+        }
+        on FileSystemException {
+          // Still locked. Wait and try the replace again.
+        }
+      }
+      sleep(const Duration(milliseconds: 100));
+    }
+  }
 }
 
 void _discard(File tmpFile) {

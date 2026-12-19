@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:avaremp/data/database_replace.dart';
 import 'package:avaremp/place/airspace_volume.dart';
 import 'package:avaremp/storage.dart';
 import 'package:avaremp/utils/path_utils.dart';
@@ -13,6 +14,15 @@ import 'package:vector_map_tiles/vector_map_tiles.dart';
 import 'package:vector_tile_renderer/vector_tile_renderer.dart' as vtr;
 
 class MBTilesLayerManager {
+  static final Set<MBTilesLayerManager> _live = <MBTilesLayerManager>{};
+
+  /// Close every open Vector Map file so a download can replace it.
+  static Future<void> closeAll() async {
+    for (final MBTilesLayerManager manager in List<MBTilesLayerManager>.of(_live)) {
+      manager.close();
+    }
+  }
+
   /// Vector Map database installed with the aeronautical databases.
   static String get nasrPath => PathUtils.getFilePath(
         Storage().dataDir,
@@ -44,6 +54,11 @@ class MBTilesLayerManager {
   /// [force] reopens the file even when [path] is already open. A database
   /// update writes a new file at the same path.
   Future<bool> loadMBTiles(String path, {bool force = false}) async {
+    _live.add(this);
+    if (DatabaseReplace.active) {
+      close();
+      return false;
+    }
     final String stamp = _stampOf(path);
     if (!force && _mbtiles != null && _currentPath == path && _fileStamp == stamp) {
       return true;
@@ -63,8 +78,11 @@ class MBTilesLayerManager {
     try {
       opened = MbTiles(path: path);
       final MbTilesMetadata metadata = opened.getMetadata();
-      if (generation != _loadGeneration) {
+      if (DatabaseReplace.active || generation != _loadGeneration) {
         opened.close();
+        if (DatabaseReplace.active) {
+          close();
+        }
         return false;
       }
       _mbtiles = opened;
@@ -135,6 +153,7 @@ class MBTilesLayerManager {
   }
 
   void close() {
+    _live.remove(this);
     _loadGeneration++;
     if (_mbtiles == null) {
       return;

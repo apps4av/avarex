@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'dart:core';
 import 'dart:isolate';
 import 'package:universal_io/io.dart';
+import 'package:avaremp/data/database_replace.dart';
 import 'package:avaremp/data/main_database_helper.dart';
+import 'package:avaremp/utils/mbtiles_layer.dart';
 import 'package:avaremp/utils/faa_dates.dart';
 import 'package:avaremp/utils/path_utils.dart';
 import 'package:avaremp/storage.dart';
@@ -25,6 +27,7 @@ const String _kZipPath = 'zipPath';
 const String _kUrl = 'url';
 const String _kDataDir = 'dataDir';
 const String _kChartFilename = 'chartFilename';
+const String _kError = 'error';
 
 void _chartDownloadIsolateEntry(Map<String, Object?> start) {
   final SendPort mainSend = start[_kReply]! as SendPort;
@@ -91,7 +94,7 @@ void _chartDownloadIsolateEntry(Map<String, Object?> start) {
           await File(zipPath).delete();
         }
       } catch (_) {}
-      mainSend.send({_kOk: false});
+      mainSend.send({_kOk: false, _kError: e.toString()});
     } finally {
       cancelPort.close();
     }
@@ -160,7 +163,7 @@ void _chartUnzipIsolateEntry(Map<String, Object?> start) {
       try {
         inputStream?.close();
       } catch (_) {}
-      mainSend.send({_kOk: false});
+      mainSend.send({_kOk: false, _kError: e.toString()});
     } finally {
       cancelPort.close();
     }
@@ -173,19 +176,35 @@ class Download {
   SendPort? _chartDownloadCancelSendPort;
   SendPort? _chartUnzipCancelSendPort;
 
-  // While chart files (main.db in DatabasesX) are replaced or removed, keep the
-  // database closed and block re-opening so it is never touched half written.
+  // While chart files (main.db and nasr.mbtiles in DatabasesX) are replaced or
+  // removed, keep them closed. Windows will not replace a file that is open.
   bool _dbReplaceActive = false;
+  String? _failure;
 
   Future<void> _beginDbReplace() async {
+    if (_dbReplaceActive) {
+      return;
+    }
     _dbReplaceActive = true;
-    await MainDatabaseHelper.beginReplace();
+    await DatabaseReplace.begin(() async {
+      await MBTilesLayerManager.closeAll();
+      await MainDatabaseHelper.beginReplace();
+    });
   }
 
   Future<void> _endDbReplace() async {
-    if (_dbReplaceActive) {
-      _dbReplaceActive = false;
-      await MainDatabaseHelper.endReplace();
+    if (!_dbReplaceActive) {
+      return;
+    }
+    _dbReplaceActive = false;
+    await DatabaseReplace.end(() => MainDatabaseHelper.endReplace());
+  }
+
+  void _reportFailure() {
+    final String? failure = _failure;
+    _failure = null;
+    if (failure != null && failure.isNotEmpty) {
+      Storage().setException(failure);
     }
   }
 
@@ -387,6 +406,9 @@ class Download {
       }
       if (map.containsKey(_kOk)) {
         final bool ok = map[_kOk]! as bool;
+        if (!ok) {
+          _failure = map[_kError] as String?;
+        }
         if (ok) {
           callback(chart, 50); // unzip start
           downloadCompleter.complete(true);
@@ -411,6 +433,7 @@ class Download {
     _chartDownloadCancelSendPort = null;
 
     if (!downloadOk) {
+      _reportFailure();
       callback(chart, -1);
       return;
     }
@@ -450,7 +473,11 @@ class Download {
         return;
       }
       if (map.containsKey(_kOk)) {
-        unzipCompleter.complete(map[_kOk]! as bool);
+        final bool ok = map[_kOk]! as bool;
+        if (!ok) {
+          _failure = map[_kError] as String?;
+        }
+        unzipCompleter.complete(ok);
       }
     });
 
@@ -469,6 +496,7 @@ class Download {
     _chartUnzipCancelSendPort = null;
 
     if (!unzipOk) {
+      _reportFailure();
       callback(chart, -1);
       await _deleteZipFile(localFile);
       return;

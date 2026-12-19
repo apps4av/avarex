@@ -18,6 +18,7 @@ import 'package:avaremp/gdl90/nexrad_cache.dart';
 import 'package:avaremp/gdl90/traffic_cache.dart';
 import 'package:avaremp/utils/compass_rose.dart';
 import 'package:avaremp/utils/geo_calculations.dart';
+import 'package:avaremp/data/database_replace.dart';
 import 'package:avaremp/data/main_database_helper.dart';
 import 'package:avaremp/io/gps_recorder.dart';
 import 'package:avaremp/instruments/cdi_vdi.dart';
@@ -223,7 +224,8 @@ class MapScreenState extends State<MapScreen> {
     Storage().airSigmet.change.addListener(_airSigmetListen);
     Storage().tfr.change.addListener(_tfrListen);
     Storage().geoParser.change.addListener(_geoJsonListen);
-    Storage().downloadManager.downloads.addListener(_onChartDownload);
+    DatabaseReplace.addReleaser(_releaseFilesForReplace);
+    DatabaseReplace.resumed.addListener(_onChartDownload);
     _mbtilesManager.loadMBTiles(MBTilesLayerManager.nasrPath);
 
     super.initState();
@@ -232,6 +234,17 @@ class MapScreenState extends State<MapScreen> {
   // A finished download may have added or replaced the Vector Map file.
   void _onChartDownload() {
     _reloadVectorMap();
+  }
+
+  // Drop the tile layer before its file is replaced. Windows cannot replace
+  // nasr.mbtiles while this map still has it open.
+  Future<void> _releaseFilesForReplace() async {
+    _vectorTilesReady = false;
+    if (mounted) {
+      setState(() {});
+    }
+    await WidgetsBinding.instance.endOfFrame;
+    _mbtilesManager.close();
   }
 
   Future<void> _reloadVectorMap() async {
@@ -272,7 +285,8 @@ class MapScreenState extends State<MapScreen> {
     Storage().airSigmet.change.removeListener(_airSigmetListen);
     Storage().tfr.change.removeListener(_tfrListen);
     Storage().geoParser.change.removeListener(_geoJsonListen);
-    Storage().downloadManager.downloads.removeListener(_onChartDownload);
+    DatabaseReplace.removeReleaser(_releaseFilesForReplace);
+    DatabaseReplace.resumed.removeListener(_onChartDownload);
     _previousPosition = null;
     _rubberBandQuery++;
     _rubberBandPlaces.dispose();

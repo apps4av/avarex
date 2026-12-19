@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:avaremp/data/database_replace.dart';
 import 'package:mbtiles/mbtiles.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:universal_io/io.dart';
@@ -533,7 +534,7 @@ double? _headingFromIdent(String ident) {
 ///
 /// A missing file or a database without these tables yields an empty list so the airspace view still opens.
 Future<List<AirspaceDiagram>> loadAirportDiagrams(String dbPath, LatLng center) async {
-  if (!File(dbPath).existsSync()) {
+  if (DatabaseReplace.active || !File(dbPath).existsSync()) {
     return const [];
   }
   Database? db;
@@ -582,7 +583,7 @@ Future<List<AirspaceDiagram>> loadAirportDiagrams(String dbPath, LatLng center) 
 ///
 /// A missing file or a database without `obs` yields an empty list so the airspace view still opens.
 Future<List<AirspaceObstacle>> loadObstacles(String dbPath, LatLng center) async {
-  if (!File(dbPath).existsSync()) {
+  if (DatabaseReplace.active || !File(dbPath).existsSync()) {
     return const [];
   }
   Database? db;
@@ -675,7 +676,7 @@ Future<List<ChartAirport>> loadChartAirports(
   required double west,
   required double east,
 }) async {
-  if (!File(dbPath).existsSync()) {
+  if (DatabaseReplace.active || !File(dbPath).existsSync()) {
     return const [];
   }
   Database? db;
@@ -1537,6 +1538,13 @@ const int _airspaceZoom = 10;
 ///
 /// Reads `class_airspace` and `sua_airspace` from the Vector Map MBTiles database.
 AirspaceScene loadClassAirspace(String mbtilesPath, LatLng center) {
+  if (DatabaseReplace.active) {
+    return const AirspaceScene(
+      radiusNm: airspaceViewRadiusNm,
+      shelves: [],
+      message: 'Vector Map is updating.',
+    );
+  }
   MbTiles? db;
   try {
     db = MbTiles(path: mbtilesPath);
