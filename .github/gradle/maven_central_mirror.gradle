@@ -1,9 +1,10 @@
-// Takes what Gradle would download from Maven Central from Google's mirror,
-// and from Maven Central only what the mirror does not have yet.
-// Maven Central answers GitHub-hosted runners with 429/403 when shared
-// egress IPs download too much. Retrying makes that worse.
+// Takes what Gradle would download from Maven Central or JCenter from Google's
+// Maven Central mirror. JCenter is shut down and redirects to repo1.maven.org,
+// which answers GitHub-hosted runners with HTTP 429. Old plugin buildscripts
+// such as flutter_bluetooth_serial_ble still list jcenter().
 
-def central = ~/^https:\/\/(repo\.maven\.apache\.org|repo1\.maven\.org)\/maven2\/?/
+def central = ~/^https?:\/\/(repo\.maven\.apache\.org|repo1\.maven\.org)\/maven2\/?/
+def jcenter = ~/^https?:\/\/jcenter\.bintray\.com\/?/
 def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
 def fallback = 'mavenCentralBehindMirror'
 
@@ -19,6 +20,19 @@ def addFallback = { RepositoryHandler repositories ->
     }
 }
 
+def rewriteToMirror = { MavenArtifactRepository repository ->
+    def url = repository.url.toString()
+    if (url =~ central) {
+        repository.url = url.replaceFirst(central, mirror)
+        return true
+    }
+    if (url =~ jcenter) {
+        repository.url = mirror
+        return true
+    }
+    return false
+}
+
 def toMirror = { RepositoryHandler repositories ->
     def hasFallback = false
     // all, not configureEach: a configureEach action may not add or move a repository.
@@ -27,15 +41,10 @@ def toMirror = { RepositoryHandler repositories ->
             return
         }
         if (repository instanceof MavenArtifactRepository) {
-            def url = repository.url.toString()
-            if (url =~ central) {
-                // In place, so the order of the repositories stays.
-                repository.url = url.replaceFirst(central, mirror)
-                if (!hasFallback) {
-                    hasFallback = true
-                    addFallback(repositories)
-                    return
-                }
+            if (rewriteToMirror(repository) && !hasFallback) {
+                hasFallback = true
+                addFallback(repositories)
+                return
             }
         }
         // Keep Maven Central last when the build adds a repository later.

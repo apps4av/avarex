@@ -50,6 +50,9 @@ bool _isOnScreen(WidgetTester tester, Finder finder) {
   }
   final Rect rect = tester.getRect(finder.first);
   final Size size = tester.view.physicalSize / tester.view.devicePixelRatio;
+  // Keep a margin from the window edges. Desktop test windows are short, and
+  // controls near the bottom (Save aircraft) can sit under chrome even when
+  // their center is still inside the view.
   return rect.bottom > 48 &&
       rect.top < size.height - 72 &&
       rect.right > 8 &&
@@ -67,11 +70,19 @@ Future<void> scrollUntilOnScreen(
     if (_isOnScreen(tester, item)) {
       return;
     }
-    if (tester.any(scroller)) {
-      await tester.drag(scroller.first, drag);
-      await settle(tester);
-    } else {
+    final int count = scroller.evaluate().length;
+    if (count == 0) {
       await tester.pump(const Duration(milliseconds: 100));
+      continue;
+    }
+    // Documents uses a grid, and some screens have more than one scrollable.
+    // Drag each one so an off-screen tile can move into the window.
+    for (int s = 0; s < count; s++) {
+      await tester.drag(scroller.at(s), drag);
+      await settle(tester);
+      if (_isOnScreen(tester, item)) {
+        return;
+      }
     }
   }
   expect(_isOnScreen(tester, item), isTrue, reason: 'Widget should scroll into view');
@@ -88,6 +99,28 @@ Future<void> tapOnScreen(
   }
   await tester.tap(finder.first);
   await settle(tester);
+}
+
+/// GridView.builder only creates tiles near the viewport, so a folder name may
+/// not exist in the tree until the documents grid has been dragged.
+Future<void> scrollUntilFound(
+  WidgetTester tester,
+  Finder item, {
+  Finder? scrollable,
+  Offset drag = const Offset(0, -220),
+}) async {
+  final Finder scroller = scrollable ?? find.byType(GridView);
+  for (int i = 0; i < 24; i++) {
+    if (tester.any(item) && _isOnScreen(tester, item)) {
+      return;
+    }
+    if (tester.any(scroller)) {
+      await tester.drag(scroller.first, drag);
+      await settle(tester);
+    } else {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
 }
 
 Future<void> goBack(WidgetTester tester) async {
@@ -503,25 +536,33 @@ void main() {
 
         await openDrawerItem(tester, 'Documents');
         await waitFor(tester, find.text('Documents'));
-        if (tester.any(find.text('All Documents'))) {
-          await tapOnScreen(tester, find.text('All Documents'));
-          if (tester.any(find.text('User Docs'))) {
-            await tapOnScreen(tester, find.text('User Docs'));
-          }
-        }
+        // The All Documents / User Docs control is an app-bar dropdown. On
+        // desktop CI windows it can sit off the hit-test area, and scrolling
+        // the grid cannot move it. Folders are already listed for the default
+        // All Documents filter, so open tracks from the grid.
+        await scrollUntilFound(
+          tester,
+          find.text('tracks'),
+          scrollable: find.byType(GridView),
+        );
         if (tester.any(find.text('tracks'))) {
           await tapOnScreen(
             tester,
             find.text('tracks'),
-            scrollable: find.byType(Scrollable),
+            scrollable: find.byType(GridView),
           );
           await tester.pump(const Duration(seconds: 1));
           await settle(tester);
+          await scrollUntilFound(
+            tester,
+            find.text('test_track.kml'),
+            scrollable: find.byType(GridView),
+          );
           if (tester.any(find.text('test_track.kml'))) {
             await tapOnScreen(
               tester,
               find.text('test_track.kml'),
-              scrollable: find.byType(Scrollable),
+              scrollable: find.byType(GridView),
             );
             await settle(tester);
             await tester.pump(const Duration(seconds: 2));
