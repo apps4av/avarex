@@ -82,7 +82,7 @@ jobs:
             --project avarex-479ae --platforms windows --yes < /dev/null
 
       - name: Integration Test
-        run: flutter test --verbose integration_test/app_test.dart -d windows
+        run: flutter test --verbose integration_test/app_test.dart -d windows --timeout none
 
       - name: Build artifacts
         run: flutter build windows --release

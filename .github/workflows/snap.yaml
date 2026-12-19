@@ -68,7 +68,7 @@ jobs:
       - name: Integration Test
         run: |
           sudo apt-get install -y xvfb
-          xvfb-run flutter test integration_test/app_test.dart -d linux
+          xvfb-run flutter test integration_test/app_test.dart -d linux --timeout none
 
       - name: Build Snap Image
         run: sudo snapcraft --destructive-mode

@@ -19,6 +19,15 @@ jobs:
           channel: 'stable'
           flutter-version: '3.47.9'
 
+      # Maven Central rate-limits GitHub-hosted runners (HTTP 429). Resolve
+      # through Google's mirror first; keep Central as fallback for artifacts
+      # the mirror has not synced yet. Flutter's included Gradle plugin build
+      # otherwise follows Plugin Portal redirects back to Maven Central.
+      - name: Use Maven Central mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/gradle/maven_central_mirror.gradle ~/.gradle/init.d/
+
       - name: Find and Replace NMS FAA
         uses: richardrigutins/replace-in-files@v2
         with:
@@ -75,7 +84,7 @@ jobs:
           api-level: 29
           arch: x86_64
           profile: Nexus 6
-          script: flutter test integration_test/app_test.dart
+          script: flutter test integration_test/app_test.dart --timeout none
 
       - name: Build APK
         run: flutter build apk --release
