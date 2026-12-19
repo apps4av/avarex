@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 import 'package:avaremp/storage.dart';
 import 'package:avaremp/utils/toast.dart';
@@ -10,6 +12,7 @@ import 'package:universal_ble/universal_ble.dart';
 // BLE serial service: the Nordic UART service or an HM-10 module. Same list
 // and Connect as on Android; the bytes go to the same buffers. iOS pairs on
 // its own when a receiver asks for it, so there is no Pair/Unpair here.
+// Autopilot data (sendData) goes back out the same way, as on Android.
 class BleIoScreen extends StatefulWidget {
   const BleIoScreen({super.key});
   final bool start = true;
@@ -21,13 +24,20 @@ class BleIoScreenState extends State<BleIoScreen> {
 
   static final String nusService = BleUuidParser.string("6E400001-B5A3-F393-E0A9-E50E24DCCA9E");
   static final String nusTx = BleUuidParser.string("6E400003-B5A3-F393-E0A9-E50E24DCCA9E"); // notify
+  static final String nusRx = BleUuidParser.string("6E400002-B5A3-F393-E0A9-E50E24DCCA9E"); // write
   static final String hm10Service = BleUuidParser.string("FFE0");
-  static final String hm10Data = BleUuidParser.string("FFE1"); // notify
+  static final String hm10Data = BleUuidParser.string("FFE1"); // notify and write
 
   // the connection outlives the screen, as on Android
   static final ValueNotifier<BleDevice?> connectedDevice = ValueNotifier(null);
   static StreamSubscription<Uint8List>? _dataSubscription;
   static StreamSubscription<bool>? _connectionSubscription;
+  // where autopilot data is written: the service and characteristic of the one read from
+  static String? _writeService;
+  static String? _writeCharacteristic;
+  static bool _writeWithoutResponse = true;
+  static int _writeChunk = 20; // the default ATT MTU's payload, until a larger MTU is agreed
+  static bool _writing = false;
 
   StreamSubscription<BleDevice>? _scanSubscription;
   Timer? _scanTimer;
@@ -89,8 +99,15 @@ class BleIoScreenState extends State<BleIoScreen> {
       // on each. Prefer HM-10, else the Nordic UART.
       String? service;
       String? characteristic;
+      // where each service takes writes (autopilot data): the Nordic UART's
+      // RX, or the HM-10's one characteristic
+      Map<String, BleCharacteristic> writable = {};
       for(BleService s in await UniversalBle.discoverServices(id)) {
         for(BleCharacteristic c in s.characteristics) {
+          if((c.uuid == nusRx || c.uuid == hm10Data) &&
+              (c.properties.contains(CharacteristicProperty.writeWithoutResponse) || c.properties.contains(CharacteristicProperty.write))) {
+            writable[s.uuid] = c;
+          }
           if(s.uuid == hm10Service && c.uuid == hm10Data) {
             service = s.uuid;
             characteristic = c.uuid;
@@ -104,6 +121,14 @@ class BleIoScreenState extends State<BleIoScreen> {
       if(service == null || characteristic == null) {
         throw Exception("no Bluetooth serial service on ${device.name ?? id}");
       }
+      // Autopilot data goes back on the same service; without a writable
+      // characteristic there, the receiver is read-only.
+      BleCharacteristic? write = writable[service];
+      if(write != null) {
+        _writeService = service;
+        _writeCharacteristic = write.uuid;
+        _writeWithoutResponse = write.properties.contains(CharacteristicProperty.writeWithoutResponse);
+      }
       _dataSubscription = UniversalBle.characteristicValueStream(id, characteristic).listen((data) {
         Storage().gdl90Buffer.put(data);
         Storage().nmeaBuffer.put(data);
@@ -114,6 +139,12 @@ class BleIoScreenState extends State<BleIoScreen> {
           _clear();
         }
       });
+      if(_writeCharacteristic != null) {
+        try {
+          _writeChunk = max(20, await UniversalBle.requestMtu(id, 247) - 3);
+        }
+        catch(_) {} // stays at 20
+      }
       connectedDevice.value = device;
     }
     catch(e) {
@@ -122,7 +153,36 @@ class BleIoScreenState extends State<BleIoScreen> {
     }
   }
 
+  // Sends data (the autopilot's NMEA) to the connected receiver, in pieces that
+  // fit the link. A send still in progress makes this one a no-op, as on Android.
+  static Future<void> sendData(String data) async {
+    String? id = connectedDevice.value?.deviceId;
+    String? service = _writeService;
+    String? characteristic = _writeCharacteristic;
+    if(_writing || id == null || service == null || characteristic == null || data.isEmpty) {
+      return;
+    }
+    _writing = true;
+    try {
+      Uint8List bytes = utf8.encode(data);
+      for(int start = 0; start < bytes.length; start += _writeChunk) {
+        await UniversalBle.write(id, service, characteristic,
+            bytes.sublist(start, min(start + _writeChunk, bytes.length)),
+            withoutResponse: _writeWithoutResponse);
+      }
+    }
+    catch(e) {
+      Storage().setException("Failed to drive the autopilot.");
+    }
+    finally {
+      _writing = false;
+    }
+  }
+
   static void _clear() {
+    _writeService = null;
+    _writeCharacteristic = null;
+    _writeChunk = 20;
     _dataSubscription?.cancel();
     _dataSubscription = null;
     _connectionSubscription?.cancel();
