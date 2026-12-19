@@ -127,27 +127,30 @@ class IoScreenState extends State<IoScreen> {
                     title: Text(result.device.name ?? result.device.address),
                     content: const Text('Choose an operation with this device.'),
                     actions: <Widget>[
-                      if(!(result.device.isConnected) && result.device.isBonded) TextButton(
+                      if(connectedDevice?.address != result.device.address && result.device.isBonded) TextButton(
                         child: const Text("Connect\u2190"),
                         onPressed: () {
-                          BluetoothConnection.toAddress(result.device.address).then((value) {
+                          // A Bluetooth LE receiver goes straight to LE: the default tries Classic
+                          // first, which takes some 16 s to fail.
+                          final ConnectionType type = result.device.type.stringValue == "le"
+                              ? ConnectionType.BLE : ConnectionType.AUTO;
+                          BluetoothConnection.toAddress(result.device.address, type: type).then((value) {
+                            // The connection is kept and read whether or not this screen is still
+                            // open: leaving it while connecting must not lose the receiver's data.
+                            if(value.isConnected) {
+                              connection = value;
+                              connectedDevice = result.device;
+                              value.input?.listen((data) {
+                                Storage().gdl90Buffer.put(data);
+                                Storage().nmeaBuffer.put(data);
+                              });
+                            }
                             if(mounted) {
                               setState(() {
                                 if(value.isConnected) {
                                   results[results.indexOf(result)] =
                                       makeResult(result, true,
                                           result.device.bondState);
-
-                                  connection = value;
-                                  connectedDevice = result.device;
-                                  if(connection != null) {
-                                    if (connection!.input != null) {
-                                      connection!.input!.listen((data) {
-                                        Storage().gdl90Buffer.put(data);
-                                        Storage().nmeaBuffer.put(data);
-                                      });
-                                    }
-                                  }
                                 }
                                 else {
                                   Toast.showToast(context, "Failed to connect to ${result.device.name ?? result.device.address}", const Icon(Icons.error, color: Colors.red), 3);
