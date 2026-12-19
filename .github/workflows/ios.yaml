@@ -28,6 +28,7 @@ jobs:
       - name: Set app version
         run: |
           echo "APP_VERSION=$(sed -n 's/^version: //p' pubspec.yaml)" >> "$GITHUB_ENV"
+          echo "REF_SLUG=${GITHUB_REF_NAME//\//-}" >> "$GITHUB_ENV"
 
       - uses: subosito/flutter-action@v2
         with:
@@ -136,7 +137,7 @@ jobs:
       - name: Prepare upload artifact
         run: |
           mkdir -p build/artifacts
-          cp build/ios/ipa/*.ipa "build/artifacts/avarex_ios_${APP_VERSION}_${{ github.ref_name }}.ipa"
+          cp build/ios/ipa/*.ipa "build/artifacts/avarex_ios_${APP_VERSION}_${REF_SLUG}.ipa"
 
       - name: Upload Artifact
         run: |
@@ -183,7 +184,7 @@ jobs:
         if: steps.store.outputs.publish == 'true'
         uses: apple-actions/upload-testflight-build@v5
         with:
-          app-path: build/artifacts/avarex_ios_${{ env.APP_VERSION }}_${{ github.ref_name }}.ipa
+          app-path: build/artifacts/avarex_ios_${{ env.APP_VERSION }}_${{ env.REF_SLUG }}.ipa
           issuer-id: ${{ secrets.APPSTORE_ISSUER_ID }}
           api-key-id: ${{ secrets.APPSTORE_API_KEY_ID }}
           api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}

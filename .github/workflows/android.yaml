@@ -14,6 +14,7 @@ jobs:
       - name: Set app version
         run: |
           echo "APP_VERSION=$(sed -n 's/^version: //p' pubspec.yaml)" >> "$GITHUB_ENV"
+          echo "REF_SLUG=${GITHUB_REF_NAME//\//-}" >> "$GITHUB_ENV"
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
@@ -121,8 +122,8 @@ jobs:
       - name: Prepare upload artifacts
         run: |
           mkdir -p build/artifacts
-          cp "${{ steps.sign_apk.outputs.signedReleaseFile }}" "build/artifacts/avarex_android_${APP_VERSION}_${{ github.ref_name }}.apk"
-          cp "${{ steps.sign_aab.outputs.signedReleaseFile }}" "build/artifacts/avarex_android_${APP_VERSION}_${{ github.ref_name }}.aab"
+          cp "${{ steps.sign_apk.outputs.signedReleaseFile }}" "build/artifacts/avarex_android_${APP_VERSION}_${REF_SLUG}.apk"
+          cp "${{ steps.sign_aab.outputs.signedReleaseFile }}" "build/artifacts/avarex_android_${APP_VERSION}_${REF_SLUG}.aab"
 
       - name: Upload release
         uses: appleboy/scp-action@v0.1.7
@@ -152,7 +153,7 @@ jobs:
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
           packageName: com.apps4av.avaremp
-          releaseFiles: build/artifacts/avarex_android_${{ env.APP_VERSION }}_${{ github.ref_name }}.aab
+          releaseFiles: build/artifacts/avarex_android_${{ env.APP_VERSION }}_${{ env.REF_SLUG }}.aab
           track: internal
           status: completed
           whatsNewDirectory: store/whatsnew

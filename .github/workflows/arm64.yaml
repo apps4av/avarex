@@ -12,6 +12,7 @@ jobs:
       - name: Set app version
         run: |
           echo "APP_VERSION=$(sed -n 's/^version: //p' pubspec.yaml)" >> "$GITHUB_ENV"
+          echo "REF_SLUG=${GITHUB_REF_NAME//\//-}" >> "$GITHUB_ENV"
 
       - name: Find and Replace NMS FAA
         uses: richardrigutins/replace-in-files@v2
@@ -34,7 +35,7 @@ jobs:
         run: |
           mkdir -p build/artifacts
           cd build/linux/arm64/release
-          zip -r "../../../artifacts/avarex_linux_arm64_${APP_VERSION}_${{ github.ref_name }}.zip" bundle
+          zip -r "../../../artifacts/avarex_linux_arm64_${APP_VERSION}_${REF_SLUG}.zip" bundle
 
       - name: Upload Artifact
         uses: appleboy/scp-action@v0.1.7
