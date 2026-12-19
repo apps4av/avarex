@@ -564,11 +564,9 @@ class Storage {
       dataDir = "/";
       cacheDir = "/";
     } else {
-      Directory dir = await getApplicationDocumentsDirectory();
-      dataDir =
-          PathUtils.getFilePath(dir.path, "avarex"); // put files in a folder
-      dir = await getApplicationSupportDirectory();
-      cacheDir = dir.path; // for tiles cache
+      Directory dir = (Platform.isIOS || Platform.isAndroid) ? await getApplicationDocumentsDirectory() : await getApplicationSupportDirectory();
+      dataDir = dir.path;
+      cacheDir = dataDir; // for tiles cache
       dir = Directory(dataDir);
       if (!dir.existsSync()) {
         dir.createSync();

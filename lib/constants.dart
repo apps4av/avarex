@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:universal_io/io.dart';
 
 import 'package:flutter/material.dart';
+import 'firebase_options.dart';
 
 class Constants {
   static const weatherUpdateTimeMin = 10;
@@ -164,9 +165,21 @@ class Constants {
 
   // Whether the Firebase-backed cloud features (e.g. Airport Businesses &
   // Reviews) are available. Firebase is only initialized on these platforms
-  // (see main.dart), so this is a capability gate, NOT a Pro/paywall gate.
+  // (see main.dart), and only when lib/firebase_options.dart has real values.
+  // An empty api key makes the Windows C++ SDK abort() in debug builds.
+  // This is a capability gate, NOT a Pro/paywall gate.
   // Flight Intelligence stays on shouldShowProServices (iOS/Android).
-  static final bool firebaseAvailable =
-      (Platform.isIOS || Platform.isAndroid || Platform.isWindows || Platform.isMacOS);
+  static final bool firebaseAvailable = _firebaseConfigured();
+
+  static bool _firebaseConfigured() {
+    if (!(Platform.isIOS ||
+        Platform.isAndroid ||
+        Platform.isWindows ||
+        Platform.isMacOS)) {
+      return false;
+    }
+    final options = DefaultFirebaseOptions.currentPlatform;
+    return options.apiKey.isNotEmpty && options.appId.isNotEmpty;
+  }
 
 }
