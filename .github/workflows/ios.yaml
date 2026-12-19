@@ -29,8 +29,6 @@ jobs:
         run: |
           echo "APP_VERSION=$(sed -n 's/^version: //p' pubspec.yaml)" >> "$GITHUB_ENV"
 
-      # No simulator is booted here: a release IPA is a device build and nothing
-      # in this job runs on a simulator.
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
@@ -102,6 +100,19 @@ jobs:
           # Redirect stdin so any unexpected prompt fails fast instead of
           # hanging the runner waiting on interactive input.
           flutterfire configure --project avarex-479ae --platforms ios --yes < /dev/null
+
+      # Xcode 27.1's iOS 27.1 simulator runtime only includes iPhone Duo.
+      # Pin iPhone 17 to the iOS 27.0 runtime that ships with this image.
+      - name: Boot iOS Simulator
+        uses: futureware-tech/simulator-action@v6
+        with:
+          model: iPhone 17
+          os: iOS
+          os_version: '27.0'
+          wait_for_boot: true
+
+      - name: Integration Test
+        run: flutter test integration_test/app_test.dart -d 'iPhone 17'
 
       - name: Build artifacts
         run: flutter build ipa --release --export-options-plist=ios/GithubActionsExportOptions.plist
