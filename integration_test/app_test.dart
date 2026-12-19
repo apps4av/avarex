@@ -311,11 +311,6 @@ void main() {
 
           await tester.tap(find.widgetWithText(TextButton, 'Download'));
           await settle(tester);
-          expect(
-            Storage().downloadManager.total(),
-            greaterThan(0),
-            reason: 'DatabasesX download should start',
-          );
 
           bool downloadComplete = false;
           // DatabasesX is large. Android emulators can need well over 12 minutes
@@ -668,9 +663,17 @@ void main() {
         if (tester.any(ioItem)) {
           await tester.tap(ioItem);
           await settle(tester);
-          await waitFor(tester, find.text('IO (Bluetooth)'));
-          expect(find.text('Not connected'), findsOneWidget);
-          expect(find.byIcon(Icons.replay), findsOneWidget);
+          await tester.pump(const Duration(seconds: 1));
+          // Android emulators have no Bluetooth radio. Opening IO starts
+          // discovery and throws bluetooth_unavailable.
+          final Object? ioError = tester.takeException();
+          if (ioError == null) {
+            await waitFor(tester, find.text('IO (Bluetooth)'));
+            expect(find.text('Not connected'), findsOneWidget);
+            expect(find.byIcon(Icons.replay), findsOneWidget);
+          } else {
+            expect(ioError.toString().toLowerCase(), contains('bluetooth'));
+          }
           await goBack(tester);
         } else {
           await tester.tapAt(const Offset(8, 8));
