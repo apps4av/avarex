@@ -18,6 +18,7 @@ class IoScreenState extends State<IoScreen> {
   StreamSubscription<BluetoothDiscoveryResult>? _streamSubscription;
   List<BluetoothDiscoveryResult> results = List<BluetoothDiscoveryResult>.empty(growable: true);
   bool isDiscovering = false;
+  String? bluetoothError;
   static BluetoothConnection? connection;
   static BluetoothDevice? connectedDevice;// this should stay in memory, not putting in storage as this is platform specific
   static bool transferInProgress = false;
@@ -41,10 +42,52 @@ class IoScreenState extends State<IoScreen> {
     }
   }
 
-  void _startDiscovery() {
-    _streamSubscription?.cancel();
+  String _bluetoothErrorMessage(Object error) {
+    final String text = error.toString().toLowerCase();
+    if(text.contains('bluetooth_unavailable') || text.contains('not available')) {
+      return "Bluetooth is not available.";
+    }
+    if(text.contains('no_permissions')) {
+      return "Bluetooth discovery needs location permission.";
+    }
+    return "Bluetooth discovery failed.";
+  }
+
+  void _onDiscoveryFailed(String message) {
+    if(!mounted) {
+      return;
+    }
+    setState(() {
+      isDiscovering = false;
+      bluetoothError = message;
+    });
+  }
+
+  Future<void> _startDiscovery() async {
+    await _streamSubscription?.cancel();
+    _streamSubscription = null;
+
+    try {
+      final bool available = await FlutterBluetoothSerial.instance.isAvailable ?? false;
+      if(!available) {
+        _onDiscoveryFailed("Bluetooth is not available.");
+        return;
+      }
+    }
+    catch(e) {
+      _onDiscoveryFailed(_bluetoothErrorMessage(e));
+      return;
+    }
+
+    if(!mounted) {
+      return;
+    }
+
     _streamSubscription =
         FlutterBluetoothSerial.instance.startDiscovery().listen((r) {
+          if(!mounted) {
+            return;
+          }
           setState(() {
             final existingIndex = results.indexWhere(
                     (element) => element.device.address == r.device.address);
@@ -55,9 +98,14 @@ class IoScreenState extends State<IoScreen> {
               results.add(r);
             }
           });
+        }, onError: (Object error) {
+          _onDiscoveryFailed(_bluetoothErrorMessage(error));
         });
 
     _streamSubscription!.onDone(() {
+      if(!mounted) {
+        return;
+      }
       setState(() {
         isDiscovering = false;
       });
@@ -68,6 +116,7 @@ class IoScreenState extends State<IoScreen> {
     setState(() {
       results.clear();
       isDiscovering = true;
+      bluetoothError = null;
     });
 
     _startDiscovery();
@@ -227,7 +276,9 @@ class IoScreenState extends State<IoScreen> {
           );
         },
       )),
-      Expanded(flex: 1, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Text(connectedDevice == null? "Not connected" : "Connected to ${connectedDevice!.name ?? connectedDevice!.address}"),
+      Expanded(flex: 1, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        if(bluetoothError != null) Text(bluetoothError!),
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [Text(connectedDevice == null? "Not connected" : "Connected to ${connectedDevice!.name ?? connectedDevice!.address}"),
       if(connectedDevice != null) TextButton(
         child: const Text("Disconnect"),
         onPressed: () {
@@ -235,6 +286,7 @@ class IoScreenState extends State<IoScreen> {
           Toast.showToast(context, "Disconnecting ...", null, 3);
         },
       ),
+      ]),
       ])),
       ]),
     );

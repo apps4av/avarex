@@ -1357,7 +1357,7 @@ Open: **Menu → IO**
 
 Functions:
 
-- **Device Discovery**: auto-discovery starts when screen opens
+- **Device Discovery**: auto-discovery starts when screen opens. If Bluetooth is missing or discovery cannot start, the screen stays open and shows the reason
 - **Device List**: shows device name, address, signal strength (RSSI in dBm)
   - RSSI color-coded: green = strong, red = weak
   - Icons indicate connection status: connected (↔), paired/bonded (link icon)
