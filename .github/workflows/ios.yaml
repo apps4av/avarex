@@ -115,7 +115,7 @@ jobs:
         run: |
           flutter devices
           xcrun simctl list devices booted
-          flutter test integration_test/app_test.dart -d 'iPhone 17' --timeout none --verbose
+          flutter test integration_test/app_test.dart -d 'iPhone 17' --timeout none
 
       - name: Build artifacts
         run: flutter build ipa --release --export-options-plist=ios/GithubActionsExportOptions.plist

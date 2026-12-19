@@ -65,6 +65,16 @@ Future<void> scrollUntilOnScreen(
   Finder? scrollable,
   Offset drag = const Offset(0, -220),
 }) async {
+  if (tester.any(item)) {
+    try {
+      // Jump the ancestor scrollable without pumpAndSettle; the map never settles.
+      await tester.ensureVisible(item.first);
+      await settle(tester);
+      if (_isOnScreen(tester, item)) {
+        return;
+      }
+    } catch (_) {}
+  }
   final Finder scroller = scrollable ?? find.byType(Scrollable);
   for (int i = 0; i < 24; i++) {
     if (_isOnScreen(tester, item)) {
@@ -111,7 +121,11 @@ Future<void> scrollUntilFound(
 }) async {
   final Finder scroller = scrollable ?? find.byType(GridView);
   for (int i = 0; i < 24; i++) {
-    if (tester.any(item) && _isOnScreen(tester, item)) {
+    if (tester.any(item)) {
+      try {
+        await tester.ensureVisible(item.first);
+        await settle(tester);
+      } catch (_) {}
       return;
     }
     if (tester.any(scroller)) {
@@ -121,6 +135,41 @@ Future<void> scrollUntilFound(
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
+}
+
+/// Document tiles are tall on a 1280x720 Linux window. The filename sits at the
+/// bottom of the card and can fall below the fold, while the card center stays
+/// hittable. Open the file or folder by tapping the card.
+Future<bool> tapDocumentNamed(WidgetTester tester, String name) async {
+  final Finder label = find.text(name);
+  await scrollUntilFound(
+    tester,
+    label,
+    scrollable: find.byType(GridView),
+  );
+  if (!tester.any(label)) {
+    return false;
+  }
+  final Finder card = find.ancestor(
+    of: label.first,
+    matching: find.byType(Card),
+  );
+  final Finder target = tester.any(card) ? card.first : label.first;
+  try {
+    await tester.ensureVisible(target);
+    await settle(tester);
+  } catch (_) {}
+  final Rect rect = tester.getRect(target);
+  final Size size = tester.view.physicalSize / tester.view.devicePixelRatio;
+  // Tap the icon area near the top of the tile. The filename can sit below a
+  // 720-pixel Linux window even when the card itself is on screen.
+  final Offset point = Offset(
+    rect.center.dx.clamp(16.0, size.width - 16.0),
+    (rect.top + 72.0).clamp(56.0, size.height - 24.0),
+  );
+  await tester.tapAt(point);
+  await settle(tester);
+  return true;
 }
 
 Future<void> goBack(WidgetTester tester) async {
@@ -262,10 +311,16 @@ void main() {
 
           await tester.tap(find.widgetWithText(TextButton, 'Download'));
           await settle(tester);
+          expect(
+            Storage().downloadManager.total(),
+            greaterThan(0),
+            reason: 'DatabasesX download should start',
+          );
 
           bool downloadComplete = false;
-          // DatabasesX is large; emulators and CI runners can take several minutes.
-          for (int i = 0; i < 720; i++) {
+          // DatabasesX is large. Android emulators can need well over 12 minutes
+          // to download and extract it.
+          for (int i = 0; i < 1800; i++) {
             await tester.pump(const Duration(seconds: 1));
             if (await databasesReady()) {
               downloadComplete = true;
@@ -540,30 +595,10 @@ void main() {
         // desktop CI windows it can sit off the hit-test area, and scrolling
         // the grid cannot move it. Folders are already listed for the default
         // All Documents filter, so open tracks from the grid.
-        await scrollUntilFound(
-          tester,
-          find.text('tracks'),
-          scrollable: find.byType(GridView),
-        );
-        if (tester.any(find.text('tracks'))) {
-          await tapOnScreen(
-            tester,
-            find.text('tracks'),
-            scrollable: find.byType(GridView),
-          );
+        if (await tapDocumentNamed(tester, 'tracks')) {
           await tester.pump(const Duration(seconds: 1));
           await settle(tester);
-          await scrollUntilFound(
-            tester,
-            find.text('test_track.kml'),
-            scrollable: find.byType(GridView),
-          );
-          if (tester.any(find.text('test_track.kml'))) {
-            await tapOnScreen(
-              tester,
-              find.text('test_track.kml'),
-              scrollable: find.byType(GridView),
-            );
+          if (await tapDocumentNamed(tester, 'test_track.kml')) {
             await settle(tester);
             await tester.pump(const Duration(seconds: 2));
             await settle(tester);
@@ -644,7 +679,7 @@ void main() {
 
         logStep('done');
       },
-      timeout: const Timeout(Duration(minutes: 45)),
+      timeout: const Timeout(Duration(minutes: 60)),
     );
   });
 }
