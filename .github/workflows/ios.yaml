@@ -112,7 +112,10 @@ jobs:
           wait_for_boot: true
 
       - name: Integration Test
-        run: flutter test integration_test/app_test.dart -d 'iPhone 17' --timeout none
+        run: |
+          flutter devices
+          xcrun simctl list devices booted
+          flutter test integration_test/app_test.dart -d 'iPhone 17' --timeout none --verbose
 
       - name: Build artifacts
         run: flutter build ipa --release --export-options-plist=ios/GithubActionsExportOptions.plist

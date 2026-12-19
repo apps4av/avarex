@@ -231,7 +231,8 @@ void main() {
           await settle(tester);
 
           bool downloadComplete = false;
-          for (int i = 0; i < 180; i++) {
+          // DatabasesX is large; emulators and CI runners can take several minutes.
+          for (int i = 0; i < 720; i++) {
             await tester.pump(const Duration(seconds: 1));
             if (await databasesReady()) {
               downloadComplete = true;
@@ -503,20 +504,25 @@ void main() {
         await openDrawerItem(tester, 'Documents');
         await waitFor(tester, find.text('Documents'));
         if (tester.any(find.text('All Documents'))) {
-          await tester.tap(find.text('All Documents'));
-          await settle(tester);
+          await tapOnScreen(tester, find.text('All Documents'));
           if (tester.any(find.text('User Docs'))) {
-            await tester.tap(find.text('User Docs'));
-            await settle(tester);
+            await tapOnScreen(tester, find.text('User Docs'));
           }
         }
         if (tester.any(find.text('tracks'))) {
-          await tester.tap(find.text('tracks'));
-          await settle(tester);
+          await tapOnScreen(
+            tester,
+            find.text('tracks'),
+            scrollable: find.byType(Scrollable),
+          );
           await tester.pump(const Duration(seconds: 1));
           await settle(tester);
           if (tester.any(find.text('test_track.kml'))) {
-            await tester.tap(find.text('test_track.kml'));
+            await tapOnScreen(
+              tester,
+              find.text('test_track.kml'),
+              scrollable: find.byType(Scrollable),
+            );
             await settle(tester);
             await tester.pump(const Duration(seconds: 2));
             await settle(tester);
