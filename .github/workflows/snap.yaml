@@ -14,6 +14,7 @@ jobs:
       - name: Set snap version
         run: |
           echo "APP_VERSION=$(sed -n 's/^version: //p' snap/snapcraft.yaml)" >> "$GITHUB_ENV"
+          echo "REF_SLUG=${GITHUB_REF_NAME//\//-}" >> "$GITHUB_ENV"
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
@@ -76,7 +77,7 @@ jobs:
       - name: Prepare upload artifact
         run: |
           mkdir -p build/artifacts
-          cp avarex*.snap "build/artifacts/avarex_snap_${APP_VERSION}_${{ github.ref_name }}.snap"
+          cp avarex*.snap "build/artifacts/avarex_snap_${APP_VERSION}_${REF_SLUG}.snap"
           
       - name: Upload Artifact
         uses: appleboy/scp-action@v0.1.7
@@ -101,4 +102,4 @@ jobs:
         if: steps.store.outputs.publish == 'true'
         env:
           SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
-        run: snapcraft upload --release=edge "build/artifacts/avarex_snap_${APP_VERSION}_${{ github.ref_name }}.snap"
+        run: snapcraft upload --release=edge "build/artifacts/avarex_snap_${APP_VERSION}_${REF_SLUG}.snap"

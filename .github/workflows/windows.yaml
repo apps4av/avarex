@@ -17,6 +17,7 @@ jobs:
         shell: bash
         run: |
           echo "APP_VERSION=$(sed -n 's/^  msix_version: //p' pubspec.yaml)" >> "$GITHUB_ENV"
+          echo "REF_SLUG=${GITHUB_REF_NAME//\//-}" >> "$GITHUB_ENV"
       # Git for Windows 2.56.1.windows.2 (windows-2022 image 20261207) no
       # longer ships unzip. subosito/flutter-action unpacks the SDK with
       # `unzip -q -o ARCHIVE -d DIR` (actions/runner-images#15504,
@@ -92,17 +93,17 @@ jobs:
         uses: thedoctor0/zip-release@master
         with:
           type: 'zip'
-          filename: ${{github.ref_name}}-windows.zip
+          filename: ${{ env.REF_SLUG }}-windows.zip
           directory: build/windows/x64/runner/Release
       - name: Prepare upload artifact
         shell: bash
         run: |
           mkdir -p build/artifacts
-          cp "build/windows/x64/runner/Release/${{ github.ref_name }}-windows.zip" "build/artifacts/avarex_windows_${APP_VERSION}_${{ github.ref_name }}.zip"
+          cp "build/windows/x64/runner/Release/${REF_SLUG}-windows.zip" "build/artifacts/avarex_windows_${APP_VERSION}_${REF_SLUG}.zip"
           MSIX="$(find . \( -name '*.msix' -o -name '*.msixupload' \) ! -path './.git/*' | head -1 || true)"
           if [[ -n "$MSIX" ]]; then
             mkdir -p build/store-msix
-            cp "$MSIX" "build/artifacts/avarex_windows_${APP_VERSION}_${{ github.ref_name }}.msix"
+            cp "$MSIX" "build/artifacts/avarex_windows_${APP_VERSION}_${REF_SLUG}.msix"
             cp "$MSIX" "build/store-msix/$(basename "$MSIX")"
             echo "MSIX_PATH=$MSIX" >> "$GITHUB_ENV"
             echo "MSIX_DIR=build/store-msix" >> "$GITHUB_ENV"
@@ -115,7 +116,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          files: build/windows/x64/runner/Release/${{github.ref_name}}-windows.zip
+          files: build/windows/x64/runner/Release/${{ env.REF_SLUG }}-windows.zip
       - name: Upload Artifact
         shell: bash
         run: |

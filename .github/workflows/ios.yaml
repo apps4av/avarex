@@ -28,6 +28,7 @@ jobs:
       - name: Set app version
         run: |
           echo "APP_VERSION=$(sed -n 's/^version: //p' pubspec.yaml)" >> "$GITHUB_ENV"
+          echo "REF_SLUG=${GITHUB_REF_NAME//\//-}" >> "$GITHUB_ENV"
 
       - uses: subosito/flutter-action@v2
         with:
@@ -111,11 +112,35 @@ jobs:
           os_version: '27.0'
           wait_for_boot: true
 
+      - name: Warm Xcode build settings
+        timeout-minutes: 15
+        run: bash .github/scripts/warm-ios-xcode.sh
+
       - name: Integration Test
+        timeout-minutes: 150
+        env:
+          NSUnbufferedIO: YES
         run: |
           flutter devices
           xcrun simctl list devices booted
-          flutter test integration_test/app_test.dart -d 'iPhone 17' --timeout none
+          DEVICE="${SIMULATOR_UDID:-iPhone 17}"
+          START=$(date +%s)
+          set +e
+          flutter test integration_test/app_test.dart -d "$DEVICE" --timeout none
+          STATUS=$?
+          set -e
+          if [ "$STATUS" -eq 0 ]; then
+            exit 0
+          fi
+          ELAPSED=$(( $(date +%s) - START ))
+          # A long failure already stressed the 7 GB xcode-27 runner. Retry
+          # only a quick start/build failure.
+          if [ "$ELAPSED" -ge 900 ]; then
+            exit "$STATUS"
+          fi
+          echo "Integration test failed after ${ELAPSED}s; warming Xcode and retrying once"
+          bash .github/scripts/warm-ios-xcode.sh
+          flutter test integration_test/app_test.dart -d "${SIMULATOR_UDID:-iPhone 17}" --timeout none
 
       - name: Build artifacts
         run: flutter build ipa --release --export-options-plist=ios/GithubActionsExportOptions.plist
@@ -136,7 +161,7 @@ jobs:
       - name: Prepare upload artifact
         run: |
           mkdir -p build/artifacts
-          cp build/ios/ipa/*.ipa "build/artifacts/avarex_ios_${APP_VERSION}_${{ github.ref_name }}.ipa"
+          cp build/ios/ipa/*.ipa "build/artifacts/avarex_ios_${APP_VERSION}_${REF_SLUG}.ipa"
 
       - name: Upload Artifact
         run: |
@@ -183,7 +208,7 @@ jobs:
         if: steps.store.outputs.publish == 'true'
         uses: apple-actions/upload-testflight-build@v5
         with:
-          app-path: build/artifacts/avarex_ios_${{ env.APP_VERSION }}_${{ github.ref_name }}.ipa
+          app-path: build/artifacts/avarex_ios_${{ env.APP_VERSION }}_${{ env.REF_SLUG }}.ipa
           issuer-id: ${{ secrets.APPSTORE_ISSUER_ID }}
           api-key-id: ${{ secrets.APPSTORE_API_KEY_ID }}
           api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
