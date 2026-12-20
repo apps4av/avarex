@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:avaremp/utils/toast.dart';
 import 'package:avaremp/storage.dart';
+import 'package:avaremp/io/receiver_link.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bluetooth_serial_ble/flutter_bluetooth_serial_ble.dart';
 
@@ -77,6 +78,7 @@ class IoScreenState extends State<IoScreen> {
   @override
   void initState() {
     super.initState();
+    ReceiverLink.paused = true;
     isDiscovering = widget.start;
     if(isDiscovering) {
       _startDiscovery();
@@ -87,6 +89,7 @@ class IoScreenState extends State<IoScreen> {
   void dispose() {
     // Avoid memory leak (`setState` after dispose) and cancel discovery
     _streamSubscription?.cancel();
+    ReceiverLink.paused = false;
 
     super.dispose();
   }
@@ -130,24 +133,11 @@ class IoScreenState extends State<IoScreen> {
                       if(connectedDevice?.address != result.device.address && result.device.isBonded) TextButton(
                         child: const Text("Connect\u2190"),
                         onPressed: () {
-                          // A Bluetooth LE receiver goes straight to LE: the default tries Classic
-                          // first, which takes some 16 s to fail.
-                          final ConnectionType type = result.device.type.stringValue == "le"
-                              ? ConnectionType.BLE : ConnectionType.AUTO;
-                          BluetoothConnection.toAddress(result.device.address, type: type).then((value) {
-                            // The connection is kept and read whether or not this screen is still
-                            // open: leaving it while connecting must not lose the receiver's data.
-                            if(value.isConnected) {
-                              connection = value;
-                              connectedDevice = result.device;
-                              value.input?.listen((data) {
-                                Storage().gdl90Buffer.put(data);
-                                Storage().nmeaBuffer.put(data);
-                              });
-                            }
+                          ReceiverLink.connect(result.device.address, result.device.name ?? "",
+                              result.device.type.stringValue == "le").then((connected) {
                             if(mounted) {
                               setState(() {
-                                if(value.isConnected) {
+                                if(connected) {
                                   results[results.indexOf(result)] =
                                       makeResult(result, true,
                                           result.device.bondState);
@@ -257,6 +247,10 @@ class IoScreenState extends State<IoScreen> {
   }
 
   void disconnect() {
+    // Disconnecting by hand means not this one for now: do not connect it again unasked.
+    if(connectedDevice != null) {
+      ReceiverLink.disconnectedByHand(connectedDevice!.address);
+    }
     if(mounted && connectedDevice != null) {
       setState(() {
         int index = results.indexWhere((element) => element.device.address == connectedDevice!.address);

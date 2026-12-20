@@ -22,6 +22,7 @@ import 'documents_screen.dart';
 import 'chart/download_screen.dart';
 import 'firebase_options.dart';
 import 'io/io_screen.dart';
+import 'io/receiver_link.dart';
 import 'link/link_screen.dart';
 import 'main_screen.dart';
 import 'scheduler/scheduler_screen.dart';
@@ -86,6 +87,9 @@ void main() {
       }
     }
     runApp(const MainApp());
+    if(Constants.shouldShowBluetoothSpp) {
+      ReceiverLink.start();
+    }
   });
 
 }
