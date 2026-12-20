@@ -1,8 +1,49 @@
 name: avarex 
 version: 1.0.156
 icon: assets/images/logo.png
-summary: AvareX Flight Support 
-description: AvareX provide FAA charts, plates, airport data, weather, air traffic over ADS-B, and lets you create and file flight plans. 
+summary: Free EFB- FAA charts, plates, weather, ADS-B, and flight plans
+description: |
+  AvareX is a free electronic flight bag for pilots on Linux. It shows FAA charts, approach plates, airport data, weather, and ADS-B traffic, and it lets you create and file flight plans.
+
+  IMPORTANT: AvareX is not an FAA-certified GPS and must not be used as a sole means of navigation.
+
+  MOVING MAP
+  • VFR Sectional, TAC, Flyway, and Helicopter charts
+  • IFR Enroute Low, High, and Area charts
+  • Vector map with Class B/C/D and special-use airspace
+  • Track-up or North-up, ownship, range and speed rings
+  • Movable instruments
+  • Offline charts after download
+
+  WEATHER
+  • METAR, TAF, PIREP, AIRMET, SIGMET, and TFRs
+  • Animated radar and winds aloft
+  • WPC charts, icing, turbulence, and winds/temps aloft
+
+  ADS-B TRAFFIC
+  • Connect Stratux, Stratus, Echo, and other GDL90 receivers over Wi-Fi
+  • Traffic targets with altitude, trend, and alerts
+  • Ground proximity terrain alerts
+
+  PLATES AND AIRPORTS
+  • Approach plates, airport diagrams, departures, STARs, and CSUP
+  • Ownship on georeferenced plates
+  • Airport info, runways, and NOTAMs
+
+  FLIGHT PLANNING
+  • Routes from airports, navaids, fixes, airways, and procedures
+  • Navigation log with heading, wind, ground speed, time, and fuel
+  • Winds and terrain profile
+  • File, brief, activate, and close FAA flight plans
+
+  AIRCRAFT, LOGBOOK, AND TOOLS
+  • Aircraft profiles, performance, and weight and balance
+  • Digital logbook
+  • Checklists, notes, documents, and 3D airspace
+
+  Support: support@apps4av.com
+
+  Aviation is inherently risky. Always cross-check with official sources and certified equipment. 
 
 confinement: strict
 base: core22

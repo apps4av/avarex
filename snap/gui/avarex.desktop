@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=avarex
-Comment=AvareX Flight Support
+Comment=Free EFB: FAA charts, plates, weather, ADS-B, and flight plans
 Exec=avarex
 Icon=${SNAP}/meta/gui/avarex.png
 Terminal=false
