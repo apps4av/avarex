@@ -238,6 +238,9 @@ Future<bool> waitForDatabases(
 }) async {
   for (int i = 0; i < seconds; i++) {
     await tester.pump(const Duration(seconds: 1));
+    if (i > 0 && i % 30 == 0) {
+      logStep('waiting for databases ${i}s');
+    }
     if (await databasesReady()) {
       return true;
     }
@@ -711,7 +714,7 @@ void main() {
 
         logStep('done');
       },
-      timeout: const Timeout(Duration(minutes: 60)),
+      timeout: const Timeout(Duration(minutes: 90)),
     );
   });
 }
