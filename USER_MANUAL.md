@@ -15,6 +15,15 @@ This manual documents all features in the current AvareX app, including:
 
 ## AvareX Releases
 
+**1.0.154**
+
+- Traffic circles, trend lines, and relative altitude are easier to see on the chart. Only a red threat circle blinks.
+- Tap a traffic circle or its label to see the traffic report.
+- `TFR` details show start and end times in Zulu.
+- A failed chart download shows the reason. A redownload replaces databases the map had open.
+- `IO` shows why Bluetooth discovery failed.
+- Charts and databases are stored in the app Documents folder on iOS and Android, and in the app support folder on Windows, macOS, and Linux.
+
 **1.0.153**
 
 - A line above `Menu` downloads `DatabasesX` when it is missing, then the Sectional, Plates, CSUP, and Elevation for the region of the first GPS fix. Tap the line to open `Download`.
@@ -570,7 +579,7 @@ Alerts share the global **Audible Alerts** control (`MAP → Map Settings`) with
 - **TAF tap**: Shows TAF forecast
 - **PIREP tap**: Shows pilot report
 - **AIRMET/SIGMET tap**: Shows advisory text. **Long-press**: toggles shape visibility on map
-- **TFR tap**: Shows TFR details, including whether each altitude is `AGL` or `MSL`
+- **TFR tap**: Shows TFR details, including whether each altitude is `AGL` or `MSL`. Start and end times are Zulu.
 - **Game TFR tap**: Shows venue name and `Game TFR (3 NM, SFC-3000' AGL when active)`
 - **Cameras tap**: Opens the pictures from that camera site. Each camera shows its direction (with an arrow for the bearing), the age and UTC time of the picture, and a note if it is out of order or in maintenance. Tap a picture to open it full screen with pinch zoom. Pull down to reload.
 
@@ -959,7 +968,8 @@ Purpose:
 
 - Install/update/delete downloadable data sets by chart category and region
 - Monitor progress with per-item progress ring and stop button
-- Each download is checked for size and damage before it replaces the old copy. If a download stops early, is cancelled, or is damaged, the old data stays in place and the item is left as not installed so it can be tried again
+- Each download is checked for size and damage before it replaces the old copy. If a download stops early, is cancelled, or is damaged, the old data stays in place and the item is left as not installed so it can be tried again. The warning drawer shows the reason a download failed.
+- A redownload closes the databases the map has open, then replaces them. `Vector Map` and `3D` wait until that replace finishes.
 
 **Status Summary Card:**
 - Shows counts of Current, Expired, To Download, and To Delete items
@@ -1811,7 +1821,8 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 
 ## 13) Data Lifecycle and Auto-Update Behavior
 
-- When **DatabasesX** is missing, a line above `Menu` downloads it. After the first GPS fix, that line downloads the Sectional, Plates, CSUP, and Elevation for the region you are in, one at a time. Tap the line to open `Download`. The map stays usable, and the line stays hidden once that region has been downloaded. Other regions and later updates are installed from `MAP` → `Menu` → `Download`. The warning drawer opens that screen when critical data is missing or expired.
+- When **DatabasesX** is missing, a line above `Menu` downloads it. After the first GPS fix, that line downloads the Sectional, Plates, CSUP, and Elevation for the region you are in, one at a time. Tap the line to open `Download`. The map stays usable, and the line stays hidden once that region has been downloaded. Other regions and later updates are installed from `MAP` → `Menu` → `Download`. The warning drawer opens that screen when critical data is missing or expired. A failed download also puts the reason in that drawer.
+- Charts and databases are stored in the app Documents folder on iOS and Android, and in the app support folder on Windows, macOS, and Linux.
 - Weather downloads refresh periodically (10-minute cycle in storage timer).
 - Device GPS starts again after you leave AvareX and come back. On macOS, allow location in System Settings if the GPS permission warning stays on.
 - GPS source modes (tap `SRC` instrument to cycle):

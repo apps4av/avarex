@@ -5,7 +5,9 @@ on: push
 jobs:
 
   build-and-release:
-    runs-on: self-hosted
+    # GitHub-hosted ARM64. ubuntu-22.04 keeps glibc old enough for
+    # Raspberry Pi OS, matching the Snap Linux image.
+    runs-on: ubuntu-22.04-arm
 
     steps:
       - uses: actions/checkout@v4
@@ -13,6 +15,19 @@ jobs:
         run: |
           echo "APP_VERSION=$(sed -n 's/^version: //p' pubspec.yaml)" >> "$GITHUB_ENV"
           echo "REF_SLUG=${GITHUB_REF_NAME//\//-}" >> "$GITHUB_ENV"
+
+      # Flutter does not publish a Linux ARM64 SDK tarball, and
+      # subosito/flutter-action cannot resolve stable on this runner.
+      # Clone the same 3.47.9 tag the other workflows pin, then let the
+      # Flutter tool download the linux-arm64 Dart SDK and engine.
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch 3.47.9 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          git config --global --add safe.directory "$RUNNER_TEMP/flutter"
+          "$RUNNER_TEMP/flutter/bin/flutter" config --no-analytics --enable-linux-desktop
+          "$RUNNER_TEMP/flutter/bin/flutter" --version
+          "$RUNNER_TEMP/flutter/bin/flutter" precache --linux
 
       - name: Find and Replace NMS FAA
         uses: richardrigutins/replace-in-files@v2
@@ -23,13 +38,25 @@ jobs:
           encoding: 'utf8'
           max-parallelism: 10
 
+      - name: Update source repo
+        run: sudo apt-get update
+      - name: Pre-empt libunwind issue for gstreamer
+        run: sudo apt-get install -y libunwind-dev
+      - name: Install audioplayers dependencies
+        run: sudo apt-get install -y libgstreamer1.0-dev libwebkit2gtk-4.0-dev libgstreamer-plugins-base1.0-dev
+      - name: Install dependencies
+        run: sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev xvfb
+
+      - name: Install project dependencies
+        run: flutter pub get
+
       - name: Integration Test
         run: |
           echo aW1wb3J0ICdwYWNrYWdlOmZpcmViYXNlX2NvcmUvZmlyZWJhc2VfY29yZS5kYXJ0JyBzaG93IEZpcmViYXNlT3B0aW9uczsKaW1wb3J0ICdwYWNrYWdlOmZsdXR0ZXIvZm91bmRhdGlvbi5kYXJ0JwogICAgc2hvdyBkZWZhdWx0VGFyZ2V0UGxhdGZvcm0sIGtJc1dlYiwgVGFyZ2V0UGxhdGZvcm07CgpjbGFzcyBEZWZhdWx0RmlyZWJhc2VPcHRpb25zIHsKICBzdGF0aWMgRmlyZWJhc2VPcHRpb25zIGdldCBjdXJyZW50UGxhdGZvcm0gewogICAgaWYgKGtJc1dlYikgewogICAgICByZXR1cm4gd2ViOwogICAgfQogICAgc3dpdGNoIChkZWZhdWx0VGFyZ2V0UGxhdGZvcm0pIHsKICAgICAgY2FzZSBUYXJnZXRQbGF0Zm9ybS5hbmRyb2lkOgogICAgICAgIHJldHVybiBhbmRyb2lkOwogICAgICBjYXNlIFRhcmdldFBsYXRmb3JtLmlPUzoKICAgICAgICByZXR1cm4gaW9zOwogICAgICBjYXNlIFRhcmdldFBsYXRmb3JtLm1hY09TOgogICAgICAgIHJldHVybiBtYWNvczsKICAgICAgY2FzZSBUYXJnZXRQbGF0Zm9ybS53aW5kb3dzOgogICAgICAgIHJldHVybiB3aW5kb3dzOwogICAgICBjYXNlIFRhcmdldFBsYXRmb3JtLmxpbnV4OgogICAgICAgIHRocm93IFVuc3VwcG9ydGVkRXJyb3IoCiAgICAgICAgICAnRGVmYXVsdEZpcmViYXNlT3B0aW9ucyBoYXZlIG5vdCBiZWVuIGNvbmZpZ3VyZWQgZm9yIGxpbnV4IC0gJwogICAgICAgICAgJ3lvdSBjYW4gcmVjb25maWd1cmUgdGhpcyBieSBydW5uaW5nIHRoZSBGbHV0dGVyRmlyZSBDTEkgYWdhaW4uJywKICAgICAgICApOwogICAgICBkZWZhdWx0OgogICAgICAgIHRocm93IFVuc3VwcG9ydGVkRXJyb3IoCiAgICAgICAgICAnRGVmYXVsdEZpcmViYXNlT3B0aW9ucyBhcmUgbm90IHN1cHBvcnRlZCBmb3IgdGhpcyBwbGF0Zm9ybS4nLAogICAgICAgICk7CiAgICB9CiAgfQoKICBzdGF0aWMgY29uc3QgRmlyZWJhc2VPcHRpb25zIHdlYiA9IEZpcmViYXNlT3B0aW9ucygKICAgIGFwaUtleTogJycsCiAgICBhcHBJZDogJycsCiAgICBtZXNzYWdpbmdTZW5kZXJJZDogJycsCiAgICBwcm9qZWN0SWQ6ICcnLAogICAgYXV0aERvbWFpbjogJycsCiAgICBzdG9yYWdlQnVja2V0OiAnJywKICAgIG1lYXN1cmVtZW50SWQ6ICcnLAogICk7CgogIHN0YXRpYyBjb25zdCBGaXJlYmFzZU9wdGlvbnMgYW5kcm9pZCA9IEZpcmViYXNlT3B0aW9ucygKICAgIGFwaUtleTogJycsCiAgICBhcHBJZDogJycsCiAgICBtZXNzYWdpbmdTZW5kZXJJZDogJycsCiAgICBwcm9qZWN0SWQ6ICcnLAogICAgc3RvcmFnZUJ1Y2tldDogJycsCiAgKTsKCiAgc3RhdGljIGNvbnN0IEZpcmViYXNlT3B0aW9ucyBpb3MgPSBGaXJlYmFzZU9wdGlvbnMoCiAgICBhcGlLZXk6ICcnLAogICAgYXBwSWQ6ICcnLAogICAgbWVzc2FnaW5nU2VuZGVySWQ6ICcnLAogICAgcHJvamVjdElkOiAnJywKICAgIHN0b3JhZ2VCdWNrZXQ6ICcnLAogICAgaW9zQnVuZGxlSWQ6ICcnLAogICk7CgogIHN0YXRpYyBjb25zdCBGaXJlYmFzZU9wdGlvbnMgbWFjb3MgPSBGaXJlYmFzZU9wdGlvbnMoCiAgICBhcGlLZXk6ICcnLAogICAgYXBwSWQ6ICcnLAogICAgbWVzc2FnaW5nU2VuZGVySWQ6ICcnLAogICAgcHJvamVjdElkOiAnJywKICAgIHN0b3JhZ2VCdWNrZXQ6ICcnLAogICAgaW9zQnVuZGxlSWQ6ICcnLAogICk7CgogIHN0YXRpYyBjb25zdCBGaXJlYmFzZU9wdGlvbnMgd2luZG93cyA9IEZpcmViYXNlT3B0aW9ucygKICAgIGFwaUtleTogJycsCiAgICBhcHBJZDogJycsCiAgICBtZXNzYWdpbmdTZW5kZXJJZDogJycsCiAgICBwcm9qZWN0SWQ6ICcnLAogICAgYXV0aERvbWFpbjogJycsCiAgICBzdG9yYWdlQnVja2V0OiAnJywKICAgIG1lYXN1cmVtZW50SWQ6ICcnLAogICk7Cgp9Cg== | base64 -d > lib/firebase_options.dart
-          export PATH=${PATH}:/home/zkhan/flutter/bin && xvfb-run flutter test integration_test/app_test.dart -d linux --timeout none
+          xvfb-run flutter test integration_test/app_test.dart -d linux --timeout none
 
       - name: Build Flutter
-        run: export PATH=${PATH}:/home/zkhan/flutter/bin && flutter build linux --release
+        run: flutter build linux --release
 
       - name: Prepare upload artifact
         run: |

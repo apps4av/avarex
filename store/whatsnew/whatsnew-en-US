@@ -1,4 +1,6 @@
-A line above `Menu` downloads `DatabasesX` when it is missing, then the Sectional, Plates, CSUP, and Elevation for the region of the first GPS fix. Tap the line to open `Download`.
-`3D` and `3D Weather` show the aircraft's direction and magnetic heading, on the menu screens and on the long-press `3D` and `3DW` tabs.
-A new install starts in `Day`.
-A new install leaves `Vector Map` off.
+Traffic circles, trend lines, and relative altitude are easier to see on the chart. Only a red threat circle blinks.
+Tap a traffic circle or its label to see the traffic report.
+`TFR` details show start and end times in Zulu.
+A failed chart download shows the reason. A redownload replaces databases the map had open.
+`IO` shows why Bluetooth discovery failed.
+Charts and databases are stored in the app Documents folder on iOS and Android, and in the app support folder on Windows, macOS, and Linux.
