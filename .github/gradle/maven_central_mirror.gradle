@@ -12,11 +12,11 @@ def fallback = 'mavenCentralBehindMirror'
 // range such as androidx.test:runner:1.2+ still asks every repository
 // for maven-metadata.xml. A 429 from Central then fails the release
 // build even though google() already has the artifact.
-def excludeGoogleAndroid = { MavenArtifactRepository repository ->
+// Keep this filter on androidx only. com.google.android:annotations
+// and similar artifacts are on Maven Central, not Google Maven.
+def excludeAndroidx = { MavenArtifactRepository repository ->
     repository.content {
         excludeGroupByRegex(/androidx(\..*)?/)
-        excludeGroupByRegex(/com\.android(\..*)?/)
-        excludeGroupByRegex(/com\.google\.android(\..*)?/)
     }
 }
 
@@ -24,7 +24,7 @@ def addFallback = { RepositoryHandler repositories ->
     repositories.maven { repository ->
         name = fallback
         url = 'https://repo.maven.apache.org/maven2/'
-        excludeGoogleAndroid(repository)
+        excludeAndroidx(repository)
         // Gradle 9.3+: a version range still resolves from the mirror
         // when Maven Central refuses and Gradle disables it.
         if (repository.hasProperty('allowInsecureContinueWhenDisabled')) {
@@ -58,7 +58,7 @@ def toMirror = { RepositoryHandler repositories ->
             // Apply the filter once, while the repository still points at
             // Central or JCenter. A later pass sees the rewritten mirror URL.
             if (url =~ central || url =~ jcenter) {
-                excludeGoogleAndroid(repository)
+                excludeAndroidx(repository)
             }
             if (rewriteToMirror(repository) && !hasFallback) {
                 hasFallback = true
@@ -89,7 +89,7 @@ settingsEvaluated { settings ->
         settings.pluginManagement.repositories { repositories ->
             maven { repository ->
                 url = mirror
-                excludeGoogleAndroid(repository)
+                excludeAndroidx(repository)
             }
             addFallback(repositories)
             gradlePluginPortal()
