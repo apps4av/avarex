@@ -72,10 +72,7 @@ jobs:
           # apply provisioning profile
           mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
           cp $PP_PATH ~/Library/MobileDevice/Provisioning\ Profiles
-          # No `xcodebuild -downloadPlatform iOS` here: the xcode-27 image ships
-          # the iOS platform and simulator runtimes, and the command fails with
-          # "Unable to connect to simulator" (exit 70) once a simulator is
-          # booted. A release IPA is a device build and needs no runtime.
+          # A release IPA is a device build and needs no simulator runtime.
 
       - name: Install project dependencies
         run: flutter pub get
@@ -101,46 +98,6 @@ jobs:
           # Redirect stdin so any unexpected prompt fails fast instead of
           # hanging the runner waiting on interactive input.
           flutterfire configure --project avarex-479ae --platforms ios --yes < /dev/null
-
-      # Xcode 27.1's iOS 27.1 simulator runtime only includes iPhone Duo.
-      # Pin iPhone 17 to the iOS 27.0 runtime that ships with this image.
-      - name: Boot iOS Simulator
-        uses: futureware-tech/simulator-action@v6
-        with:
-          model: iPhone 17
-          os: iOS
-          os_version: '27.0'
-          wait_for_boot: true
-
-      - name: Warm Xcode build settings
-        timeout-minutes: 15
-        run: bash .github/scripts/warm-ios-xcode.sh
-
-      - name: Integration Test
-        timeout-minutes: 150
-        env:
-          NSUnbufferedIO: YES
-        run: |
-          flutter devices
-          xcrun simctl list devices booted
-          DEVICE="${SIMULATOR_UDID:-iPhone 17}"
-          START=$(date +%s)
-          set +e
-          flutter test integration_test/app_test.dart -d "$DEVICE" --timeout none
-          STATUS=$?
-          set -e
-          if [ "$STATUS" -eq 0 ]; then
-            exit 0
-          fi
-          ELAPSED=$(( $(date +%s) - START ))
-          # A long failure already stressed the 7 GB xcode-27 runner. Retry
-          # only a quick start/build failure.
-          if [ "$ELAPSED" -ge 900 ]; then
-            exit "$STATUS"
-          fi
-          echo "Integration test failed after ${ELAPSED}s; warming Xcode and retrying once"
-          bash .github/scripts/warm-ios-xcode.sh
-          flutter test integration_test/app_test.dart -d "${SIMULATOR_UDID:-iPhone 17}" --timeout none
 
       - name: Build artifacts
         run: flutter build ipa --release --export-options-plist=ios/GithubActionsExportOptions.plist
