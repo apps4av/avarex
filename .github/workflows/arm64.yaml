@@ -50,6 +50,11 @@ jobs:
       - name: Install project dependencies
         run: flutter pub get
 
+      # lib/firebase_options.dart is gitignored. Linux has no Firebase
+      # project, so the release build needs the same stub the tests use.
+      - name: Write Linux Firebase stub
+        run: cp .github/scripts/linux-firebase-options.dart lib/firebase_options.dart
+
       - name: Build Flutter
         run: flutter build linux --release
 

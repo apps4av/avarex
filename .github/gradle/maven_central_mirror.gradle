@@ -8,10 +8,23 @@ def jcenter = ~/^https?:\/\/jcenter\.bintray\.com\/?/
 def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
 def fallback = 'mavenCentralBehindMirror'
 
+// AndroidX is published on Google Maven, not Maven Central. A version
+// range such as androidx.test:runner:1.2+ still asks every repository
+// for maven-metadata.xml. A 429 from Central then fails the release
+// build even though google() already has the artifact.
+def excludeGoogleAndroid = { MavenArtifactRepository repository ->
+    repository.content {
+        excludeGroupByRegex(/androidx(\..*)?/)
+        excludeGroupByRegex(/com\.android(\..*)?/)
+        excludeGroupByRegex(/com\.google\.android(\..*)?/)
+    }
+}
+
 def addFallback = { RepositoryHandler repositories ->
     repositories.maven { repository ->
         name = fallback
         url = 'https://repo.maven.apache.org/maven2/'
+        excludeGoogleAndroid(repository)
         // Gradle 9.3+: a version range still resolves from the mirror
         // when Maven Central refuses and Gradle disables it.
         if (repository.hasProperty('allowInsecureContinueWhenDisabled')) {
@@ -41,6 +54,12 @@ def toMirror = { RepositoryHandler repositories ->
             return
         }
         if (repository instanceof MavenArtifactRepository) {
+            def url = repository.url.toString()
+            // Apply the filter once, while the repository still points at
+            // Central or JCenter. A later pass sees the rewritten mirror URL.
+            if (url =~ central || url =~ jcenter) {
+                excludeGoogleAndroid(repository)
+            }
             if (rewriteToMirror(repository) && !hasFallback) {
                 hasFallback = true
                 addFallback(repositories)
@@ -68,7 +87,10 @@ settingsEvaluated { settings ->
     // Flutter's included Gradle plugin build is one of those.
     if (settings.pluginManagement.repositories.isEmpty()) {
         settings.pluginManagement.repositories { repositories ->
-            maven { url = mirror }
+            maven { repository ->
+                url = mirror
+                excludeGoogleAndroid(repository)
+            }
             addFallback(repositories)
             gradlePluginPortal()
         }

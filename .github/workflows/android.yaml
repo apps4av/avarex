@@ -75,7 +75,18 @@ jobs:
           flutterfire configure --project avarex-479ae --platforms android --yes < /dev/null
 
       - name: Build APK
-        run: flutter build apk --release
+        run: |
+          # Maven Central still rate-limits GitHub runners. Retry a 429
+          # instead of failing the release on the first refused metadata
+          # request.
+          for attempt in 1 2 3; do
+            if flutter build apk --release; then
+              exit 0
+            fi
+            echo "flutter build apk failed on attempt ${attempt}"
+            sleep 20
+          done
+          exit 1
 
       - name: Sign APK with keystore
         uses: r0adkll/sign-android-release@v1
@@ -90,7 +101,15 @@ jobs:
           BUILD_TOOLS_VERSION: "34.0.0"
 
       - name: Build AAB
-        run: flutter build appbundle --release
+        run: |
+          for attempt in 1 2 3; do
+            if flutter build appbundle --release; then
+              exit 0
+            fi
+            echo "flutter build appbundle failed on attempt ${attempt}"
+            sleep 20
+          done
+          exit 1
 
       - name: Sign AAB with keystore
         uses: r0adkll/sign-android-release@v1
