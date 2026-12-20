@@ -112,11 +112,21 @@ jobs:
           os_version: '27.0'
           wait_for_boot: true
 
+      - name: Warm Xcode build settings
+        run: bash .github/scripts/warm-ios-xcode.sh
+
       - name: Integration Test
+        timeout-minutes: 120
         run: |
           flutter devices
           xcrun simctl list devices booted
-          flutter test integration_test/app_test.dart -d 'iPhone 17' --timeout none
+          DEVICE="${SIMULATOR_UDID:-iPhone 17}"
+          if flutter test integration_test/app_test.dart -d "$DEVICE" --timeout none; then
+            exit 0
+          fi
+          echo "Integration test failed; warming Xcode and retrying once"
+          bash .github/scripts/warm-ios-xcode.sh
+          flutter test integration_test/app_test.dart -d "${SIMULATOR_UDID:-iPhone 17}" --timeout none
 
       - name: Build artifacts
         run: flutter build ipa --release --export-options-plist=ios/GithubActionsExportOptions.plist
