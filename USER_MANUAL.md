@@ -15,6 +15,10 @@ This manual documents all features in the current AvareX app, including:
 
 ## AvareX Releases
 
+**1.0.156**
+
+- Bug fixes.
+
 **1.0.155**
 
 - Bug fixes.
