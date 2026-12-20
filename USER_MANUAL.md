@@ -15,14 +15,18 @@ This manual documents all features in the current AvareX app, including:
 
 ## AvareX Releases
 
+**1.0.155**
+
+- Bug fixes.
+
 **1.0.154**
 
-- Traffic circles, trend lines, and relative altitude are easier to see on the chart. Only a red threat circle blinks.
+- Traffic is easier to see on the chart. Only a red threat circle blinks.
 - Tap a traffic circle or its label to see the traffic report.
 - `TFR` details show start and end times in Zulu.
-- A failed chart download shows the reason. A redownload replaces databases the map had open.
+- A failed chart download shows the reason. A redownload replaces open databases.
 - `IO` shows why Bluetooth discovery failed.
-- Charts and databases are stored in the app Documents folder on iOS and Android, and in the app support folder on Windows, macOS, and Linux.
+- Charts are stored in Documents on iOS and Android, and in the app support folder on Windows, macOS, and Linux.
 
 **1.0.153**
 

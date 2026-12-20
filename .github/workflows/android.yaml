@@ -74,21 +74,6 @@ jobs:
           # hanging the runner waiting on interactive input.
           flutterfire configure --project avarex-479ae --platforms android --yes < /dev/null
 
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      - name: Integration Test
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          target: playstore
-          api-level: 29
-          arch: x86_64
-          profile: Nexus 6
-          script: flutter test integration_test/app_test.dart --timeout none
-
       - name: Build APK
         run: flutter build apk --release
 

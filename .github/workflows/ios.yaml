@@ -116,10 +116,6 @@ jobs:
         timeout-minutes: 15
         run: bash .github/scripts/warm-ios-xcode.sh
 
-      - name: Install CocoaPods
-        timeout-minutes: 90
-        run: bash .github/scripts/install-ios-pods.sh
-
       - name: Integration Test
         timeout-minutes: 150
         env:
@@ -128,24 +124,21 @@ jobs:
           flutter devices
           xcrun simctl list devices booted
           DEVICE="${SIMULATOR_UDID:-iPhone 17}"
-          LOG="$(mktemp)"
           START=$(date +%s)
           set +e
-          flutter test integration_test/app_test.dart -d "$DEVICE" --timeout none 2>&1 | tee "$LOG"
-          STATUS=${PIPESTATUS[0]}
+          flutter test integration_test/app_test.dart -d "$DEVICE" --timeout none
+          STATUS=$?
           set -e
           if [ "$STATUS" -eq 0 ]; then
             exit 0
           fi
           ELAPSED=$(( $(date +%s) - START ))
-          # Retry a start failure. CocoaPods can spend more than 15 minutes
-          # resolving specs and still fail on a dropped GitHub clone, before
-          # the app ever launches. Do not rerun a test that already started.
-          if [ "$ELAPSED" -ge 900 ] && ! grep -Eq "Error running pod install|Unable to start the app on the device|Connection reset by peer" "$LOG"; then
+          # A long failure already stressed the 7 GB xcode-27 runner. Retry
+          # only a quick start/build failure.
+          if [ "$ELAPSED" -ge 900 ]; then
             exit "$STATUS"
           fi
-          echo "Integration test failed after ${ELAPSED}s; reinstalling pods and retrying once"
-          bash .github/scripts/install-ios-pods.sh
+          echo "Integration test failed after ${ELAPSED}s; warming Xcode and retrying once"
           bash .github/scripts/warm-ios-xcode.sh
           flutter test integration_test/app_test.dart -d "${SIMULATOR_UDID:-iPhone 17}" --timeout none
 

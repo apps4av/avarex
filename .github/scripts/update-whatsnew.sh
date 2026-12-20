@@ -32,18 +32,21 @@ for raw in re.findall(r'^- (.+)$', match.group(2), re.M):
 footer = "Thank you for flying with AvareX. Send feedback to support@apps4av.com."
 lines = items if items else ["Bug fixes."]
 body = "\n".join(lines)
-note = f"{body}\n{footer}" if len(body) + 1 + len(footer) <= 500 else body
-if len(note) > 500:
+# Play counts the uploaded file, including the trailing newline written below.
+max_note = 499
+note = f"{body}\n{footer}" if len(body) + 1 + len(footer) <= max_note else body
+if len(note) > max_note:
     kept, used = [], 0
     for line in lines:
         extra = len(line) if not kept else len(line) + 1
-        if used + extra > 500:
+        if used + extra > max_note:
             break
         kept.append(line)
         used += extra
-    note = "\n".join(kept) if kept else body[:500].rstrip()
+    note = "\n".join(kept) if kept else body[:max_note].rstrip()
 
 out_path.parent.mkdir(parents=True, exist_ok=True)
-out_path.write_text(note.rstrip() + "\n", encoding="utf-8")
-print(f"Wrote {out_path} ({len(note)} chars) from AvareX {match.group(1).strip()}")
+written = note.rstrip() + "\n"
+out_path.write_text(written, encoding="utf-8")
+print(f"Wrote {out_path} ({len(written)} chars) from AvareX {match.group(1).strip()}")
 PY

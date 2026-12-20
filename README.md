@@ -70,7 +70,7 @@ Windows: https://apps.microsoft.com/detail/9mx4hkl30mww?hl=en-us&gl=US
 
 ## Building:
 
-Github Actions builds all store builds.
+Github Actions builds all store builds on every push. Unit tests and the platform integration tests run separately every day at 00:00 UTC, and can also be started from **Actions → Tests → Run workflow**.
 
 On `master`, a version change in `pubspec.yaml` uploads Android to the Play **internal** track, iOS to **TestFlight**, and Windows to Partner Center with **Manual** publish (package committed for certification, not released). A version change in `snap/snapcraft.yaml` uploads Linux to Snap **edge**. Builds still go to apps4av.org on every push. Nothing is sent to production, stable, or a public store listing until you click **Publish** in Partner Center after Windows certification.
 

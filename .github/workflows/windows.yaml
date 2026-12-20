@@ -82,9 +82,6 @@ jobs:
           dart pub global run flutterfire_cli:flutterfire configure \
             --project avarex-479ae --platforms windows --yes < /dev/null
 
-      - name: Integration Test
-        run: flutter test --verbose integration_test/app_test.dart -d windows --timeout none
-
       - name: Build artifacts
         run: flutter build windows --release
       - name: Build artifacts MSIX

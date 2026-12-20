@@ -1,6 +1,2 @@
-Traffic circles, trend lines, and relative altitude are easier to see on the chart. Only a red threat circle blinks.
-Tap a traffic circle or its label to see the traffic report.
-`TFR` details show start and end times in Zulu.
-A failed chart download shows the reason. A redownload replaces databases the map had open.
-`IO` shows why Bluetooth discovery failed.
-Charts and databases are stored in the app Documents folder on iOS and Android, and in the app support folder on Windows, macOS, and Linux.
+Bug fixes.
+Thank you for flying with AvareX. Send feedback to support@apps4av.com.
