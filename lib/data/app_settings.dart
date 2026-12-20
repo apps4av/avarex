@@ -506,4 +506,14 @@ class AppSettings {
     provider.setString("key-link-role", value);
   }
 
+  /// Bluetooth LE receivers connected from the IO screen on iOS (their iOS device ids), as JSON,
+  /// for connecting again unasked: iOS does not show apps what it has paired.
+  String getKnownBleReceivers() {
+    return provider.getValue("key-known-ble-receivers", defaultValue: "[]") as String;
+  }
+
+  void setKnownBleReceivers(String value) {
+    provider.setString("key-known-ble-receivers", value);
+  }
+
 }

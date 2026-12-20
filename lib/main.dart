@@ -23,6 +23,7 @@ import 'chart/download_screen.dart';
 import 'firebase_options.dart';
 import 'io/ble_io_screen.dart';
 import 'io/io_screen.dart';
+import 'io/ble_receiver_link.dart';
 import 'link/link_screen.dart';
 import 'main_screen.dart';
 import 'scheduler/scheduler_screen.dart';
@@ -87,6 +88,9 @@ void main() {
       }
     }
     runApp(const MainApp());
+    if(Constants.shouldShowBluetoothLe) {
+      BleReceiverLink.start();
+    }
   });
 
 }

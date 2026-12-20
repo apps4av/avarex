@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
+import 'package:avaremp/io/ble_receiver_link.dart';
 import 'package:avaremp/storage.dart';
 import 'package:avaremp/utils/toast.dart';
 import 'package:flutter/material.dart';
@@ -204,6 +205,7 @@ class BleIoScreenState extends State<BleIoScreen> {
   @override
   void initState() {
     super.initState();
+    BleReceiverLink.paused = true;
     if(widget.start) {
       _startDiscovery();
     }
@@ -214,6 +216,7 @@ class BleIoScreenState extends State<BleIoScreen> {
     _scanTimer?.cancel();
     UniversalBle.stopScan().catchError((_) {});
     _scanSubscription?.cancel();
+    BleReceiverLink.paused = false;
     super.dispose();
   }
 
@@ -271,11 +274,23 @@ class BleIoScreenState extends State<BleIoScreen> {
                           onPressed: () {
                             Navigator.of(dialogContext).pop();
                             Toast.showToast(this.context, "Connecting to ${_name(device)}", null, 3);
-                            connect(device).catchError((e) {
+                            // Remembered, so it is connected again unasked from now on.
+                            connect(device).then((_) => BleReceiverLink.remember(device.deviceId)).catchError((e) {
                               if(mounted) {
                                 Toast.showToast(this.context, "Failed to connect to ${_name(device)}", const Icon(Icons.error, color: Colors.red), 3);
                               }
                             });
+                          },
+                        ),
+                        if(BleReceiverLink.isKnown(device.deviceId)) TextButton(
+                          child: const Text("Forget"),
+                          onPressed: () {
+                            Navigator.of(dialogContext).pop();
+                            BleReceiverLink.forget(device.deviceId);
+                            if(isConnected) {
+                              disconnect();
+                            }
+                            Toast.showToast(this.context, "${_name(device)} will not be connected unasked", null, 3);
                           },
                         ),
                         TextButton(
@@ -296,6 +311,8 @@ class BleIoScreenState extends State<BleIoScreen> {
           if(connected != null) TextButton(
             child: const Text("Disconnect"),
             onPressed: () {
+              // Disconnecting by hand means not this one for now: do not connect it again unasked.
+              BleReceiverLink.disconnectedByHand(connected.deviceId);
               disconnect();
               Toast.showToast(context, "Disconnecting ...", null, 3);
             },
