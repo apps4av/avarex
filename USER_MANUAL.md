@@ -7,279 +7,73 @@ This manual documents all features in the current AvareX app, including:
 - **What each feature does**
 - **Platform-specific availability**
 - **Annotated screenshots of every major screen**
+- **A Quick Start for the first map tasks**
 - **Step-by-step walkthroughs for common workflows**
 
 > Tip: Screenshots in this manual were captured from the macOS desktop build. Mobile builds (iOS/Android) reflow some controls into bottom sheets, but the labels and workflow remain the same.
 
 ---
 
-## AvareX Releases
+## Quick Start
 
-**1.0.156**
+Use these steps for a first look at the map: set Direct-To, turn layers on or off, change the chart, find an airport, then open its plates and Chart Supplement.
 
-- Bug fixes.
+Before you open plates or CSUP, make sure **Plates** and **CSUP** for your area are downloaded. On first start, after the GPS fix, the line above `Menu` downloads the local region's Sectional, Plates, CSUP, and Elevation. For another region, or if those files are missing, open `MAP` → `Menu` → `Download`, expand `Plates` and `CSUP`, pick your area, and tap `Download`. Without those downloads, plates and Chart Supplement pages for that airport will not show.
 
-**1.0.155**
+![Download screen — expand Plates and CSUP, pick your area, then tap Download](assets/docs/screenshots/05_download_screen.png)
 
-- Bug fixes.
+### Set Direct-To by long-pressing an airport
 
-**1.0.154**
+1. On `MAP`, **long-press** the airport on the chart. The destination popup opens. If several places are nearby, tap the airport in the Nearby list.
+2. Tap `→D`. AvareX sets that airport as Direct-To, centers the map on it, and returns to `MAP`.
 
-- Traffic is easier to see on the chart. Only a red threat circle blinks.
-- Tap a traffic circle or its label to see the traffic report.
-- `TFR` details show start and end times in Zulu.
-- A failed chart download shows the reason. A redownload replaces open databases.
-- `IO` shows why Bluetooth discovery failed.
-- Charts are stored in Documents on iOS and Android, and in the app support folder on Windows, macOS, and Linux.
+![MAP tab — long-press an airport on the chart to open the destination popup](assets/docs/screenshots/01_map_tab.png)
 
-**1.0.153**
+![Destination popup at KBVY — tap →D to set Direct-To. Plates and CSUP are on the same row.](assets/docs/screenshots/36_destination_popup.png)
 
-- A line above `Menu` downloads `DatabasesX` when it is missing, then the Sectional, Plates, CSUP, and Elevation for the region of the first GPS fix. Tap the line to open `Download`.
-- `3D` and `3D Weather` show the aircraft's direction and magnetic heading, on the menu screens and on the long-press `3D` and `3DW` tabs.
-- A new install starts in `Day`.
-- A new install leaves `Vector Map` off.
-- Instrument size, lock, and show/hide are under `Layers` → `Instruments`. The radar timeline is at the top left of the map.
-- The `MAP`, `PLATE`, `CSUP`, `PLAN`, and `FIND` tabs fill the bottom bar. The selected tab is blue, and the bar is shorter in landscape.
-- The `Menu` header is blue.
-- `PLATE` and `CSUP` page names use a darker color in `Day`.
-- Ownship follows each GPS fix.
+### Turn layers on or off
 
-**1.0.152**
+1. On `MAP`, tap `Layers` at the bottom-right (layers icon).
+2. Move a layer's opacity slider. `0` turns the layer off. A value above `0` turns it on.
+3. Tap the close (`X`) icon, or tap outside the popup, to dismiss it.
 
-- The bar above `Menu` downloads `DatabasesX` when it is missing. Install regional charts from `Download`.
-- Fixed GPS after AvareX returns from the background.
-- Fixed GPS on macOS after location is allowed in System Settings.
-- Fixed `Vector Map` and 3D airspace after a database download so they draw the new cycle.
-- A new install starts `Vector Map` at 75%.
-- Instrument rows say `Show Altitude` or `Hide Altitude`. A green title means that instrument is on the screen.
+![Map Layers popup — move a slider to 0 to turn a layer off, or above 0 to turn it on](assets/docs/screenshots/02_map_layers_popup.png)
 
-**1.0.151**
+### Change the chart type
 
-- Removed the intro screens. The app opens on `MAP`.
-- On `MAP`, scroll the Terms of Use and tap `I Agree & Sign`. Open it later from `Menu` → `Terms`.
-- A bar above `Menu` downloads databases and regional charts on first start.
-- Instruments start locked. Use `Unlock` to move them.
-- Tap `support@apps4av.com` in the menu header to email support.
-- The instruments menu opens under an `Instruments` header. Commands are `Expand`, `Contract`, `Lock`, `Rearrange`, and `Reset Layout`. Each instrument is titled `ALT`, with `Add Altitude` or `Remove Altitude` underneath. The title of a `Remove` row is green, because that instrument is already on the screen.
-- Removed `Help` from the instruments menu. Instrument descriptions are in this manual.
-- Chart downloads use a secure connection.
-- Removed the tail number from traffic labels.
-- Traffic circles stay filled, and the outline blinks black and white.
-- Replaced the 1-minute speed ring with an orange icon, white edge, one minute ahead of the aircraft.
+1. On `MAP`, tap `Chart Type` at the bottom-right (map icon).
+2. Tap the chart you want, such as `Sectional`, `TAC`, `IFR Low`, or `IFR High`.
+3. The map switches to that chart.
 
-**0.0.150**
+![Chart Type picker — tap a chart type to switch the map](assets/docs/screenshots/03_map_chart_types.png)
 
-- While rubber banding, crosses mark nearby airports, navaids, and fixes around the waypoint you are dragging.
-- Changed the 3D north mark to a red crosshair. `N`, `E`, `S`, and `W` sit on the arms and turn with the view.
-- `Invert Colors` also inverts the plate drawn on the map.
-- Fixed opening a regional CSUP book from the page list so the PDF stays on screen.
+### Find an airport
 
-**0.0.149**
+1. Tap the `FIND` tab.
+2. Tap `Search` and type the airport identifier, such as `KBOS`.
+3. Tap the left icon on the airport row to open the destination popup. Tap the row itself to set Direct-To and return to `MAP`.
 
-- Follow an X-Plane flight on the same Wi-Fi. Turn on `Broadcast to all mapping apps` and ownship, the PFD, and `Traffic` follow the sim.
-- Fixed `FIND`, a long-press, and a hold so `MAP` moves to that place right away.
+![FIND search for KBOS — tap the left icon for the destination popup, or tap the row for Direct-To](assets/docs/screenshots/30_find_tab_search_kbos.png)
 
-**0.0.148**
+### Check plates of the airport
 
-- Added `Rearrange` to the instruments menu. It lines the instruments that are showing into even rows.
-- Moved `Day` / `Night` and distance units (`Nautical Miles / Knots` or `Statute Miles / MPH`) to `Map Settings`. The intro no longer asks for them.
-- Register and unregister the 1800wxbrief.com email under `PLAN` → `Brief & File`. The intro no longer asks for it.
-- Moved the intro screens to `MAP` → `Menu` → `Intro`. The menu header shows the forum email.
-- Moved `Check Lists` and `Aircraft & Performance` up in the `MAP` menu, under `Write a Note`.
-- Changed the lightning in 3D Weather to purple.
-- Fixed the radar timeline overflowing on a narrow map.
-- Updated the screenshots in the manual.
-
-**0.0.147**
-
-- Added an outline to the floating buttons on `MAP`, `PLATE`, and `CSUP`, and to the instruments and their menu button, so they stand out over light or dark maps.
-- Made the instruments, tape, and `CAP Grid` labels more opaque so they are easier to read.
-- Changed the `CAP Grid` to follow day and night mode.
-- Changed the radar progress bar to a timeline with the start and end times, next to the instruments menu.
-- Moved the altitude slider above the `Layers` button and show the current altitude above it.
-- Changed the `CSUP` tab icon to the text `CS`.
-- Fixed the `PLATE` tab showing no plates when the airport businesses lookup fails.
+Make sure **Plates** for that airport's area are downloaded. Then:
 
-**0.0.146**
+1. Open the destination popup for the airport (long-press on `MAP`, or the left icon on `FIND`).
+2. Tap `Plates`. The `PLATE` tab opens for that airport.
+3. Use the plate selector at the bottom-left to choose the airport diagram, an approach, or another plate.
 
-- Updated the database libraries the app uses.
-- Bug fixes.
+![PLATE tab at KBVY — airport diagram, with the plate selector at the bottom-left](assets/docs/screenshots/31_plate_tab.png)
 
-**0.0.145**
-
-- Updated the libraries the app is built on: PDF viewer, file import and export, dropdown menus, sharing, and more.
-- Bug fixes.
-
-**0.0.144**
-
-- Updated the manual: new screenshots of the screens, and a screenshot of the `CSUP` tab.
+### Check CSUP of the airport
 
-**0.0.143**
-
-- Fixed winds aloft, which stopped loading in the old feed. They now come from the AviationWeather.gov GFA forecast and refresh at most every 30 minutes.
-- Changed the destination popup and the `CSUP` text page back to a plain title. `CSUP` no longer shows an instrument bar.
-- Changed the `FIND` left icon: it no longer has a label under it, and its tap area is bigger.
-
-**0.0.142**
-
-- Added the `CSUP` tab, right of `PLATE`. It shows the Chart Supplement for the `PLATE` airport: the airport text page first, then the airport's CSUP pages, then the regional CSUP PDFs you have downloaded. CSUP pages are no longer in the `PLATE` list.
-- Added a `CSUP` button after `Plates` on the destination popup.
-- Changed the destination popup and `CSUP` text page to a new header card with the identifier, name, elevation, and distance.
-- Changed Map Settings: `Profiles` are now at the top, above the other settings, with a divider. `Invert Colors` is now last.
-- Changed `FIND`: tapping a row now sets Direct-To, and the left icon (now labeled `info`) opens the popup. When `FIND` is opened from the `PLAN` insert button, tapping a row inserts it into the plan.
-- Added toasts when you set a destination or insert or append a waypoint in the plan.
+Make sure **CSUP** for that airport's area is downloaded. Then:
 
-**0.0.141**
+1. From the same destination popup, tap `CSUP`.
+2. The `CSUP` tab opens for that airport. The first page is the airport text page: frequencies, runways, and remarks.
+3. Use the page selector at the bottom-left for the other Chart Supplement pages.
 
-- Added the `RES` instrument. It shows the app's memory use in MB, current on top and maximum below.
-- Added `Invert Colors` in Map Settings. It inverts the colors of the chart and topo map tiles and of plates.
-
-**0.0.140**
-
-- Added the `Cameras` map layer: FAA WeatherCams sites show as camera icons from zoom level 10. Tap one for the latest picture from each camera.
-- Map layers return to their defaults once.
-- In Documents, tap an internet picture to open it full screen, then swipe for the next one.
-- Interrupted or damaged chart downloads no longer break the database.
-
-**0.0.139**
-
-- Added 3D Weather, under Menu and as the `3DW` tab on a long press. It shows winds aloft with the terrain, runways, and aircraft. `Hide Wind` and `Show Wind` turn the wind on and off.
-- 3D Weather has buttons to build 3D NEXRAD radar, lightning, icing, and turbulence. The radar plays the last half hour. Each layer has a key, and must be rebuilt after its time runs out.
-- 3D shows a red arrow with an N above the altitude scale, pointing north as you turn the view.
-- Exit asks Yes or No, with No as the default. On Android, Yes also stops GPS and downloads.
-- The PLAN wind chart samples the middle of each column of the route, and has no seams between cells.
-- The plan uses the first built-in aircraft when none was picked on Aircraft & Performance.
-- Fixed a flash on the plate overlay.
-
-**0.0.138**
-
-- Added Emergency mode under Map Settings, Profiles, Emergency. It opens a north-up map with the glide ring and four cards for best glide speed, the best runway to land on, a checklist, and the frequencies to declare.
-- Pick the Emergency checklist from the Emergency tile on the Profile screen.
-- The glide circle, plan cruise, and aircraft icon use the aircraft chosen on Aircraft & Performance.
-- Chart downloads work out the chart cycle from the date.
-
-**0.0.137**
-
-- Built-in aircraft include cruise speed, fuel endurance, best glide, sink rate, and best climb.
-- The glide circle and the PLAN altitude icon use those figures when the profile leaves them empty.
-- 3D draws each airport's runway diagram at the field.
-- 3D leaves out the circle at a surface airport.
-- Help copies this version's manual into Documents, named with the version, and drops the copy from an older install.
-- The weather altitude slider label is larger.
-- Menu `Messages` keeps each Apps4Av message until you swipe it away.
-- Select the title, text, or web address in an Apps4Av message to copy it.
-
-**0.0.136**
-
-- Type an altitude on each PLAN waypoint.
-- The altitude icon picks the fastest cruise altitude from winds and the aircraft.
-- Add Best Climb Speed and Best Climb Rate. The altitude icon uses them.
-- Opening PLAN fills cruise speed and fuel flow from the aircraft.
-- A procedure altitude is copied into the plan Alt column.
-- 3D draws the plan at each leg's altitude.
-- 3D shelf floors sit on the terrain.
-- 3D TFR shows AGL or MSL, and the picture includes that ground.
-- TFR details show AGL or MSL.
-- Onboarding downloads Elevation with the other charts.
-- Tap the MT instrument to switch North Up and Track Up. Olive means track-up.
-- The weather altitude slider sits under the Pro icon.
-- Map and Plate stay loaded when you switch between them.
-- 3D Wind starts off. Turn it on for colored winds-aloft streaks.
-- Wind streaks in 3D stay above the terrain.
-- The plan wind chart keeps the last forecast while a new one downloads.
-
-**0.0.135**
-
-- Share the active plan from Menu `Link`. One device is Master. Slave devices copy that plan and the active waypoint.
-- Sync plates to the active airport waypoint.
-
-**0.0.134**
-
-- Open the PFD from `Menu`.
-- Show an Apps4Av message when you open the app. Tap `OK`.
-
-**0.0.133**
-
-- Open 3D Class B, C, D, and SUA from the destination `3D` tab.
-- Shelf labels such as `25-43` (`SF` is surface).
-- Airspace above 10,000 ft is cut open.
-- Vector Map labels such as `SF-50`. Zoomed out, Class B is drawn first.
-- Menu `3D` adds terrain and ADS-B dots.
-- Menu `Cloud` is `Internet`.
-- 3D draws the plan at its altitude.
-- 3D draws the glide ring, and TFR or Game TFR when on.
-- Ownship pulses once a second.
-- 3D chips hide B, C, D, SUA, terrain, TFR, Game TFR, the plan, or obstacles.
-
-**0.0.132**
-
-- Draw a holding pattern from the Hold button beside a fix or navaid name on the Main tab. A dialog sets the inbound course, turn direction, and a 1.5, 2, 3, or 4 NM leg.
-- A map profile saves whichever items are checked: layers, weather, traffic volume, instruments, plan, plate, chart type, aircraft, and checklist. Applying the profile restores those items.
-
-**0.0.131**
-
-- Draw Elevation terrain in 3D behind the PFD horizon.
-- Draw the lined-up runway in 3D on the PFD within 10 NM.
-- Hold the PFD OBS knobs to set a course; the Nav course line and CDI follow, and a double-tap returns to the GPS course.
-- Coast ownship after the last GPS fix until the No GPS lock warning, then freeze.
-
-**0.0.130**
-
-- Fixed ETA and ETE to use live ground speed.
-
-**0.0.129**
-
-- Update Flight Intelligence to Gemini 3.8 Flash with Google Search.
-
-**0.0.128**
-
-- Add Van's RV-9A to built-in aircraft performance.
-- Translate one NOTAM from the destination NOTAM tab.
-- Delete a map profile from its three-dot menu.
-- Applying a map profile keeps the current chart, north up, and audible alerts.
-- Bug fixes.
-
-**0.0.127**
-
-- Save and apply named map profiles from Map Settings.
-- Show RP under the runway number for right traffic.
-- Translate a single NOTAM with Flight Intelligence from the NOTAM tab.
-- Bug fixes.
-
-**0.0.126**
-
-- Fetch airport NOTAMs from the FAA production NOTAM service.
-- Bug fixes.
-
-**0.0.125**
-
-- Update the Terms of Use and require a new signature.
-- After signing updated terms, skip setup if onboarding was already finished.
-- Bug fixes.
-
-**0.0.124**
-
-- Bug fixes.
-
-**0.0.123**
-
-- Bug fixes.
-
-**0.0.122**
-
-- Bug fixes.
-
-**0.0.121**
-
-- Bug fixes.
-
-**0.0.120**
-
-- Enable Cloud features on Windows and macOS.
-- Fix Plan waypoint reorder so drops land on the intended index.
-- Fix sign-in.
-- Rearrange weather, traffic, and nav buttons.
-- Bug fixes.
+![CSUP tab at KBVY — airport text page, with the page selector at the bottom-left](assets/docs/screenshots/34_csup_tab.png)
 
 ---
 
@@ -2690,3 +2484,38 @@ Notes:
 - AvareX always listens on UDP `4000` (Stratux/Stratus/Echo GDL90, and Avidyne IFD Capstone), `43211` (ForeFlight), and `49002` (X-Plane's mapping-app broadcast, plus NMEA and GDL90). There is no port to configure inside the app — if data is reaching the phone over Wi-Fi and Local Network is allowed, AvareX will pick it up.
 
 ---
+
+## AvareX Releases
+
+**1.0.157**
+
+- Fixed an iOS launch crash in release builds.
+
+**1.0.156**
+
+- Bug fixes.
+
+**1.0.155**
+
+- Bug fixes.
+
+**1.0.154**
+
+- Traffic is easier to see on the chart. Only a red threat circle blinks.
+- Tap a traffic circle or its label to see the traffic report.
+- `TFR` details show start and end times in Zulu.
+- A failed chart download shows the reason. A redownload replaces open databases.
+- `IO` shows why Bluetooth discovery failed.
+- Charts are stored in Documents on iOS and Android, and in the app support folder on Windows, macOS, and Linux.
+
+**1.0.153**
+
+- A line above `Menu` downloads `DatabasesX` when it is missing, then the Sectional, Plates, CSUP, and Elevation for the region of the first GPS fix. Tap the line to open `Download`.
+- `3D` and `3D Weather` show the aircraft's direction and magnetic heading, on the menu screens and on the long-press `3D` and `3DW` tabs.
+- A new install starts in `Day`.
+- A new install leaves `Vector Map` off.
+- Instrument size, lock, and show/hide are under `Layers` → `Instruments`. The radar timeline is at the top left of the map.
+- The `MAP`, `PLATE`, `CSUP`, `PLAN`, and `FIND` tabs fill the bottom bar. The selected tab is blue, and the bar is shorter in landscape.
+- The `Menu` header is blue.
+- `PLATE` and `CSUP` page names use a darker color in `Day`.
+- Ownship follows each GPS fix.

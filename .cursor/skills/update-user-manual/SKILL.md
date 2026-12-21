@@ -1,16 +1,17 @@
 ---
 name: update-user-manual
 description: >-
-  Updates USER_MANUAL.md to match current code, prepends an AvareX Releases
-  changelog entry whenever pubspec.yaml version changes, and syncs
-  store/whatsnew from that entry. Use when bumping version, editing
-  pubspec.yaml, writing release notes, updating USER_MANUAL.md, or
-  documenting user-facing AvareX changes.
+  Updates USER_MANUAL.md to match current code, keeps a Quick Start at the
+  front, adds an AvareX Releases changelog entry at the back whenever
+  pubspec.yaml version changes, keeps only the last 5 releases, and syncs
+  store/whatsnew from that entry.
+  Use when bumping version, editing pubspec.yaml, writing release notes,
+  updating USER_MANUAL.md, or documenting user-facing AvareX changes.
 ---
 
 # Update User Manual
 
-Keep `USER_MANUAL.md` accurate against the code, add a release note at the top of **AvareX Releases** for every new `version:` in `pubspec.yaml`, and sync store “What’s new” from that same entry.
+Keep `USER_MANUAL.md` accurate against the code. Put a **Quick Start** at the front of the document. Put **AvareX Releases** at the back. Add a release note at the top of **AvareX Releases** for every new `version:` in `pubspec.yaml`, keep only the last 5 release entries, and sync store “What’s new” from that same entry.
 
 Do this in the same turn as a version bump. Do not wait to be asked.
 
@@ -26,15 +27,45 @@ After updating `USER_MANUAL.md`, regenerate the PDF in `assets/docs/`.
 
 ```
 - [ ] Read version from pubspec.yaml (the X.Y.Z before +build)
-- [ ] Read the top changelog version in USER_MANUAL.md
+- [ ] Read the top changelog version in USER_MANUAL.md (first **X.Y.Z** after ## AvareX Releases)
 - [ ] Find the last pubspec version change in git (see below)
 - [ ] Diff user-facing code since that commit
-- [ ] Update manual body sections that no longer match the app
-- [ ] If version is new, prepend a changelog block from that diff
+- [ ] Keep Quick Start at the front and AvareX Releases at the back
+- [ ] Update Quick Start and manual body sections that no longer match the app
+- [ ] If version is new, insert a changelog block at the top of AvareX Releases
 - [ ] If version already has an entry, update that entry's bullets
+- [ ] Keep only the last 5 release entries; drop older ones
 - [ ] Sync store/whatsnew/whatsnew-en-US from the latest AvareX Releases entry
 - [ ] Regenerate the PDF
 ```
+
+## Document order
+
+`USER_MANUAL.md` uses this order. Keep it on every update.
+
+1. Title and short intro
+2. **Quick Start** (immediately after the intro, before section 1)
+3. Numbered body sections 1–17
+4. **AvareX Releases** (last section of the document; newest version first; last 5 releases only)
+
+If **AvareX Releases** is not the last `##` section, move the whole section to the end. If **Quick Start** is missing or is not immediately after the intro, put it there. Do not leave release notes at the front.
+
+## Quick Start
+
+Keep **Quick Start** short. It is a first-flight intro, not a copy of the full manual. Use numbered steps and the app's own labels. Put a screenshot with each step, using files in `assets/docs/screenshots/`.
+
+It must include these workflows, in this order:
+
+1. Set `→D` to an airport by long-pressing it on `MAP`, then tapping `→D` on the destination popup.
+2. Turn layers on or off from `MAP` → `Layers` (opacity `0` is off; above `0` is on).
+3. Change the chart type from `MAP` → `Chart Type`.
+4. Find an airport from the `FIND` tab (`Search`, then the airport row).
+5. Check plates of that airport (`Plates` on the destination popup, or the `PLATE` tab).
+6. Check CSUP of that airport (`CSUP` on the destination popup, or the `CSUP` tab).
+
+Tell the pilot to make sure **Plates** and **CSUP** for their area are downloaded before opening them. Point to `MAP` → `Menu` → `Download` if those files are missing.
+
+When those controls, labels, paths, or screenshots change, update Quick Start in the same turn as the rest of the manual.
 
 ## Changes since last pubspec version
 
@@ -79,9 +110,11 @@ Find the current top entry: first `**X.Y.Z**` after `## AvareX Releases`.
 
 | Situation | Action |
 |-----------|--------|
-| version is new (not the top Releases entry) | Insert a new changelog block immediately under `AvareX Releases` |
+| version is new (not the top Releases entry) | Insert a new changelog block immediately under `AvareX Releases`, then drop entries older than the last 5 |
 | version already is the top entry | Update that entry's bullets; do not add a second block |
-| Version was not bumped | Still fix manual body if code/UI changed; do not invent a version |
+| Version was not bumped | Still fix Quick Start and the manual body if code/UI changed; do not invent a version |
+
+After any changelog insert or update, **AvareX Releases** must contain at most 5 version blocks. Drop the oldest entries until 5 remain.
 
 If this session is bumping the version, add/update the changelog even if the user did not mention the manual.
 
@@ -108,7 +141,8 @@ Bullet rules:
 - Use the app's own labels (`MAP`, `PLAN`, `Cloud`, `Brief`).
 - Use `Bug fixes.` only for leftover non-user-visible fixes after the real bullets.
 - Do not add dates, authors, issue numbers, or build (`+N`) numbers.
-- Do not rewrite older entries.
+- Do not rewrite the remaining older entries.
+- Keep only the last 5 release entries. Drop older version blocks.
 
 ## Play / TestFlight what’s new
 
@@ -129,6 +163,7 @@ After completing code changes that affect:
 - Platform-specific availability
 - Map layers, chart types, or overlays
 - Step-by-step user workflows
+- Any Quick Start path (Direct-To, layers, chart type, FIND, plates, CSUP)
 
 ## Manual Structure Reference
 
@@ -136,7 +171,7 @@ The `USER_MANUAL.md` follows this organization:
 
 | Section | Content |
 |---------|---|
-| AvareX Releases | Changelog; newest version first |
+| Quick Start | First-flight intro with screenshots: Direct-To by long-press, layers, chart type, FIND, plates, CSUP; download Plates and CSUP for the area |
 | 1 | Before You Start (safety, requirements, onboarding) |
 | 2 | Platform Feature Availability table |
 | 3 | Main Navigation (tabs, drawers) |
@@ -154,6 +189,7 @@ The `USER_MANUAL.md` follows this organization:
 | 15 | Step-by-Step Use Cases (UC-##) |
 | 16 | Resources and Support |
 | 17 | Forum FAQ (FAQ-##) |
+| AvareX Releases | Changelog at the back of the document; newest version first; last 5 releases only |
 
 ## Update Workflow (manual body)
 
@@ -165,6 +201,7 @@ Determine what changed:
 - **Navigation change**: Update Section 3 + affected feature section
 - **Platform availability**: Update Section 2 table
 - **New use case**: Add UC-## entry in Section 15
+- **Quick Start path change**: Update the matching Quick Start steps
 
 ### Step 2: Locate affected sections
 
@@ -174,6 +211,7 @@ Read USER_MANUAL.md lines for affected sections
 ```
 
 Cross-reference with:
+- Quick Start — if Direct-To, layers, chart type, FIND, plates, or CSUP changed
 - Section 14 (Quick Feature Path Index) - always check if paths changed
 - Section 2 (Platform Availability) - if feature has platform restrictions
 
@@ -213,6 +251,8 @@ Brief description when useful.
 
 Check these items:
 
+- [ ] Quick Start is immediately after the intro, has a screenshot for each step, covers Direct-To, layers, chart type, FIND, plates, and CSUP, and tells the pilot to download Plates and CSUP for their area
+- [ ] AvareX Releases is the last section and lists only the last 5 releases
 - [ ] All new UI paths added to Section 14 index
 - [ ] Platform restrictions noted in Section 2 if applicable
 - [ ] Terminology matches existing manual (e.g., "drawer" not "sidebar")
@@ -221,7 +261,7 @@ Check these items:
 
 ### Step 5: Sync what’s new and regenerate PDF
 
-After updating `USER_MANUAL.md` (body or Releases):
+After updating `USER_MANUAL.md` (body, Quick Start, or Releases):
 
 ```bash
 bash .github/scripts/update-whatsnew.sh
@@ -247,6 +287,7 @@ Use these terms consistently:
 1. Add to Section 4.5 layer list
 2. Describe what the layer shows
 3. Note any dependencies (altitude slider, other layers)
+4. If the on/off path changed, update Quick Start
 
 **Adding a drawer menu item:**
 1. Add to Section 3.2 drawer list
@@ -262,11 +303,14 @@ Use these terms consistently:
 **Changing navigation:**
 1. Update all affected sections
 2. Update Section 14 paths
-3. Search manual for old path references
+3. Update Quick Start if a first-flight step changed
+4. Search manual for old path references
 
 ## Do not
 
 - Change `pubspec.yaml` `version:` from this skill unless the user asked for a version bump.
 - Reformat the whole `USER_MANUAL.md`.
+- Put **AvareX Releases** at the front of the document.
+- Keep more than the last 5 release entries.
 - Add a changelog when version is unchanged.
 - Hand-write `store/whatsnew/whatsnew-en-US`; always generate it from `USER_MANUAL.md`.

@@ -39,5 +39,14 @@ end
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
+    # RevenueCat 5.99.0 compiled with Xcode 27 -O crashes at launch in
+    # Profile/Release (swift_task_dealloc). Debug already uses -Onone.
+    if ['RevenueCat', 'RevenueCatUI'].include?(target.name)
+      target.build_configurations.each do |config|
+        if ['Profile', 'Release'].include?(config.name)
+          config.build_settings['SWIFT_OPTIMIZATION_LEVEL'] = '-Onone'
+        end
+      end
+    end
   end
 end
