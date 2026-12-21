@@ -105,6 +105,7 @@ jobs:
     # `xcode-27` is GitHub's preview image with Xcode 27.x (see
     # actions/runner-images#14404). There is no `macos-27` label.
     runs-on: xcode-27
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
 
@@ -162,23 +163,33 @@ jobs:
           # hanging the runner waiting on interactive input.
           flutterfire configure --project avarex-479ae --platforms ios --yes < /dev/null
 
-      # Xcode 27.1's iOS 27.1 simulator runtime only includes iPhone Duo.
-      # Pin iPhone 17 to the iOS 27.0 runtime that ships with this image.
-      - name: Boot iOS Simulator
-        uses: futureware-tech/simulator-action@v6
-        with:
-          model: iPhone 17
-          os: iOS
-          os_version: '27.0'
-          wait_for_boot: true
+      # CocoaPods and the first Xcode query do not need a booted simulator.
+      # Image 20261216.0451 can pin the xcode-27 runner after boot
+      # (actions/runner-images#15553), so keep that work off the simulator.
+      - name: Install CocoaPods
+        timeout-minutes: 90
+        run: bash .github/scripts/install-ios-pods.sh
 
       - name: Warm Xcode build settings
         timeout-minutes: 15
         run: bash .github/scripts/warm-ios-xcode.sh
 
-      - name: Install CocoaPods
-        timeout-minutes: 90
-        run: bash .github/scripts/install-ios-pods.sh
+      # Xcode 27.1's iOS 27.1 simulator runtime only includes iPhone Duo.
+      # iPhone 17 is available on iOS 27.0 and 27.2. iOS 27.0 on image
+      # 20261216.0451 can leave the runner overloaded until GitHub drops it.
+      # Use the iOS 27.2 runtime instead.
+      - name: Boot iOS Simulator
+        timeout-minutes: 15
+        uses: futureware-tech/simulator-action@v6
+        with:
+          model: iPhone 17
+          os: iOS
+          os_version: '27.2'
+          wait_for_boot: true
+
+      - name: Warm Xcode build settings for the booted simulator
+        timeout-minutes: 15
+        run: bash .github/scripts/warm-ios-xcode.sh
 
       - name: Integration Test
         timeout-minutes: 150
