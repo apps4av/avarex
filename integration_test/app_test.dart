@@ -10,6 +10,7 @@ import 'package:avaremp/main.dart';
 import 'package:avaremp/storage.dart';
 import 'package:avaremp/utils/path_utils.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,6 +43,24 @@ Future<void> tapFinder(WidgetTester tester, Finder finder) async {
   expect(finder, findsWidgets);
   await tester.tap(finder.first);
   await settle(tester);
+}
+
+bool _isHittable(WidgetTester tester, Finder finder) {
+  if (!tester.any(finder)) {
+    return false;
+  }
+  final RenderObject renderObject = tester.renderObject(finder.first);
+  if (renderObject is! RenderBox || !renderObject.hasSize || !renderObject.attached) {
+    return false;
+  }
+  final Offset center = tester.getCenter(finder.first);
+  final HitTestResult result = tester.hitTestOnBinding(center);
+  for (final HitTestEntry entry in result.path) {
+    if (identical(entry.target, renderObject)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 bool _isOnScreen(WidgetTester tester, Finder finder) {
@@ -207,12 +226,30 @@ Future<void> revealInDrawer(WidgetTester tester, Finder item) async {
     of: find.byType(Drawer),
     matching: find.byType(ListView),
   );
-  for (int i = 0; i < 16 && !tester.any(item); i++) {
+  // The drawer ListView builds every row, so a title can exist in the tree
+  // while it sits below the fold. iPhone 17 puts Log Book near the bottom
+  // padding, where a tap misses the row.
+  for (int i = 0; i < 16; i++) {
+    if (_isHittable(tester, item)) {
+      return;
+    }
+    if (tester.any(item)) {
+      try {
+        await tester.ensureVisible(item.first);
+        await settle(tester);
+        if (_isHittable(tester, item)) {
+          return;
+        }
+      } catch (_) {}
+    }
     if (tester.any(list)) {
       await tester.drag(list.first, const Offset(0, -180));
       await settle(tester);
+    } else {
+      await tester.pump(const Duration(milliseconds: 100));
     }
   }
+  expect(_isHittable(tester, item), isTrue, reason: 'Drawer item should be tappable');
 }
 
 Future<void> openDrawerItem(WidgetTester tester, String title) async {
@@ -697,10 +734,10 @@ void main() {
         logStep('io screen when bluetooth is available');
         await openDrawer(tester);
         final Finder ioItem = find.text('IO');
-        await revealInDrawer(tester, ioItem);
-        // IO is Android-only. The emulator has no Bluetooth radio, and opening
-        // IO throws bluetooth_unavailable as an uncaught async error.
+        // IO is absent on some platforms. The Android emulator has no
+        // Bluetooth radio, and opening IO throws bluetooth_unavailable.
         if (tester.any(ioItem) && !Platform.isAndroid) {
+          await revealInDrawer(tester, ioItem);
           await tester.tap(ioItem);
           await settle(tester);
           await waitFor(tester, find.text('IO (Bluetooth)'));
