@@ -3,6 +3,7 @@ import 'package:avaremp/avidyne/avidyne_ifd.dart';
 import 'package:avaremp/instruments/autopilot.dart';
 import 'package:avaremp/link/link_service.dart';
 import 'package:avaremp/io/io_screen.dart';
+import 'package:avaremp/io/ble_io_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:universal_io/io.dart';
 import 'dart:ui' as ui;
@@ -629,6 +630,7 @@ class Storage {
       // send AP data
       String data = AutoPilot.apCreateSentences();
       IoScreenState.sendData(data);
+      BleIoScreenState.sendData(data);
     });
 
     Timer.periodic(const Duration(milliseconds: 100), (tim) async {

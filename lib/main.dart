@@ -21,7 +21,9 @@ import 'destination/destination.dart';
 import 'documents_screen.dart';
 import 'chart/download_screen.dart';
 import 'firebase_options.dart';
+import 'io/ble_io_screen.dart';
 import 'io/io_screen.dart';
+import 'io/ble_receiver_link.dart';
 import 'link/link_screen.dart';
 import 'main_screen.dart';
 import 'scheduler/scheduler_screen.dart';
@@ -86,6 +88,9 @@ void main() {
       }
     }
     runApp(const MainApp());
+    if(Constants.shouldShowBluetoothLe) {
+      BleReceiverLink.start();
+    }
   });
 
 }
@@ -110,6 +115,7 @@ class MainApp extends StatelessWidget {
               '/logbook': (context) => const LogbookScreen(),
               '/pro': (context) => const LoginScreen(),
               if(Constants.shouldShowBluetoothSpp) '/io': (context) => const IoScreen(),
+              if(Constants.shouldShowBluetoothLe) '/io': (context) => const BleIoScreen(),
               if(Constants.shouldShowDeviceLink) '/link': (context) => const LinkScreen(),
               '/notes': (context) => const WritingScreen(),
               '/airspace3d': (context) => const Airspace3DScreen(),
