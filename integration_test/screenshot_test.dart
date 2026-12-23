@@ -17,6 +17,7 @@ import 'package:avaremp/destination/destination.dart';
 import 'package:avaremp/legal/terms_dialog.dart';
 import 'package:avaremp/main.dart';
 import 'package:avaremp/main_screen.dart';
+import 'package:avaremp/map_screen.dart';
 import 'package:avaremp/plan/plan_route.dart';
 import 'package:avaremp/storage.dart';
 import 'package:avaremp/utils/path_utils.dart';
@@ -66,7 +67,7 @@ Future<void> _shot(WidgetTester tester, String name) async {
     return;
   }
   try {
-    final image = await ro.toImage(pixelRatio: 2.0);
+    final image = await ro.toImage(pixelRatio: 1.0);
     final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
     if (byteData == null) {
       debugPrint('Screenshot $name: byteData null');
@@ -178,6 +179,7 @@ void main() {
     int savedPlanIndex = -1;
     int savedPlanDest = 0;
     String savedRouteEntry = '';
+    String savedPerfAircraft = '';
     bool wasSigned = true;
     try {
     // Initialize storage but keep existing user state (databases, signed flag).
@@ -187,6 +189,7 @@ void main() {
     savedPlanIndex = Storage().settings.getActivePlanIndex();
     savedPlanDest = Storage().settings.getActivePlanDestinationIndex();
     savedRouteEntry = Storage().settings.getLastRouteEntry();
+    savedPerfAircraft = Storage().settings.getLastPerformanceAircraft();
     // The first shot is the terms popup. Sign after that, then put the flag back.
     wasSigned = Storage().settings.isSigned();
     Storage().settings.setSign(false);
@@ -240,6 +243,11 @@ void main() {
     if (tester.any(fab)) {
       await tester.tap(fab);
       await tester.pump(const Duration(milliseconds: 500));
+    }
+    // Chart tiles can take several seconds to fill in after launch.
+    for (int i = 0; i < 24; i++) {
+      await Future.delayed(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 200));
     }
     await _shot(tester, '01_map_tab');
 
@@ -323,7 +331,9 @@ void main() {
     navState.pop();
     await tester.pump(const Duration(milliseconds: 500));
 
-    // Aircraft & Performance with all tabs
+    // Aircraft & Performance with all tabs. Use the built-in Skyhawk so
+    // T/O, L/D, and Cruise stay visible even if the saved profile is a helicopter.
+    Storage().settings.setLastPerformanceAircraft('Cessna 172S Skyhawk SP');
     navState.pushNamed('/performance');
     await tester.pump(const Duration(milliseconds: 800));
     await Future.delayed(const Duration(milliseconds: 500));
@@ -460,6 +470,25 @@ void main() {
         await tester.pump(const Duration(milliseconds: 500));
         await _shot(tester, '30_find_tab_search_kbos');
       }
+
+      // Destination popup, same screen as a map long-press.
+      try {
+        final AirportDestination? kbvyPopup = await tester.runAsync<AirportDestination?>(() async {
+          return MainDatabaseHelper.db.findAirport('KBVY');
+        });
+        if (kbvyPopup != null) {
+          final BuildContext popupContext = tester.element(find.byType(MainScreen));
+          MapScreenState.showDestination(popupContext, [kbvyPopup]);
+          await tester.pump(const Duration(milliseconds: 700));
+          await Future.delayed(const Duration(milliseconds: 800));
+          await tester.pump(const Duration(milliseconds: 400));
+          await _shot(tester, '36_destination_popup');
+          navState.pop();
+          await tester.pump(const Duration(milliseconds: 500));
+        }
+      } catch (e) {
+        await _mark('destination popup failed: $e');
+      }
     }
 
     // ===========================================
@@ -541,6 +570,7 @@ void main() {
       await _mark('ERROR: $e\n$st');
     } finally {
       Storage().settings.setSign(wasSigned);
+      Storage().settings.setLastPerformanceAircraft(savedPerfAircraft);
       final String? json = savedPlanJson;
       if (json != null) {
         await _restorePlan(

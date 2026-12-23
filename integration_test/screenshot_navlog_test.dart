@@ -41,7 +41,7 @@ Future<void> _shot(WidgetTester tester, String name) async {
     return;
   }
   try {
-    final image = await ro.toImage(pixelRatio: 2.0);
+    final image = await ro.toImage(pixelRatio: 1.0);
     final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
     if (byteData == null) return;
     final bytes = byteData.buffer.asUint8List();

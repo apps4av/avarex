@@ -2488,6 +2488,16 @@ Notes:
 
 ## AvareX Releases
 
+**1.0.158**
+
+- Change `Invert Colors` to `Night Charts`. Charts and plates show in shades of red.
+- Change `Day` / `Night` to `Light Theme` / `Dark Theme`. The selected tab is dull amber.
+- Added floating `Save aircraft` and `Save changes` buttons on Aircraft & Performance.
+- Change the `W&B` envelope to join the blue points with a line. Drag a point in edit mode to move it.
+- Change the map altitude slider to weather altitude in feet MSL. `PLAN` cruise altitude stays on the plan. `0 MSL` is zero feet MSL.
+- Fixed Ceiling shading to add each station's field elevation.
+- Fixed winds aloft to use the nearest METAR at the level nearest that airport's elevation.
+
 **1.0.157**
 
 - Fixed an iOS launch crash in release builds.
@@ -2508,15 +2518,3 @@ Notes:
 - A failed chart download shows the reason. A redownload replaces open databases.
 - `IO` shows why Bluetooth discovery failed.
 - Charts are stored in Documents on iOS and Android, and in the app support folder on Windows, macOS, and Linux.
-
-**1.0.153**
-
-- A line above `Menu` downloads `DatabasesX` when it is missing, then the Sectional, Plates, CSUP, and Elevation for the region of the first GPS fix. Tap the line to open `Download`.
-- `3D` and `3D Weather` show the aircraft's direction and magnetic heading, on the menu screens and on the long-press `3D` and `3DW` tabs.
-- A new install starts in `Day`.
-- A new install leaves `Vector Map` off.
-- Instrument size, lock, and show/hide are under `Layers` → `Instruments`. The radar timeline is at the top left of the map.
-- The `MAP`, `PLATE`, `CSUP`, `PLAN`, and `FIND` tabs fill the bottom bar. The selected tab is blue, and the bar is shorter in landscape.
-- The `Menu` header is blue.
-- `PLATE` and `CSUP` page names use a darker color in `Day`.
-- Ownship follows each GPS fix.
