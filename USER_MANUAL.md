@@ -245,7 +245,7 @@ All floating buttons and instruments on the `MAP`, `PLATE`, and `CSUP` screens h
 
 #### Altitude slider (above the Layers button)
 - Appears at the bottom right, above the **Layers** button, with the **Weather** layer when a product needing an altitude is on: Cloud tops, Icing, Turbulence, Ceiling, or Wind vectors.
-- Range: 0 to 30,000 ft (1,000 ft increments). The current altitude shows above the slider, and the label is larger while you drag.
+- Range: 0 to 30,000 ft (1,000 ft increments). The current altitude shows above the slider, and the label is larger while you drag. This altitude is for the weather products only. PLAN cruise altitude stays on the plan.
 
 ### 4.4 Map chart types
 
@@ -559,7 +559,7 @@ After waypoints are added (e.g. `KBOS BOS CMK KHPN`), each row shows distance/gr
 - **Insert waypoint**: tap a waypoint to select it, then press **+** (left of the wind forecast) to insert a new waypoint after that position (opens FIND tab; next selection inserts after the selected waypoint)
 - Long press (grab) a waypoint to move it up and down
 - Header row shows plan-wide calculated totals (Distance, Ground Speed, Course, Time, Fuel). Column labels are **Dist**, **GSpd**, **Crs**, **Time**, **Fuel**, **Alt**
-- Each waypoint row has an **Alt** field (feet): the altitude at that waypoint. It starts at the plan default (3000 ft, or the map altitude slider). The first waypoint, when it is an airport, uses that airport's field elevation. Moving an airport into the first row sets Alt back to field elevation. After the altitude icon runs, Alt is the altitude the airplane has reached there while it is still climbing. Once it levels at a cruise altitude, Alt stays on that altitude, and the arrival descent does not replace it with an in-between number. Climb and descent follow best climb speed and rate, so a one-mile leg stays near the altitude it started at and the climb continues on the next leg. The last waypoint stays on the cruise altitude that leg leaves; the path still descends to the runway. Type a new altitude and leave the field to aim that leg at it (ground speed, time, and fuel update). The field shows the altitude reached there. Legs after that one keep the altitudes already chosen. Clear the field to go back to the plan default. Fixes inside an airway or procedure each have their own **Alt**.
+- Each waypoint row has an **Alt** field (feet): the altitude at that waypoint. It starts at the plan default (3000 ft). The first waypoint, when it is an airport, uses that airport's field elevation. Moving an airport into the first row sets Alt back to field elevation. After the altitude icon runs, Alt is the altitude the airplane has reached there while it is still climbing. Once it levels at a cruise altitude, Alt stays on that altitude, and the arrival descent does not replace it with an in-between number. Climb and descent follow best climb speed and rate, so a one-mile leg stays near the altitude it started at and the climb continues on the next leg. The last waypoint stays on the cruise altitude that leg leaves; the path still descends to the runway. Type a new altitude and leave the field to aim that leg at it (ground speed, time, and fuel update). The field shows the altitude reached there. Legs after that one keep the altitudes already chosen. Clear the field to go back to the plan default. Fixes inside an airway or procedure each have their own **Alt**.
 - **Delete entire plan** (trash icon, right of the navigation-log button): confirms, then removes all waypoints from the active plan (hidden when the plan is empty)
 - Airways and procedures show as expandable items with nested waypoints
 
@@ -1853,7 +1853,7 @@ There are three ways to add a waypoint to the plan; the fastest for a brand-new 
 6. Verify the totals header (Dist 148, GSpd 91, Time 01:55, Fuel 18.6 in the example).
 7. Adjust the bottom controls as needed:
    - Cruise speed and fuel flow come from the selected aircraft, read once when PLAN opens
-   - Each waypoint **Alt** column is the altitude reached at that waypoint while the airplane is still climbing. After it levels off, Alt stays on that cruise altitude. A short leg keeps climbing on the next leg. Clear it to use the plan default (3000 ft, or the map altitude slider)
+   - Each waypoint **Alt** column is the altitude reached at that waypoint while the airplane is still climbing. After it levels off, Alt stays on that cruise altitude. A short leg keeps climbing on the next leg. Clear it to use the plan default (3000 ft)
    - **Altitude icon** — next to the forecast dropdown. Picks the fastest altitude for the rest of the route, at least 1,000 ft above the terrain in the next 50 miles. A climb waits 50 miles, and a descent can begin 20 miles after the airplane is at that altitude. Climb and descent use best climb speed and rate, and time and fuel use climb speed while the altitude is changing. A short leg shows the altitude reached there. Odd and even thousands follow the course from the first waypoint to the last
    - **Forecast horizon** — `06H / 12H / 24H` (winds aloft window for nav-log calculations)
 8. To **reorder** legs: long-press and drag rows. To **set a different leg active**, tap its row. To **delete** a leg, swipe right-to-left.
@@ -2129,7 +2129,7 @@ The navigation log gives you per-leg headings, magnetic variation, wind correcti
 
 ![Step 3 — PLAN settings row; the **analytics** icon (graph) to the right of the altitude icon opens the Navigation Log](assets/docs/screenshots/22_plan_with_route.png)
 
-3. Set each leg's altitude in the **Alt** column. An empty cell uses the plan default (3000 ft, or the map altitude slider).
+3. Set each leg's altitude in the **Alt** column. An empty cell uses the plan default (3000 ft).
 4. Set the **Forecast horizon** dropdown (`06H / 12H / 24H`) so wind data matches your departure window.
 5. Cruise speed and fuel flow are read once from the selected aircraft when PLAN opens.
 6. Tap the **analytics icon** (graph, to the right of the altitude icon, tooltip *"Navigation log and terrain"*). The **Navigation Log** opens as a full-screen dialog.

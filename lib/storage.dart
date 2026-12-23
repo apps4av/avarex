@@ -132,6 +132,10 @@ class Storage {
   final PlanRoute _route = PlanRoute("New Plan");
   PlanRoute get route => _route;
 
+  /// Altitude in feet for weather products and the map altitude slider.
+  /// Independent of the plan route altitude.
+  int weatherAltitude = 3000;
+
   /// Holding pattern drawn on the map from the destination popup. One at a time.
   final ValueNotifier<int> holdChange = ValueNotifier<int>(0);
   HoldPattern? hold;

@@ -388,9 +388,9 @@ class _WindVectorLayerState extends State<WindVectorLayer>
     if (fixedAltitude != null && fixedAltitude > 0) {
       return fixedAltitude;
     }
-    final planAltitude = Storage().route.altitude.toDouble();
-    if (planAltitude > 0) {
-      return planAltitude;
+    final weatherAltitude = Storage().weatherAltitude.toDouble();
+    if (weatherAltitude > 0) {
+      return weatherAltitude;
     }
     return GeoCalculations.convertAltitude(Storage().position.altitude);
   }

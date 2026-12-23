@@ -961,7 +961,7 @@ class MapScreenState extends State<MapScreen> {
           IgnorePointer(child: Opacity(opacity: productOpacity, child: ValueListenableBuilder<int>(
             valueListenable: Storage().timeChange,
             builder: (context, value, _) {
-              final int altFt = Storage().route.altitude;
+              final int altFt = Storage().weatherAltitude;
               final List<NexradImage> images = kind == "lightning"
                   ? Storage().fisBlockCache.get("lightning")
                   : Storage().fisBlockCache.get(kind, altitudeFt: altFt);
@@ -991,7 +991,7 @@ class MapScreenState extends State<MapScreen> {
                   final List<Metar> metars =
                       Storage().metar.getAll().map((e) => e as Metar).toList();
                   return _ceilingLayer.build(
-                    altitudeFt: Storage().route.altitude,
+                    altitudeFt: Storage().weatherAltitude,
                     metarRevision: Storage().metar.change.value,
                     current: Gps.toLatLng(Storage().position),
                     metars: metars,
@@ -1849,11 +1849,11 @@ class MapScreenState extends State<MapScreen> {
                   right: 0,
                   bottom: Constants.bottomPaddingSize(context) + Constants.bottomRowHeight + 8,
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    // current planned altitude
+                    // current weather altitude
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: Constants.buttonDecoration(context, Theme.of(context).cardColor.withValues(alpha: 0.8), radius: 12),
-                      child: Text("${Storage().route.altitude ~/ 1000}K ft", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface)),
+                      child: Text("${Storage().weatherAltitude ~/ 1000}K ft", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface)),
                     ),
                     RotatedBox(quarterTurns: -1, child:
                       SizedBox(width: 192, height: 64, child:
@@ -1869,14 +1869,14 @@ class MapScreenState extends State<MapScreen> {
                             ),
                           ),
                           child: Slider(
-                            label: "${(Storage().route.altitude / 1000).toInt()}K ft",
+                            label: "${(Storage().weatherAltitude / 1000).toInt()}K ft",
                             max: 30000,
                             min: 0,
                             divisions: 30,
-                            value: Storage().route.altitude.toDouble(),
+                            value: Storage().weatherAltitude.toDouble(),
                             onChanged: (double value) {
                               setState(() {
-                                Storage().route.altitude = value.toInt();
+                                Storage().weatherAltitude = value.toInt();
                               });
                             },
                           ),
