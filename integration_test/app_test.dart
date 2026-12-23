@@ -70,7 +70,7 @@ bool _isOnScreen(WidgetTester tester, Finder finder) {
   final Rect rect = tester.getRect(finder.first);
   final Size size = tester.view.physicalSize / tester.view.devicePixelRatio;
   // Keep a margin from the window edges. Desktop test windows are short, and
-  // controls near the bottom (Save aircraft) can sit under chrome even when
+  // controls near the bottom can sit under chrome even when
   // their center is still inside the view.
   return rect.bottom > 48 &&
       rect.top < size.height - 72 &&

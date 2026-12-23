@@ -897,78 +897,96 @@ class _AircraftPerformanceScreenState extends State<AircraftPerformanceScreen> {
             _buildWnbTab(),
           ];
 
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Constants.appBarBackgroundColor,
-        title: const Text('Performance'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton2<AircraftPerformanceData>(
-                buttonStyleData: ButtonStyleData(
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
+    return PopScope(
+      canPop: !_showCustomEntry,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (!didPop) {
+          _leaveCustomAircraftEntry();
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: Constants.appBarBackgroundColor,
+          leading: _showCustomEntry
+              ? BackButton(onPressed: _leaveCustomAircraftEntry)
+              : null,
+          title: Text(
+            !_showCustomEntry
+                ? 'Performance'
+                : (_editingExistingTail != null
+                    ? 'Performance - Edit Aircraft'
+                    : 'Performance - New Aircraft'),
+          ),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton2<AircraftPerformanceData>(
+                  buttonStyleData: ButtonStyleData(
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
+                  ),
+                  dropdownStyleData: DropdownStyleData(
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
+                    maxHeight: 400,
+                  ),
+                  isExpanded: false,
+                  valueListenable: ValueNotifier(_selectedAircraft),
+                  items: _allAircraft.map((a) => DropdownItem<AircraftPerformanceData>(
+                    value: a,
+                    child: Text(a.name, style: TextStyle(fontSize: Constants.dropDownButtonFontSize)),
+                  )).toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() {
+                        _selectedAircraft = value;
+                        _takeoffWeightController.text = value.maxGrossWeight.toStringAsFixed(0);
+                        _landingWeightController.text = (value.maxGrossWeight * 0.9).toStringAsFixed(0);
+                      });
+                      _saveSelectedAircraft();
+                      _loadWnbForAircraft();
+                      Aircraft.reloadAircraftIcon();
+                    }
+                  },
                 ),
-                dropdownStyleData: DropdownStyleData(
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
-                  maxHeight: 400,
-                ),
-                isExpanded: false,
-                valueListenable: ValueNotifier(_selectedAircraft),
-                items: _allAircraft.map((a) => DropdownItem<AircraftPerformanceData>(
-                  value: a,
-                  child: Text(a.name, style: TextStyle(fontSize: Constants.dropDownButtonFontSize)),
-                )).toList(),
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() {
-                      _selectedAircraft = value;
-                      _takeoffWeightController.text = value.maxGrossWeight.toStringAsFixed(0);
-                      _landingWeightController.text = (value.maxGrossWeight * 0.9).toStringAsFixed(0);
-                    });
-                    _saveSelectedAircraft();
-                    _loadWnbForAircraft();
-                    Aircraft.reloadAircraftIcon();
-                  }
-                },
               ),
             ),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Expanded(child: pages[_pageIndex.clamp(0, pages.length - 1)]),
-          Padding(
-            padding: const EdgeInsets.all(5),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (int i = 0; i < pageLabels.length; i++)
-                    TextButton(
-                      style: _pageIndex == i
-                          ? TextButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primaryContainer)
-                          : null,
-                      onPressed: () {
-                        setState(() {
-                          if (pageLabels[i] == 'Cruise') {
-                            _syncCruiseAltitudeFromPlan();
-                          }
-                          _pageIndex = i;
-                        });
-                        if (pageLabels[i] == 'W&B') {
-                          _loadWnbForAircraft();
-                        }
-                      },
-                      child: Text(pageLabels[i]),
-                    ),
-                ],
+          ],
+        ),
+        body: Column(
+          children: [
+            Expanded(child: pages[_pageIndex.clamp(0, pages.length - 1)]),
+            if (!_showCustomEntry)
+              Padding(
+                padding: const EdgeInsets.all(5),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (int i = 0; i < pageLabels.length; i++)
+                        TextButton(
+                          style: _pageIndex == i
+                              ? TextButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primaryContainer)
+                              : null,
+                          onPressed: () {
+                            setState(() {
+                              if (pageLabels[i] == 'Cruise') {
+                                _syncCruiseAltitudeFromPlan();
+                              }
+                              _pageIndex = i;
+                            });
+                            if (pageLabels[i] == 'W&B') {
+                              _loadWnbForAircraft();
+                            }
+                          },
+                          child: Text(pageLabels[i]),
+                        ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1940,12 +1958,21 @@ class _AircraftPerformanceScreenState extends State<AircraftPerformanceScreen> {
     );
   }
 
+  void _leaveCustomAircraftEntry() {
+    setState(() {
+      _showCustomEntry = false;
+      _editingExistingTail = null;
+    });
+  }
+
   Widget _buildCustomEntryForm() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    return Stack(
+      children: [
+        SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
           // Aircraft Identification Section
           _buildSectionCard(
             'Aircraft Identification',
@@ -2091,27 +2118,20 @@ class _AircraftPerformanceScreenState extends State<AircraftPerformanceScreen> {
             _buildCruiseTableCard2(),
             const SizedBox(height: 24),
           ],
-          
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              TextButton(
-                onPressed: () => setState(() {
-                  _showCustomEntry = false;
-                  _editingExistingTail = null;
-                }),
-                child: const Text('Cancel'),
-              ),
-              const SizedBox(width: 8),
-              ElevatedButton(
-                onPressed: () => _saveCustomAircraftEntry(),
-                child: Text(_editingExistingTail != null ? 'Save changes' : 'Save aircraft'),
-              ),
             ],
           ),
-          const SizedBox(height: 32),
-        ],
-      ),
+        ),
+        Positioned(
+          right: 16,
+          bottom: 16,
+          child: FloatingActionButton.extended(
+            heroTag: 'saveCustomAircraft',
+            onPressed: () => _saveCustomAircraftEntry(),
+            icon: const Icon(Icons.save),
+            label: Text(_editingExistingTail != null ? 'Save changes' : 'Save aircraft'),
+          ),
+        ),
+      ],
     );
   }
 

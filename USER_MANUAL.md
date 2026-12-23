@@ -1001,9 +1001,9 @@ For **built-in aircraft**: W&B data is from POH (read-only envelope, editable we
 
 Create and manage your saved aircraft profiles:
 
-**Aircraft list**: Tap a row to select that profile for the other tabs. Use the **edit** (pencil) icon to change an existing profile and **Save changes**; use **delete** to remove it from the database.
+**Aircraft list**: Tap a row to select that profile for the other tabs. Use the **edit** (pencil) icon to change an existing profile. The top bar title becomes **Performance - Edit Aircraft**. Use the floating **Save changes** button to store the profile, or the back button to return to **Performance** without saving. Use **delete** to remove a profile from the database.
 
-**Add from template**: Starts a new profile using the currently selected built-in or saved aircraft as a starting point, then **Save aircraft** to store it. A built-in template fills Cruise Speed, Fuel Endurance, Best Glide Speed, Sink Rate, Best Climb Speed, and Best Climb Rate from that airplane's handbook figures. Speeds use the app speed units from `MAP` → `Map Settings`.
+**Add from template**: Starts a new profile using the currently selected built-in or saved aircraft as a starting point. The top bar title becomes **Performance - New Aircraft**. Use the floating **Save aircraft** button to store it, or the back button to return to **Performance** without saving. A built-in template fills Cruise Speed, Fuel Endurance, Best Glide Speed, Sink Rate, Best Climb Speed, and Best Climb Rate from that airplane's handbook figures. Speeds use the app speed units from `MAP` → `Map Settings`.
 
 **Aircraft Identification:**
 - Tail Number, Type, Wake Turbulence
