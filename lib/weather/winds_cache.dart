@@ -11,7 +11,6 @@ import 'package:avaremp/weather/gfa_winds.dart';
 import 'package:avaremp/weather/winds_aloft.dart';
 import 'package:latlong2/latlong.dart';
 
-import 'metar.dart';
 import 'weather.dart';
 
 enum _WindsAloftProduct {
@@ -33,7 +32,6 @@ class WindsCache extends WeatherCache {
 
   WindsCache(super.urls, super.dbCall);
 
-  // metar if winds from ground need to be used
   static (double?, double?) getWindsAt(LatLng coordinate, double altitude, int fore) {
     double? ws;
     double? wd;
@@ -44,7 +42,6 @@ class WindsCache extends WeatherCache {
     return (wd, ws);
   }
 
-  // metar if winds from ground need to be used
   static String? getWindsAtAll(LatLng coordinate, int fore) {
     String foreString = fore.toString().padLeft(2, "0"); // stations has fore in the name
     String? station = WindsCache.locateNearestStation(coordinate);
@@ -146,7 +143,7 @@ class WindsCache extends WeatherCache {
             WindsAloft w = WindsAloft("$station$fore",
                 DateTime.now().toUtc().add(const Duration(minutes: _refreshMin)),
                 DateTime.now().toUtc(),
-                Weather.sourceInternet, getWind0kFromMetar(coordinate), k3, k6, k9, k12, k18, k24, k30, k34, k39);
+                Weather.sourceInternet, "", k3, k6, k9, k12, k18, k24, k30, k34, k39);
             winds.add(w);
           }
           catch (e) {
@@ -172,7 +169,7 @@ class WindsCache extends WeatherCache {
             WindsAloft w = WindsAloft("$station$fore",
                 DateTime.now().toUtc().add(const Duration(minutes: _refreshMin)),
                 DateTime.now().toUtc(),
-                Weather.sourceInternet, getWind0kFromMetar(coordinate), k3, k6, k9, k12, k18, k24, '', '', '');
+                Weather.sourceInternet, "", k3, k6, k9, k12, k18, k24, '', '', '');
             winds.add(w);
           }
           catch (e) {
@@ -197,7 +194,7 @@ class WindsCache extends WeatherCache {
       }
       if(old.source == Weather.sourceInternet && stillCurrent.any((String fore) => old.station.endsWith(fore))) {
         merged[old.station] = WindsAloft(old.station, expires, old.received, old.source,
-            old.w0k, old.w3k, old.w6k, old.w9k, old.w12k, old.w18k, old.w24k, old.w30k, old.w34k, old.w39k);
+            "", old.w3k, old.w6k, old.w9k, old.w12k, old.w18k, old.w24k, old.w30k, old.w34k, old.w39k);
       }
       else {
         merged[old.station] = old;
@@ -226,7 +223,7 @@ class WindsCache extends WeatherCache {
           continue;
         }
         winds.add(WindsAloft("${e.key}$foreKey", expires, now, Weather.sourceInternet,
-            getWind0kFromMetar(coordinate), k[0], k[1], k[2], k[3], k[4], k[5], k[6], k[7], k[8]));
+            "", k[0], k[1], k[2], k[3], k[4], k[5], k[6], k[7], k[8]));
       }
       _runs[fore] = json["run"] as String;
     }
@@ -391,30 +388,6 @@ class WindsCache extends WeatherCache {
       return(null, null);
     }
     return(w.getWindAtAltitude(altitude));
-  }
-
-  static String getWind0kFromMetar(LatLng coordinate) {
-    Metar? m = Storage().metar.getClosestMetar(coordinate);
-    String k0 = "";
-    if(m != null) {
-      String? wd;
-      String? ws;
-      (wd, ws) = Metar.getWind(m.text);
-      if(wd != null && ws != null) {
-        try {
-          int wdInt = int.parse(wd) ~/ 10;
-          int wsInt = int.parse(ws);
-          if(wsInt > 99) {
-            wsInt = 99; // this is crazy.
-          }
-          k0 = wdInt.toString().padLeft(2, "0") + wsInt.toString().padLeft(2, "0");
-        }
-        catch (e) {
-          AppLog.logMessage("Error parsing wind from metar: ${m.text}" );
-        }
-      }
-    }
-    return k0;
   }
 
   static const Map<String, LatLng> _stationMap = {

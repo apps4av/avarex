@@ -5,7 +5,6 @@ import 'package:avaremp/utils/app_log.dart';
 import 'package:avaremp/gdl90/product.dart';
 import 'package:avaremp/weather/metar.dart';
 import 'package:avaremp/weather/winds_aloft.dart';
-import 'package:avaremp/weather/winds_cache.dart';
 
 import '../constants.dart';
 import '../storage.dart';
@@ -185,9 +184,6 @@ class TextualWeatherProduct extends Product {
         if (alts[i].contains("39000")) {
           w39k = winds[i - 2];
         }
-      }
-      if(coordinate != null) {
-        w0k = WindsCache.getWind0kFromMetar(coordinate!);
       }
       WindsAloft wa = WindsAloft("${place}06H", time.add(const Duration(minutes: Constants.weatherUpdateTimeMin)), DateTime.now(), Weather.sourceADSB,
           w0k, w3k, w6k, w9k, w12k, w18k, w24k, w30k, w34k, w39k);

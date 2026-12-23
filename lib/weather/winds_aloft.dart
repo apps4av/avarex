@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
 class WindsAloft extends Weather {
-  String w0k; // this optionally comes from metar.
+  String w0k;
   String w3k;
   String w6k;
   String w9k;
@@ -69,7 +69,7 @@ class WindsAloft extends Weather {
     w9k = w9k.isEmpty ? w12k : w9k;
     w6k = w6k.isEmpty ? w9k : w6k;
     w3k = w3k.isEmpty ? w6k : w3k;
-    w0k = w0k.isEmpty ? w3k : w0k;
+    w0k = w3k;
 
     if (altitude < 0) {
       return (0, 0);
@@ -159,7 +159,7 @@ class WindsAloft extends Weather {
   String getWindAtAltitudeRaw(int altitude) { // dir, speed
 
     if (altitude == 0) {
-      return w0k;
+      return w3k;
     }
     if (altitude == 3000) {
       return w3k;

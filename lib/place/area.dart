@@ -50,14 +50,11 @@ class Area {
     if(layersOpacity[lIndex] > 0 && layersOpacity[navIndex] > 0) {
       obstacles = await MainDatabaseHelper.db.findObstacles(Gps.toLatLng(position), GeoCalculations.convertAltitude(position.altitude));
     }
-    // get surface wind from nearest airport
-    String wind = WindsCache.getWind0kFromMetar(Gps.toLatLng(position));
     // get aloft wind from nearest station
     String? station = WindsCache.locateNearestStation(Gps.toLatLng(position));
     WindsAloft? wa = Storage().winds.get("${station}06H") as WindsAloft?;
     if(null != wa) {
-      // combine surface and aloft wind
-      windsAloft = WindsAloft(wa.station, wa.expires, wa.received, wa.source, wind, wa.w3k, wa.w6k, wa.w9k, wa.w12k, wa.w18k, wa.w24k, wa.w30k, wa.w34k, wa.w39k);
+      windsAloft = wa;
     }
 
     elevation = await ElevationCache.getElevation(Gps.toLatLng(position));
