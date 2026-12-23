@@ -184,6 +184,11 @@ class _AircraftPerformanceScreenState extends State<AircraftPerformanceScreen> {
   /// Also hides fixed-wing-only performance tabs and POH performance tables in My Aircraft.
   bool _wnbHelicopterLayout = false;
   bool _wnbEditing = false;
+  int? _wnbDragEnvelopeIndex;
+  bool _wnbDragEnvelopeLat = false;
+  Offset? _wnbDragLocalPosition;
+  bool _wnbEnvelopeMoved = false;
+  bool _wnbIgnoreNextEnvelopeTap = false;
 
   // Page navigation
   int _pageIndex = 0;
@@ -280,6 +285,7 @@ class _AircraftPerformanceScreenState extends State<AircraftPerformanceScreen> {
       _wnbMinArmLat = wnbData.minArmLat;
       _wnbMaxArmLat = wnbData.maxArmLat;
       _wnbEditing = false;
+      _clearWnbEnvelopeDrag();
     });
   }
 
@@ -404,6 +410,24 @@ class _AircraftPerformanceScreenState extends State<AircraftPerformanceScreen> {
     if (_wnbEnvelopePointsLat.length < 3) return false;
     Offset cg = _calculateLandingCGLateral();
     return _isPointInPolygon(cg.dx, cg.dy, _wnbEnvelopePointsLat);
+  }
+
+  void _clearWnbEnvelopeDrag() {
+    _wnbDragEnvelopeIndex = null;
+    _wnbDragEnvelopeLat = false;
+    _wnbDragLocalPosition = null;
+    _wnbEnvelopeMoved = false;
+  }
+
+  int? _wnbEnvelopeHitIndex(LineTouchResponse? touchResponse, int pointCount) {
+    final spots = touchResponse?.lineBarSpots;
+    if (spots == null || spots.isEmpty) return null;
+    final hit = spots.first;
+    if (hit.barIndex != 0) return null;
+    int idx = hit.spotIndex;
+    if (idx >= pointCount) idx = 0;
+    if (idx < 0 || idx >= pointCount) return null;
+    return idx;
   }
 
   bool _isPointInPolygon(double x, double y, List<Offset> polygon) {
@@ -1159,27 +1183,56 @@ class _AircraftPerformanceScreenState extends State<AircraftPerformanceScreen> {
       return FlDotCirclePainter(color: color, radius: size);
     }
 
-    List<ScatterSpot> makeSpotData() {
-      List<ScatterSpot> spots = envelopePoints.asMap().entries.map((e) {
-        return ScatterSpot(e.value.dx, e.value.dy, dotPainter: dotPainter(4, Colors.blueAccent));
-      }).toList();
-      spots.insert(
-        0,
-        ScatterSpot(
-          cgLand.dx,
-          cgLand.dy,
-          dotPainter: dotPainter(8, landingInside ? Colors.orange : Colors.deepPurple),
+    List<FlSpot> envelopeSpots() {
+      return envelopePoints.map((p) => FlSpot(p.dx, p.dy)).toList();
+    }
+
+    List<LineChartBarData> makeLineBars() {
+      final spots = envelopeSpots();
+      // Repeat the first point so the envelope outline closes.
+      final closedSpots = spots.length >= 2 ? [...spots, spots.first] : spots;
+      return [
+        LineChartBarData(
+          spots: closedSpots,
+          isCurved: false,
+          color: Colors.blueAccent,
+          barWidth: spots.length >= 2 ? 2 : 0,
+          isStrokeCapRound: true,
+          isStrokeJoinRound: true,
+          dotData: FlDotData(
+            show: true,
+            getDotPainter: (spot, percent, bar, index) {
+              if (index == bar.spots.length - 1 && spots.length >= 2) {
+                return FlDotCirclePainter(color: Colors.transparent, radius: 0);
+              }
+              final bool draggingThis = _wnbDragEnvelopeIndex == index &&
+                  _wnbDragEnvelopeLat == lateralChart &&
+                  _wnbDragLocalPosition != null;
+              return dotPainter(draggingThis ? 6 : 4, Colors.blueAccent);
+            },
+          ),
         ),
-      );
-      spots.insert(
-        0,
-        ScatterSpot(
-          cgRamp.dx,
-          cgRamp.dy,
-          dotPainter: dotPainter(8, rampInside ? Colors.green : Colors.red),
+        LineChartBarData(
+          spots: [FlSpot(cgRamp.dx, cgRamp.dy)],
+          color: Colors.transparent,
+          barWidth: 0,
+          dotData: FlDotData(
+            show: true,
+            getDotPainter: (spot, percent, bar, index) =>
+                dotPainter(8, rampInside ? Colors.green : Colors.red),
+          ),
         ),
-      );
-      return spots;
+        LineChartBarData(
+          spots: [FlSpot(cgLand.dx, cgLand.dy)],
+          color: Colors.transparent,
+          barWidth: 0,
+          dotData: FlDotData(
+            show: true,
+            getDotPainter: (spot, percent, bar, index) =>
+                dotPainter(8, landingInside ? Colors.orange : Colors.deepPurple),
+          ),
+        ),
+      ];
     }
 
     return Card(
@@ -1203,13 +1256,13 @@ class _AircraftPerformanceScreenState extends State<AircraftPerformanceScreen> {
                   ),
                 ),
                 if (_wnbEditing)
-                  Text("Tap to add/remove", style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.outline)),
+                  Text("Tap to add/remove • Drag to move", style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.outline)),
               ],
             ),
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                "Dots: ramp (green/red) • landing (orange/purple)",
+                "Blue line: envelope • Dots: ramp (green/red) • landing (orange/purple)",
                 style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.outline),
               ),
             ),
@@ -1276,70 +1329,188 @@ class _AircraftPerformanceScreenState extends State<AircraftPerformanceScreen> {
                     );
                   }
 
-                  return ScatterChart(
-                    ScatterChartData(
-                      titlesData: FlTitlesData(
-                        leftTitles: AxisTitles(
-                          axisNameSize: 16,
-                          axisNameWidget: const Text("Weight (lbs)"),
-                          sideTitles: SideTitles(reservedSize: 44, showTitles: true),
-                        ),
-                        bottomTitles: AxisTitles(
-                          axisNameSize: 16,
-                          axisNameWidget: Text(bottomAxisLabel),
-                          sideTitles: SideTitles(reservedSize: 44, showTitles: true),
-                        ),
-                        rightTitles: const AxisTitles(sideTitles: SideTitles(reservedSize: 0, showTitles: false)),
-                        topTitles: const AxisTitles(sideTitles: SideTitles(reservedSize: 0, showTitles: false)),
-                        show: true,
-                      ),
-                      scatterSpots: makeSpotData(),
-                      minX: minX,
-                      minY: _wnbMinWeight,
-                      maxX: maxX,
-                      maxY: _wnbMaxWeight,
-                      gridData: FlGridData(
-                        show: true,
-                        drawHorizontalLine: true,
-                        checkToShowHorizontalLine: (value) => true,
-                        getDrawingHorizontalLine: (value) => FlLine(color: Theme.of(context).colorScheme.outlineVariant),
-                        drawVerticalLine: true,
-                        checkToShowVerticalLine: (value) => true,
-                        getDrawingVerticalLine: (value) => FlLine(color: Theme.of(context).colorScheme.outlineVariant),
-                      ),
-                      scatterTouchData: ScatterTouchData(
-                        touchSpotThreshold: 10,
-                        enabled: true,
-                        handleBuiltInTouches: false,
-                        touchCallback: (FlTouchEvent event, ScatterTouchResponse? touchResponse) {
-                          if (event is FlTapUpEvent && _wnbEditing) {
-                            if (touchResponse != null) {
-                              ScatterTouchedSpot? spot = touchResponse.touchedSpot;
-                              if (spot != null) {
+                  final bool showDragBox = _wnbEditing &&
+                      _wnbDragEnvelopeIndex != null &&
+                      _wnbDragEnvelopeLat == lateralChart &&
+                      _wnbDragLocalPosition != null &&
+                      _wnbDragEnvelopeIndex! < envelopePoints.length;
+                  final Offset? dragPoint = showDragBox ? envelopePoints[_wnbDragEnvelopeIndex!] : null;
+                  final Offset dragLocal = _wnbDragLocalPosition ?? Offset.zero;
+                  const double boxWidth = 92;
+                  const double boxHeight = 40;
+                  double boxLeft = dragLocal.dx + 12;
+                  double boxTop = dragLocal.dy - boxHeight - 8;
+                  if (boxLeft + boxWidth > constraints.maxWidth) {
+                    boxLeft = dragLocal.dx - boxWidth - 12;
+                  }
+                  if (boxTop < 0) {
+                    boxTop = dragLocal.dy + 12;
+                  }
+                  boxLeft = boxLeft.clamp(0, (constraints.maxWidth - boxWidth).clamp(0, constraints.maxWidth));
+                  boxTop = boxTop.clamp(0, (constraints.maxHeight - boxHeight).clamp(0, constraints.maxHeight));
+
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      LineChart(
+                        LineChartData(
+                          titlesData: FlTitlesData(
+                            leftTitles: AxisTitles(
+                              axisNameSize: 16,
+                              axisNameWidget: const Text("Weight (lbs)"),
+                              sideTitles: SideTitles(reservedSize: 44, showTitles: true),
+                            ),
+                            bottomTitles: AxisTitles(
+                              axisNameSize: 16,
+                              axisNameWidget: Text(bottomAxisLabel),
+                              sideTitles: SideTitles(reservedSize: 44, showTitles: true),
+                            ),
+                            rightTitles: const AxisTitles(sideTitles: SideTitles(reservedSize: 0, showTitles: false)),
+                            topTitles: const AxisTitles(sideTitles: SideTitles(reservedSize: 0, showTitles: false)),
+                            show: true,
+                          ),
+                          lineBarsData: makeLineBars(),
+                          minX: minX,
+                          minY: _wnbMinWeight,
+                          maxX: maxX,
+                          maxY: _wnbMaxWeight,
+                          gridData: FlGridData(
+                            show: true,
+                            drawHorizontalLine: true,
+                            checkToShowHorizontalLine: (value) => true,
+                            getDrawingHorizontalLine: (value) => FlLine(color: Theme.of(context).colorScheme.outlineVariant),
+                            drawVerticalLine: true,
+                            checkToShowVerticalLine: (value) => true,
+                            getDrawingVerticalLine: (value) => FlLine(color: Theme.of(context).colorScheme.outlineVariant),
+                          ),
+                          lineTouchData: LineTouchData(
+                            touchSpotThreshold: 16,
+                            enabled: true,
+                            handleBuiltInTouches: false,
+                            distanceCalculator: (touch, spot) => (touch - spot).distance,
+                            touchCallback: (FlTouchEvent event, LineTouchResponse? touchResponse) {
+                              if (!_wnbEditing) return;
+
+                              void beginDragIfHit(Offset localPosition) {
+                                final idx = _wnbEnvelopeHitIndex(touchResponse, envelopePoints.length);
+                                if (idx == null) return;
                                 setState(() {
-                                  if (spot.spotIndex > 1) {
-                                    if (lateralChart) {
-                                      _wnbEnvelopePointsLat.removeAt(spot.spotIndex - 2);
-                                    } else {
-                                      _wnbEnvelopePoints.removeAt(spot.spotIndex - 2);
-                                    }
-                                  }
+                                  _wnbDragEnvelopeIndex = idx;
+                                  _wnbDragEnvelopeLat = lateralChart;
+                                  _wnbDragLocalPosition = localPosition;
+                                  _wnbEnvelopeMoved = false;
                                 });
-                              } else {
+                              }
+
+                              void moveDraggedPoint(Offset localPosition) {
+                                if (_wnbDragEnvelopeIndex == null || _wnbDragEnvelopeLat != lateralChart) {
+                                  return;
+                                }
+                                if (touchResponse == null) return;
+                                final Offset chart = touchResponse.touchChartCoordinate;
+                                final Offset next = Offset(
+                                  chart.dx.clamp(minX, maxX),
+                                  chart.dy.clamp(_wnbMinWeight, _wnbMaxWeight),
+                                );
                                 setState(() {
-                                  final p = pixelToCoordinate(event.details.localPosition, constraints);
+                                  _wnbEnvelopeMoved = true;
+                                  _wnbDragLocalPosition = localPosition;
                                   if (lateralChart) {
-                                    _wnbEnvelopePointsLat.add(p);
+                                    _wnbEnvelopePointsLat[_wnbDragEnvelopeIndex!] = next;
                                   } else {
-                                    _wnbEnvelopePoints.add(p);
+                                    _wnbEnvelopePoints[_wnbDragEnvelopeIndex!] = next;
                                   }
                                 });
                               }
-                            }
-                          }
-                        },
+
+                              if (event is FlPanDownEvent) {
+                                _wnbIgnoreNextEnvelopeTap = false;
+                                beginDragIfHit(event.localPosition);
+                              } else if (event is FlPanStartEvent) {
+                                if (_wnbDragEnvelopeIndex == null) {
+                                  beginDragIfHit(event.localPosition);
+                                }
+                                if (_wnbDragEnvelopeIndex != null) {
+                                  _wnbIgnoreNextEnvelopeTap = true;
+                                }
+                              } else if (event is FlPanUpdateEvent) {
+                                moveDraggedPoint(event.localPosition);
+                                if (_wnbDragEnvelopeIndex != null) {
+                                  _wnbIgnoreNextEnvelopeTap = true;
+                                }
+                              } else if (event is FlPanEndEvent || event is FlPanCancelEvent) {
+                                if (_wnbDragEnvelopeIndex != null) {
+                                  setState(_clearWnbEnvelopeDrag);
+                                }
+                              } else if (event is FlTapUpEvent) {
+                                if (_wnbIgnoreNextEnvelopeTap || _wnbEnvelopeMoved) {
+                                  _wnbIgnoreNextEnvelopeTap = false;
+                                  setState(_clearWnbEnvelopeDrag);
+                                  return;
+                                }
+                                if (touchResponse != null) {
+                                  final spots = touchResponse.lineBarSpots;
+                                  if (spots != null && spots.isNotEmpty) {
+                                    final hit = spots.first;
+                                    if (hit.barIndex == 0) {
+                                      setState(() {
+                                        int idx = hit.spotIndex;
+                                        if (idx >= envelopePoints.length) {
+                                          idx = 0;
+                                        }
+                                        if (lateralChart) {
+                                          _wnbEnvelopePointsLat.removeAt(idx);
+                                        } else {
+                                          _wnbEnvelopePoints.removeAt(idx);
+                                        }
+                                        _clearWnbEnvelopeDrag();
+                                      });
+                                    } else {
+                                      setState(_clearWnbEnvelopeDrag);
+                                    }
+                                  } else {
+                                    setState(() {
+                                      final p = pixelToCoordinate(event.details.localPosition, constraints);
+                                      if (lateralChart) {
+                                        _wnbEnvelopePointsLat.add(p);
+                                      } else {
+                                        _wnbEnvelopePoints.add(p);
+                                      }
+                                      _clearWnbEnvelopeDrag();
+                                    });
+                                  }
+                                } else {
+                                  setState(_clearWnbEnvelopeDrag);
+                                }
+                              }
+                            },
+                          ),
+                        ),
                       ),
-                    ),
+                      if (showDragBox && dragPoint != null)
+                        Positioned(
+                          left: boxLeft.toDouble(),
+                          top: boxTop.toDouble(),
+                          child: IgnorePointer(
+                            child: Material(
+                              elevation: 3,
+                              color: Theme.of(context).colorScheme.inverseSurface,
+                              borderRadius: BorderRadius.circular(4),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                child: Text(
+                                  "x: ${dragPoint.dx.toStringAsFixed(2)}\ny: ${dragPoint.dy.toStringAsFixed(1)}",
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    height: 1.2,
+                                    color: Theme.of(context).colorScheme.onInverseSurface,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   );
                 },
               ),
@@ -1366,6 +1537,7 @@ class _AircraftPerformanceScreenState extends State<AircraftPerformanceScreen> {
         : (rampLongOk && landingLongOk);
 
     return SingleChildScrollView(
+      physics: _wnbDragEnvelopeIndex != null ? const NeverScrollableScrollPhysics() : null,
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1555,7 +1727,10 @@ class _AircraftPerformanceScreenState extends State<AircraftPerformanceScreen> {
                       if (_wnbEditing) {
                         await _saveWnbData();
                       }
-                      setState(() => _wnbEditing = !_wnbEditing);
+                      setState(() {
+                        _wnbEditing = !_wnbEditing;
+                        _clearWnbEnvelopeDrag();
+                      });
                     },
                   ),
                 ],

@@ -975,14 +975,14 @@ Speed and range follow the app unit setting and are shown without unit suffixes.
 
 **Status Card**: Green "Within Limits" only when **both** ramp and landing CG are inside the envelope; otherwise red "Outside Limits". Shows ramp and landing lines (CG in inches, weight in lbs, each with ✓ or ✗).
 
-**Helicopter map icon**: If the aircraft’s **map icon** is set to helicopter (per-aircraft in **My Aircraft**, or the app default in settings when no saved profile applies), the W&B tab adds **lateral** CG alongside **longitudinal**: a second status line for ramp and landing, a **Lateral CG** scatter chart (weight vs inches from centerline), and extra table columns (**Lateral** arm, **Longitudinal moment**, **Lateral moment**). Longitudinal behavior is unchanged. "Within limits" requires **all four** checks (ramp longitudinal, ramp lateral, landing longitudinal, landing lateral). Re-open the **W&B** tab after changing the icon so the layout refreshes.
+**Helicopter map icon**: If the aircraft’s **map icon** is set to helicopter (per-aircraft in **My Aircraft**, or the app default in settings when no saved profile applies), the W&B tab adds **lateral** CG alongside **longitudinal**: a second status line for ramp and landing, a **Lateral CG** chart (weight vs inches from centerline), and extra table columns (**Lateral** arm, **Longitudinal moment**, **Lateral moment**). Longitudinal behavior is unchanged. "Within limits" requires **all four** checks (ramp longitudinal, ramp lateral, landing longitudinal, landing lateral). Re-open the **W&B** tab after changing the icon so the layout refreshes.
 
 **Interactive CG Envelope Chart**:
-- Scatter plot showing weight (Y-axis) vs arm (X-axis); helicopter mode labels this chart **Longitudinal CG**
-- Blue dots: envelope boundary points
+- Chart showing weight (Y-axis) vs arm (X-axis); helicopter mode labels this chart **Longitudinal CG**
+- Blue dots joined by a line: envelope boundary
 - Large **green/red** dot: ramp / takeoff CG (uses all stations except **Landing fuel**)
 - Large **orange/purple** dot: landing CG (uses **Landing fuel** instead of **Fuel (lbs)**)
-- For custom aircraft: tap chart in edit mode to add/remove envelope points (CG dots are not removable)
+- For custom aircraft: in edit mode, tap the chart to add or remove envelope points, or drag a blue point to move it. A box next to the dragged point shows its x/y coordinates. CG dots are not removable.
 
 **Weight Stations Table**:
 - Editable weight entries for each station
@@ -2211,11 +2211,11 @@ The navigation log gives you per-leg headings, magnetic variation, wind correcti
 4. Enter weights for each station in the table below the chart (passengers, baggage, fuel, plus Landing fuel).
 5. The status card shows **Within Limits** (green) or **Outside Limits** (red), with a ✓ or ✗ for ramp and landing rows.
 6. Read the CG Envelope chart:
-   - Blue dots = envelope boundary
+   - Blue dots joined by a line = envelope boundary
    - Large green/red dot = ramp/takeoff CG
    - Large orange/purple dot = landing CG
 7. Adjust loading until both dots are inside the envelope.
-8. For custom aircraft, use **Edit** to modify envelope points and station definitions.
+8. For custom aircraft, use **Edit** to modify envelope points and station definitions. Drag a blue envelope point to move it; the box beside the point shows x/y.
 9. If your aircraft uses the **helicopter** map icon, check the lateral CG chart and lateral columns as well; all four CG checks must pass for a green status.
 
 ### UC-24: Create a pilot community group
