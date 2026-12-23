@@ -1,5 +1,5 @@
-Change `Invert Colors` to `Night Charts`. Charts and plates show in shades of red.
-Change `Day` / `Night` to `Light Theme` / `Dark Theme`. The selected tab is dull amber.
-Added floating `Save aircraft` and `Save changes` buttons on Aircraft & Performance.
-Change the `W&B` envelope to join the blue points with a line. Drag a point in edit mode to move it.
-Change the map altitude slider to weather altitude in feet MSL. `PLAN` cruise altitude stays on the plan. `0 MSL` is zero feet MSL.
+Move `Map Settings` to the gear next to `Menu`. The list opens on the left.
+Move plate instruments, landing diagram, and destination switch into `Plate Settings` next to the plate selector.
+Fixed `Auto switch to destination airport` so `PLATE` and `CSUP` follow the new airport.
+Match the height of `Menu`, `Center`, the plate selector, and the CSUP page selector.
+Thank you for flying with AvareX. Send feedback to support@apps4av.com.

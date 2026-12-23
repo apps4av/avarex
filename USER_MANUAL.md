@@ -213,7 +213,7 @@ When **DatabasesX** is missing, a line above `Menu` downloads it. After the firs
 - **Layers popup**: per-layer on/off via opacity slider.
 
 #### Map Settings popup
-Tap the gear icon to the right of `Menu` to open the `Map Settings` list. Each label shows that setting's current state, and active settings are highlighted. Tap the close (X) icon or outside the popup to dismiss it.
+Tap the gear icon to the right of `Menu` to open the `Map Settings` list on the left. Each label shows that setting's current state, and active settings are highlighted. Tap the close (X) icon or outside the popup to dismiss it.
 
 - **Profiles** (top of the Map Settings list, above all the settings, with a divider under it): tap the `Profiles` heading to open the Profile screen, where a name can be saved and a profile deleted. Saved profiles are listed under the heading by name. Tap a name to apply the items that were checked for that profile. The red `Emergency` profile is always first. It opens the Emergency map instead of applying settings (see 9.4.2).
 - **Measure Distance On / Measure Distance Off**: toggles measure mode; long-press map to add points.
@@ -463,7 +463,7 @@ If nearby alternatives exist, a horizontal "Nearby" selector appears.
 - **Plate selector** (bottom-left, always shown): choose plate within airport (color-coded by type). Always contains an `APS-AERIAL VIEW` entry — once downloaded it loads the georeferenced Google Maps satellite picture like any other plate; until then it appears as an `APS-AERIAL VIEW (Get)` placeholder that downloads the image when selected. When downloaded, a trash icon on that entry **deletes** the stored picture immediately; you can download it again later. The picture is stored in the airport's plates folder as `APS-AERIAL VIEW.png` with ownship drawn on it
 - **Procedure menu** (plus icon near bottom-right):
   - Tap a procedure to show its profile, draw the CIFP route on georeferenced plates (progress-colored), and add its waypoint sequence to the plan
-- **Plate Settings popup** (gear icon, immediately right of the plate selector): opens the `Plate Settings` list. Active settings are highlighted. Tap the close (X) icon or outside the popup to dismiss it.
+- **Plate Settings popup** (gear icon, immediately right of the plate selector): opens the `Plate Settings` list on the left. Active settings are highlighted. Tap the close (X) icon or outside the popup to dismiss it.
   - **Instruments On / Instruments Off**: each label shows whether the floating instrument overlay on `PLATE` is shown. Tap to toggle.
   - **Show airport diagram on landing / Keep showing current plate on landing** (airport diagram only): each label shows the current landing setting. The first shows the nearest airport diagram after landing. The second leaves the current plate in place. Tap to switch.
   - **Auto switch to destination airport / Manually switch airport** (airport diagram only): each label shows the current switch setting. Auto switch follows the active waypoint when that waypoint changes to a different airport, including while you are on another tab. The plate becomes that airport's diagram when one is downloaded, otherwise its first plate. A plate already open for that same airport stays. Manually switch leaves whatever plate is showing. Opening `Plates` for a long-pressed airport still shows that airport. Tap to switch.
@@ -2489,6 +2489,13 @@ Notes:
 
 ## AvareX Releases
 
+**1.0.159**
+
+- Move `Map Settings` to the gear next to `Menu`. The list opens on the left.
+- Move plate instruments, landing diagram, and destination switch into `Plate Settings` next to the plate selector.
+- Fixed `Auto switch to destination airport` so `PLATE` and `CSUP` follow the new airport.
+- Match the height of `Menu`, `Center`, the plate selector, and the CSUP page selector.
+
 **1.0.158**
 
 - Change `Invert Colors` to `Night Charts`. Charts and plates show in shades of red.
@@ -2510,12 +2517,3 @@ Notes:
 **1.0.155**
 
 - Bug fixes.
-
-**1.0.154**
-
-- Traffic is easier to see on the chart. Only a red threat circle blinks.
-- Tap a traffic circle or its label to see the traffic report.
-- `TFR` details show start and end times in Zulu.
-- A failed chart download shows the reason. A redownload replaces open databases.
-- `IO` shows why Bluetooth discovery failed.
-- Charts are stored in Documents on iOS and Android, and in the app support folder on Windows, macOS, and Linux.
