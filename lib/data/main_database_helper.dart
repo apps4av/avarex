@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:avaremp/instruments/plate_profile_widget.dart';
 import 'package:universal_io/io.dart';
 import 'dart:math';
+import 'package:avaremp/utils/app_log.dart';
 import 'package:avaremp/utils/geo_calculations.dart';
 import 'package:avaremp/storage.dart';
 import 'package:latlong2/latlong.dart';
@@ -498,6 +499,53 @@ class MainDatabaseHelper {
 
     }
     return(ret);
+  }
+
+  /// Nearest airport and its field elevation.
+  Future<Destination?> findNearestAirport(LatLng point) async {
+    final db = await database;
+    if (db != null) {
+      num corrFactor = pow(cos(point.latitude * pi / 180.0), 2);
+      String asDistance = "((ARPLongitude - ${point
+          .longitude}) * (ARPLongitude - ${point.longitude}) * ${corrFactor
+          .toDouble()} + (ARPLatitude - ${point
+          .latitude}) * (ARPLatitude - ${point.latitude}))";
+      final bool indexed = await _hasNearIndexes(db);
+      for (final double factor in [1.0, 5.0]) {
+        String where = "Type='AIRPORT' and distance < $factor";
+        if (indexed) {
+          where = "Type='AIRPORT' and ARPLatitude > ${point.latitude - factor} and ARPLatitude < ${point.latitude + factor} "
+              "and ARPLongitude > ${point.longitude - factor} and ARPLongitude < ${point.longitude + factor}";
+        }
+        String qry =
+            "select LocationID, FacilityName, Type, ARPLongitude, ARPLatitude, ARPElevation, $asDistance as distance from airports "
+            "where $where order by distance asc limit 1";
+        List<Map<String, dynamic>> maps = await DbGeneral.query(db, qry);
+        if (maps.isNotEmpty) {
+          return _airportWithElevation(maps[0]);
+        }
+      }
+      String qry =
+          "select LocationID, FacilityName, Type, ARPLongitude, ARPLatitude, ARPElevation, $asDistance as distance from airports "
+          "where Type='AIRPORT' order by distance asc limit 1";
+      List<Map<String, dynamic>> maps = await DbGeneral.query(db, qry);
+      if (maps.isNotEmpty) {
+        return _airportWithElevation(maps[0]);
+      }
+    }
+    return null;
+  }
+
+  Destination _airportWithElevation(Map<String, dynamic> map) {
+    Destination d = Destination.fromMap(map);
+    try {
+      d.elevation = double.parse(map['ARPElevation'].toString());
+    }
+    catch (e) {
+      AppLog.logMessage("Error parsing elevation for nearest airport: $e");
+      d.elevation = 0;
+    }
+    return d;
   }
 
   Future<List<NavDestination>> findNearestVOR(LatLng point) async {

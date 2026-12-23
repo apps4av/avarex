@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:avaremp/utils/app_log.dart';
+import 'package:avaremp/data/main_database_helper.dart';
 import 'package:avaremp/data/weather_database_helper.dart';
+import 'package:avaremp/destination/destination.dart';
 import 'package:avaremp/utils/geo_calculations.dart';
 import 'package:avaremp/storage.dart';
 import 'package:avaremp/weather/weather_cache.dart';
@@ -11,6 +13,7 @@ import 'package:avaremp/weather/gfa_winds.dart';
 import 'package:avaremp/weather/winds_aloft.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'metar.dart';
 import 'weather.dart';
 
 enum _WindsAloftProduct {
@@ -194,12 +197,13 @@ class WindsCache extends WeatherCache {
       }
       if(old.source == Weather.sourceInternet && stillCurrent.any((String fore) => old.station.endsWith(fore))) {
         merged[old.station] = WindsAloft(old.station, expires, old.received, old.source,
-            "", old.w3k, old.w6k, old.w9k, old.w12k, old.w18k, old.w24k, old.w30k, old.w34k, old.w39k);
+            old.w0k, old.w3k, old.w6k, old.w9k, old.w12k, old.w18k, old.w24k, old.w30k, old.w34k, old.w39k);
       }
       else {
         merged[old.station] = old;
       }
     }
+    await _correctWindsWithMetar(merged.values.toList());
     await WeatherDatabaseHelper.db.addWindsAlofts(merged.values.toList());
   }
 
@@ -388,6 +392,76 @@ class WindsCache extends WeatherCache {
       return(null, null);
     }
     return(w.getWindAtAltitude(altitude));
+  }
+
+  static final Map<String, double> _metarElevation = {};
+
+  /// Find the nearest METAR, then the nearest airport to that METAR, and correct
+  /// the winds-aloft level nearest that airport elevation with the METAR wind.
+  static Future<void> correctWithNearestMetar(WindsAloft w, LatLng coordinate) async {
+    final Metar? metar = Storage().metar.getClosestMetar(coordinate);
+    if (metar == null) {
+      return;
+    }
+    final String wind = encodeMetarWind(metar);
+    if (wind.isEmpty) {
+      return;
+    }
+    final double? elevation = await elevationAtMetar(metar);
+    if (elevation == null) {
+      return;
+    }
+    w.correctWindAtElevation(wind, elevation);
+  }
+
+  /// Elevation of the nearest airport to the METAR coordinates.
+  static Future<double?> elevationAtMetar(Metar metar) async {
+    final double? cached = _metarElevation[metar.station];
+    if (cached != null) {
+      return cached;
+    }
+    final Destination? airport = await MainDatabaseHelper.db.findNearestAirport(metar.coordinate);
+    if (airport?.elevation == null) {
+      return null;
+    }
+    _metarElevation[metar.station] = airport!.elevation!;
+    return airport.elevation;
+  }
+
+  Future<void> _correctWindsWithMetar(List<WindsAloft> winds) async {
+    for (final WindsAloft w in winds) {
+      if (w.station.length < 4) {
+        continue;
+      }
+      final LatLng? coordinate = _stationMap[w.station.substring(0, w.station.length - 3)];
+      if (coordinate != null) {
+        await correctWithNearestMetar(w, coordinate);
+      }
+    }
+  }
+
+  static String encodeMetarWind(Metar metar) {
+    String encoded = "";
+    String? wd;
+    String? ws;
+    (wd, ws) = Metar.getWind(metar.text);
+    if (wd != null && ws != null) {
+      try {
+        int wdInt = int.parse(wd) ~/ 10;
+        int wsInt = int.parse(ws);
+        if (metar.text.contains("MPS")) {
+          wsInt = (wsInt * 1.94384).round();
+        }
+        if (wsInt > 99) {
+          wsInt = 99;
+        }
+        encoded = wdInt.toString().padLeft(2, "0") + wsInt.toString().padLeft(2, "0");
+      }
+      catch (e) {
+        AppLog.logMessage("Error parsing wind from metar: ${metar.text}");
+      }
+    }
+    return encoded;
   }
 
   static const Map<String, LatLng> _stationMap = {

@@ -5,6 +5,7 @@ import 'package:avaremp/utils/app_log.dart';
 import 'package:avaremp/gdl90/product.dart';
 import 'package:avaremp/weather/metar.dart';
 import 'package:avaremp/weather/winds_aloft.dart';
+import 'package:avaremp/weather/winds_cache.dart';
 
 import '../constants.dart';
 import '../storage.dart';
@@ -187,8 +188,16 @@ class TextualWeatherProduct extends Product {
       }
       WindsAloft wa = WindsAloft("${place}06H", time.add(const Duration(minutes: Constants.weatherUpdateTimeMin)), DateTime.now(), Weather.sourceADSB,
           w0k, w3k, w6k, w9k, w12k, w18k, w24k, w30k, w34k, w39k);
-      Storage().winds.put(wa);
-      WeatherDatabaseHelper.db.addWindsAloft(wa);
+      void save() {
+        Storage().winds.put(wa);
+        WeatherDatabaseHelper.db.addWindsAloft(wa);
+      }
+      if (coordinate != null) {
+        WindsCache.correctWithNearestMetar(wa, coordinate!).whenComplete(save);
+      }
+      else {
+        save();
+      }
     }
     catch (e) {
       AppLog.logMessage("Exception parsing winds aloft ADS-B: $e");

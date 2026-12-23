@@ -20,7 +20,63 @@ class WindsAloft extends Weather {
 
   static String windZero = "0000";
 
+  static const List<int> altitudesFt = [0, 3000, 6000, 9000, 12000, 18000, 24000, 30000, 34000, 39000];
+
   WindsAloft(super.station, super.expires, super.recieved, super.source, this.w0k, this.w3k, this.w6k, this.w9k, this.w12k, this.w18k, this.w24k, this.w30k, this.w34k, this.w39k);
+
+  /// Winds-aloft level closest to an elevation. KBOS at about 20 ft maps to 0.
+  /// A tie takes the lower level.
+  static int levelForElevation(double elevationFt) {
+    int best = altitudesFt.first;
+    double bestDiff = (elevationFt - best).abs();
+    for (final int altitude in altitudesFt) {
+      final double diff = (elevationFt - altitude).abs();
+      if (diff < bestDiff) {
+        best = altitude;
+        bestDiff = diff;
+      }
+    }
+    return best;
+  }
+
+  /// Replace the winds-aloft level nearest [elevationFt] with the METAR wind.
+  void correctWindAtElevation(String wind, double elevationFt) {
+    if (wind.length < 4) {
+      return;
+    }
+    switch (levelForElevation(elevationFt)) {
+      case 0:
+        w0k = wind;
+        break;
+      case 3000:
+        w3k = wind;
+        break;
+      case 6000:
+        w6k = wind;
+        break;
+      case 9000:
+        w9k = wind;
+        break;
+      case 12000:
+        w12k = wind;
+        break;
+      case 18000:
+        w18k = wind;
+        break;
+      case 24000:
+        w24k = wind;
+        break;
+      case 30000:
+        w30k = wind;
+        break;
+      case 34000:
+        w34k = wind;
+        break;
+      case 39000:
+        w39k = wind;
+        break;
+    }
+  }
 
   static (int?, int?) decodeWind(String wind) {
 
@@ -69,7 +125,7 @@ class WindsAloft extends Weather {
     w9k = w9k.isEmpty ? w12k : w9k;
     w6k = w6k.isEmpty ? w9k : w6k;
     w3k = w3k.isEmpty ? w6k : w3k;
-    w0k = w3k;
+    w0k = w0k.isEmpty ? w3k : w0k;
 
     if (altitude < 0) {
       return (0, 0);
@@ -159,7 +215,7 @@ class WindsAloft extends Weather {
   String getWindAtAltitudeRaw(int altitude) { // dir, speed
 
     if (altitude == 0) {
-      return w3k;
+      return w0k.isEmpty ? w3k : w0k;
     }
     if (altitude == 3000) {
       return w3k;
