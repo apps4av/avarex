@@ -40,15 +40,17 @@ class Constants {
   static Color mapBackgroundColorDark = Colors.grey.shade800;
   static Color mapBackgroundColorLight = Colors.white;
 
-  /// Inverts RGB (keeps alpha); used for the "Invert Colors" setting on map tiles and plates.
+  /// Inverts luminance onto the red channel (keeps alpha); used for the
+  /// "Night Charts" setting on map tiles and plates. White becomes black,
+  /// dark ink becomes bright red, and other colors become shades of red.
   static const ColorFilter invertColorFilter = ColorFilter.matrix(<double>[
-    -1, 0, 0, 0, 255,
-    0, -1, 0, 0, 255,
-    0, 0, -1, 0, 255,
+    -0.2126, -0.7152, -0.0722, 0, 255,
+    0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0,
     0, 0, 0, 1, 0,
   ]);
 
-  /// Wraps a map tile layer so its colors are inverted when the setting is on.
+  /// Wraps a map tile layer so its colors invert to red shades when the setting is on.
   static Widget invertIfNeeded(Widget layer, bool invert) {
     return invert ? ColorFiltered(colorFilter: invertColorFilter, child: layer) : layer;
   }

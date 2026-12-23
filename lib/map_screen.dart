@@ -2024,7 +2024,7 @@ class MapScreenState extends State<MapScreen> {
       ),
       _MapSetting(
         icon: Icons.invert_colors,
-        label: invertColors ? "Invert Colors On" : "Invert Colors Off",
+        label: invertColors ? "Night Charts On" : "Night Charts Off",
         isOn: invertColors,
         onTap: () {
           setState(() {
@@ -2034,7 +2034,7 @@ class MapScreenState extends State<MapScreen> {
       ),
       _MapSetting(
         icon: day ? Icons.light_mode : Icons.dark_mode,
-        label: day ? "Day" : "Night",
+        label: day ? "Light Theme" : "Dark Theme",
         isOn: day,
         onTap: () {
           final bool light = !day;

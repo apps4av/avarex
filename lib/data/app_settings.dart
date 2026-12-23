@@ -55,7 +55,7 @@ class AppSettings {
     provider.setBool("key-light-mode", lightMode);
   }
 
-  /// Inverts colors of map tiles (chart, topo) and plates.
+  /// Night Charts: map tiles (chart, topo) and plates in shades of red.
   bool isInvertColors() {
     return provider.getValue("key-invert-colors", defaultValue: false) as bool;
   }

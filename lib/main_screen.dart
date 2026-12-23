@@ -597,10 +597,10 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver { //
   }
 
   /// Each tab fills the bar, so a tap anywhere in the row selects it.
-  /// Avare tabs: blue when selected, white in day and black at night otherwise.
+  /// Avare tabs: dull amber when selected, white in Light Theme and black in Dark Theme otherwise.
   Widget _buildTabBar() {
     final bool day = Theme.of(context).brightness == Brightness.light;
-    const Color selectedBackground = Color(0x990000FF);
+    const Color selectedBackground = Color(0xFFA67C00);
     final Color idleBackground = (day ? Colors.white : Colors.black).withValues(alpha: 0.6);
     const List<({IconData? icon, String label, String tooltip})> tabs = [
       (icon: Icons.map, label: 'MAP', tooltip: 'View the maps and overlays'),

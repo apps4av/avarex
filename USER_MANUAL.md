@@ -105,7 +105,7 @@ On the `MAP` tab, until you have signed, a popup shows **Sign the Terms of Use**
 
 Open the same popup later from `MAP` → `Menu` → `Terms`.
 
-When **DatabasesX** is missing, a line above `Menu` downloads it. After the first GPS fix, that same line downloads the **Sectional**, **Plates**, **CSUP**, and **Elevation** for the region you are in, one at a time. It names the item, for example `Northeast sectional`. Tap the line to open `Download`. The map stays usable, and the line stays hidden once that region has been downloaded. Other regions and later updates are installed from `MAP` → `Menu` → `Download`. `Day` / `Night` and distance units are in `MAP` → `Map Settings`. Support is `support@apps4av.com`. Tap that address in the `MAP` menu header to open an email.
+When **DatabasesX** is missing, a line above `Menu` downloads it. After the first GPS fix, that same line downloads the **Sectional**, **Plates**, **CSUP**, and **Elevation** for the region you are in, one at a time. It names the item, for example `Northeast sectional`. Tap the line to open `Download`. The map stays usable, and the line stays hidden once that region has been downloaded. Other regions and later updates are installed from `MAP` → `Menu` → `Download`. `Light Theme` / `Dark Theme` and distance units are in `MAP` → `Map Settings`. Support is `support@apps4av.com`. Tap that address in the `MAP` menu header to open an email.
 
 ---
 
@@ -146,7 +146,7 @@ The app opens to `MainScreen` with:
 4. **PLAN** — build, edit, brief/file, and manage flight plans.
 5. **FIND** — search destinations, recent list, nearest-airport shortcuts.
 
-Each tab fills its part of the bar, so a tap anywhere on that tab selects it. The selected tab is blue. In landscape the bar is shorter. In `Day`, an unselected tab is white with black text. At night it is black with white text.
+Each tab fills its part of the bar, so a tap anywhere on that tab selects it. The selected tab is dull amber with black text. In landscape the bar is shorter. In `Light Theme`, an unselected tab is white with black text. In `Dark Theme` it is black with white text.
 
 ### 3.2 Drawer menu entries
 
@@ -220,8 +220,8 @@ Tap the gear icon in the bottom-right control row to open the `Map Settings` lis
 - **Rubber Banding On / Rubber Banding Off**: toggles dragging route waypoints directly on map.
 - **Audible Alerts On / Audible Alerts Off**: toggles audible alerts (traffic, GPWS, runway awareness).
 - **North Up / Track Up**: shows the current orientation mode; tap to switch. Tapping the **MT** instrument does the same thing. The instrument is olive in track-up and the normal instrument color in north-up.
-- **Invert Colors On / Invert Colors Off**: inverts the colors of the `Chart` and `Topo` map tiles (also on the Emergency map), of the plate picture on the `PLATE` tab, and of the plate drawn on the map. Ownship, routes, terrain warnings, and other layers keep their normal colors. Off by default, and the choice is remembered.
-- **Day / Night**: switches the app between light and dark. Day is the default. The choice is remembered.
+- **Night Charts On / Night Charts Off**: inverts the `Chart` and `Topo` map tiles (also on the Emergency map), the plate picture on the `PLATE` tab, and the plate drawn on the map, and shows them in shades of red. White areas become black and dark ink becomes bright red. Ownship, routes, terrain warnings, and other layers keep their normal colors. Off by default, and the choice is remembered.
+- **Light Theme / Dark Theme**: switches the app between light and dark. Light Theme is the default. The choice is remembered.
 - **Nautical Miles / Knots** or **Statute Miles / MPH**: switches distance and speed units. The choice is remembered.
 
 #### Top-left
@@ -280,7 +280,7 @@ Layer list from settings (with per-layer opacity 0-100%):
 | **TFR** | Temporary flight restriction shapes/markers with time validity. Red=active, orange=future. |
 | **Game TFR** | Stadium / motor speedway TFRs (14 CFR 99.7): orange 3 NM rings and a stadium marker at NFL, MLB, NCAA Division I football, and major speedway venues. Applies when the event is in progress, SFC–3000 ft AGL. Tap a marker for the venue name. |
 | **Cameras** | FAA WeatherCams (weathercams.faa.gov) camera sites as a black camera icon at each site (grey if the site is in maintenance). Icons show at zoom level 10+. Needs internet; not on the web build. Tap an icon to open that site's latest picture from every camera. |
-| **Plate** | Georeferenced plate overlay on map (when loaded). `Invert Colors` inverts this picture the same way as on the `PLATE` tab. |
+| **Plate** | Georeferenced plate overlay on map (when loaded). `Night Charts` shows this picture in inverted red shades, the same way as on the `PLATE` tab. |
 | **Traffic** | On by default. Avare-style traffic circles with a 1-minute projection line drawn in the direction of travel. The line is cyan for normal traffic and red for a threat, drawn on a black background. Cyan circle for normal/proximate traffic, red circle for threat traffic (advisory or resolution alert), with a black outline. Only the red circle blinks black and white. Each one is annotated in cyan with a black border, showing the relative flight-level offset. Tap a circle or its label to open a box with the traffic report. Callsign and aircraft type share the first line, then relative altitude, distance, altitude, track, ground speed, and vertical speed with climbing, descending, or level, then the other fields in the message. A receiver traffic alert is last when present. Integrates with audible alerts. |
 | **Obstacles** (under Nav) | Obstacle markers (red squares) in your vicinity. |
 | **Tape** (under Nav) | Distance tape labels from ownship upward in NM. |
@@ -465,7 +465,7 @@ If nearby alternatives exist, a horizontal "Nearby" selector appears.
 - **Instrument overlay show/hide** toggle (top-right arrow icon)
 - **Airport diagram on landing** (top-right, airport diagram only): landing icon under the instrument toggle. On shows the nearest airport diagram after landing. Off leaves the current plate in place.
 - **Sync plates** (directly under the landing icon, airport diagram only): on follows the active waypoint when that waypoint changes to a different airport, including while you are on another tab. The plate becomes that airport's diagram when one is downloaded, otherwise its first plate. A plate already open for that same airport stays. Off leaves whatever plate is showing. Opening `Plates` for a long-pressed airport still shows that airport.
-- **Invert colors**: plates follow the `Invert Colors` setting in `MAP → Map Settings`. Only the plate picture is inverted; ownship, route, and terrain overlays keep their colors.
+- **Night charts**: plates follow the `Night Charts` setting in `MAP → Map Settings`. Only the plate picture is shown in inverted red shades; ownship, route, and terrain overlays keep their colors.
 - **Profile close (X)** closes procedure profile card and clears the route overlay
 - **IAF chips** (black with white text, above profile when multiple transitions exist): switch IAF without re-adding to the plan
 
@@ -534,7 +534,7 @@ Bottom tab **CSUP** (right of `PLATE`) shows the Chart Supplement for the airpor
 - **Airport selector**: changing the airport here also changes it on `PLATE`, and the other way around.
 - **Page selector**: the first item, **CSUP**, shows the airport text page: the same page as the `Main` tab of a long press on the map (frequencies, runways, remarks). The other items are the airport's CSUP pages. The `CSUP` text page opens whenever the airport changes. If you pick a CSUP image, it stays on screen (also when you leave the tab and come back) until you change the airport. The last items in the list are the regional Chart Supplement books you have downloaded, such as `Northeast PDF`. Tap one to open it in the PDF viewer; closing it returns to the page you were on. These items are not shown on Linux.
 - The `CSUP` tab has no title bar and never shows the instrument bar, whatever the instrument toggle on `PLATE` is set to.
-- `Invert Colors` also applies to the CSUP picture.
+- `Night Charts` also shows the CSUP picture in inverted red shades.
 
 ---
 
@@ -1749,8 +1749,8 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Measure distances | `MAP → Map Settings → Measure Distance Off → long-press map to add points` |
 | Rubber band waypoints | `MAP → Map Settings → Rubber Banding Off → long-press and drag waypoints` |
 | Mute audible alerts | `MAP → Map Settings → Audible Alerts On` (label flips to `Audible Alerts Off`) |
-| Invert map and plate colors | `MAP → Map Settings → Invert Colors Off` (label flips to `Invert Colors On`) |
-| Day / Night | `MAP → Map Settings → Day` (label flips to `Night`) |
+| Night charts in red | `MAP → Map Settings → Night Charts Off` (label flips to `Night Charts On`) |
+| Light Theme / Dark Theme | `MAP → Map Settings → Light Theme` (label flips to `Dark Theme`) |
 | Nautical miles or statute miles | `MAP → Map Settings → Nautical Miles / Knots` (label flips to `Statute Miles / MPH`) |
 | Terms of Use and privacy | `MAP → Menu → Terms` (also a popup on `MAP` until you sign) |
 | Line up instruments | `MAP → Layers → Instruments → Rearrange` |
