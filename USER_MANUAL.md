@@ -205,7 +205,7 @@ When **DatabasesX** is missing, a line above `Menu` downloads it. After the firs
 - **Menu** button: opens drawer list (Download, Documents, etc.)
 
 #### Bottom-right, above the Layers button
-- **Altitude slider** (when Cloud tops, Icing, Turbulence, Ceiling, or Wind vectors are on): vertical slider, 0 to 30,000 ft. The chosen altitude shows above it.
+- **Altitude slider** (when Cloud tops, Icing, Turbulence, Ceiling, or Wind vectors are on): vertical slider, 0 to 30,000 ft MSL. The chosen altitude shows above it, labeled `MSL`. `0 MSL` is zero feet MSL.
 
 #### Bottom-right control row (scrollable)
 - **Map Settings popup** (gear icon): opens the `Map Settings` list described below.
@@ -245,7 +245,8 @@ All floating buttons and instruments on the `MAP`, `PLATE`, and `CSUP` screens h
 
 #### Altitude slider (above the Layers button)
 - Appears at the bottom right, above the **Layers** button, with the **Weather** layer when a product needing an altitude is on: Cloud tops, Icing, Turbulence, Ceiling, or Wind vectors.
-- Range: 0 to 30,000 ft (1,000 ft increments). The current altitude shows above the slider, and the label is larger while you drag. This altitude is for the weather products only. PLAN cruise altitude stays on the plan.
+- Range: 0 to 30,000 ft MSL (1,000 ft increments). The current altitude shows above the slider as `0 MSL` or `3K MSL`, and the label is larger while you drag. This altitude is for the weather products only. PLAN cruise altitude stays on the plan.
+- Winds aloft, ADS-B icing, ADS-B turbulence, and ADS-B cloud tops use this MSL altitude. METAR ceilings are reported AGL; the Ceiling overlay adds each station's field elevation and shades a cell when the slider altitude is above that MSL cloud base.
 
 ### 4.4 Map chart types
 
@@ -276,7 +277,7 @@ Layer list from settings (with per-layer opacity 0-100%):
 | **CAP Grid** (under Nav) | Civil Air Patrol grid overlay with grid identifiers (e.g., BOS42, SEA123). Only visible at zoom level 9+. |
 | **Topo** | USGS topo online base map (max zoom 16). |
 | **Elevation** | Downloaded elevation tiles with color-coded terrain. |
-| **Weather** | METAR/TAF/PIREP/AIRMET/SIGMET symbols plus selectable weather products (multiple at once) listed under **Weather** in this popup: ADS-B Radar, ADS-B Cloud Tops, ADS-B Icing, ADS-B Turbulence, ADS-B Lightning, Radar (internet), Ceiling, and Wind Vectors — each with its own opacity slider like map layers. Use the altitude slider when tops/icing/turbulence/ceiling/winds are on. |
+| **Weather** | METAR/TAF/PIREP/AIRMET/SIGMET symbols plus selectable weather products (multiple at once) listed under **Weather** in this popup: ADS-B Radar, ADS-B Cloud Tops, ADS-B Icing, ADS-B Turbulence, ADS-B Lightning, Radar (internet), Ceiling, and Wind Vectors — each with its own opacity slider like map layers. Use the altitude slider (feet MSL) when tops/icing/turbulence/ceiling/winds are on. |
 | **TFR** | Temporary flight restriction shapes/markers with time validity. Red=active, orange=future. |
 | **Game TFR** | Stadium / motor speedway TFRs (14 CFR 99.7): orange 3 NM rings and a stadium marker at NFL, MLB, NCAA Division I football, and major speedway venues. Applies when the event is in progress, SFC–3000 ft AGL. Tap a marker for the venue name. |
 | **Cameras** | FAA WeatherCams (weathercams.faa.gov) camera sites as a black camera icon at each site (grey if the site is in maintenance). Icons show at zoom level 10+. Needs internet; not on the web build. Tap an icon to open that site's latest picture from every camera. |
@@ -1741,8 +1742,8 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Enable Game TFR overlay | `MAP → Layers → Game TFR slider > 0` |
 | Enable Cameras overlay | `MAP → Layers → Cameras slider > 0` (zoom to level 10+, tap a camera icon) |
 | CAP Grid overlay | `MAP → Layers → Nav > 0 → CAP Grid slider > 0` (zoom to level 9+) |
-| Enable wind vectors | `MAP → Layers → Weather > 0 → Wind Vectors > 0` (use altitude slider) |
-| Enable ceiling overlay | `MAP → Layers → Weather > 0 → Ceiling > 0` (use altitude slider) |
+| Enable wind vectors | `MAP → Layers → Weather > 0 → Wind Vectors > 0` (use altitude slider, feet MSL) |
+| Enable ceiling overlay | `MAP → Layers → Weather > 0 → Ceiling > 0` (use altitude slider, feet MSL) |
 | Change traffic volume (S/M/L) | `MAP → Layers → Traffic > 0 → Volume` |
 | Show traffic details | `MAP → tap a traffic circle or its label` |
 | Change GPS source mode | Tap `SRC` instrument |
@@ -2350,7 +2351,7 @@ If the IFD has an ADS-B receiver, AvareX also picks up its **Capstone** ADS-B tr
 
 - `MAP → Layers → Weather` (opacity > 0)
 - In the sub-list that appears under **Weather**, raise **Wind Vectors** or **Ceiling** above 0%
-- Use the altitude slider to change displayed altitude context
+- Use the altitude slider to change the displayed altitude in feet MSL. The label next to the number reads `MSL`. `0 MSL` is zero feet MSL.
 - Source threads:
   - New features v83/v84:  
     `https://groups.google.com/g/apps4av-forum/c/qac4-Bb-gVE`  

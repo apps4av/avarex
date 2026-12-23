@@ -385,14 +385,10 @@ class _WindVectorLayerState extends State<WindVectorLayer>
 
   double _effectiveAltitudeFt() {
     final fixedAltitude = widget.altitudeFt;
-    if (fixedAltitude != null && fixedAltitude > 0) {
+    if (fixedAltitude != null) {
       return fixedAltitude;
     }
-    final weatherAltitude = Storage().weatherAltitude.toDouble();
-    if (weatherAltitude > 0) {
-      return weatherAltitude;
-    }
-    return GeoCalculations.convertAltitude(Storage().position.altitude);
+    return Storage().weatherAltitude.toDouble();
   }
 
   double _unitsPerPixel() {

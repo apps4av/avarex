@@ -985,9 +985,12 @@ class MapScreenState extends State<MapScreen> {
           IgnorePointer(
             child: Opacity(
               opacity: productOpacity,
-              child: ValueListenableBuilder<int>(
-                valueListenable: Storage().metar.change,
-                builder: (context, value, _) {
+              child: ListenableBuilder(
+                listenable: Listenable.merge([
+                  Storage().metar.change,
+                  _ceilingLayer.change,
+                ]),
+                builder: (context, _) {
                   final List<Metar> metars =
                       Storage().metar.getAll().map((e) => e as Metar).toList();
                   return _ceilingLayer.build(
@@ -1853,7 +1856,7 @@ class MapScreenState extends State<MapScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: Constants.buttonDecoration(context, Theme.of(context).cardColor.withValues(alpha: 0.8), radius: 12),
-                      child: Text("${Storage().weatherAltitude ~/ 1000}K ft", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface)),
+                      child: Text(Storage.weatherAltitudeLabel(Storage().weatherAltitude), style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface)),
                     ),
                     RotatedBox(quarterTurns: -1, child:
                       SizedBox(width: 192, height: 64, child:
@@ -1869,7 +1872,7 @@ class MapScreenState extends State<MapScreen> {
                             ),
                           ),
                           child: Slider(
-                            label: "${(Storage().weatherAltitude / 1000).toInt()}K ft",
+                            label: Storage.weatherAltitudeLabel(Storage().weatherAltitude),
                             max: 30000,
                             min: 0,
                             divisions: 30,

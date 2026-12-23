@@ -132,9 +132,17 @@ class Storage {
   final PlanRoute _route = PlanRoute("New Plan");
   PlanRoute get route => _route;
 
-  /// Altitude in feet for weather products and the map altitude slider.
-  /// Independent of the plan route altitude.
+  /// Altitude in feet MSL for weather products and the map altitude slider.
+  /// Independent of the plan route altitude. 0 is 0 ft MSL.
   int weatherAltitude = 3000;
+
+  /// Slider label, for example `0 MSL` or `3K MSL`.
+  static String weatherAltitudeLabel(int altitudeFt) {
+    if (altitudeFt <= 0) {
+      return "0 MSL";
+    }
+    return "${altitudeFt ~/ 1000}K MSL";
+  }
 
   /// Holding pattern drawn on the map from the destination popup. One at a time.
   final ValueNotifier<int> holdChange = ValueNotifier<int>(0);
