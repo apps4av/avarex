@@ -17,11 +17,10 @@ import 'package:avaremp/utils/path_utils.dart';
 import 'package:avaremp/plan/waypoint.dart';
 import 'package:avaremp/storage.dart';
 import 'package:avaremp/utils/toast.dart';
+import 'package:avaremp/widgets/settings_menu.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
-
 import 'constants.dart';
 import 'data/main_database_helper.dart';
 import 'instruments/instrument_list.dart';
@@ -348,6 +347,9 @@ class PlateScreenState extends State<PlateScreen> {
     Storage().flightStatus.flightStateChange,
     Storage().plateAirportChange,
   ]);
+  PlatesFuture? _platesData;
+  Future<PlatesFuture>? _platesFuture;
+  String? _platesLoadAirport;
 
   @override
   void initState() {
@@ -356,6 +358,11 @@ class PlateScreenState extends State<PlateScreen> {
     _visible = true;
     _transformationController.value = Storage().plateTransform;
     _transformationController.addListener(_onTransformChanged);
+  }
+
+  void _reloadPlatesFuture() {
+    _platesLoadAirport = Storage().settings.getCurrentPlateAirport();
+    _platesFuture = PlatesFuture().getAll();
   }
 
   void _onTransformChanged() {
@@ -379,15 +386,26 @@ class PlateScreenState extends State<PlateScreen> {
   Widget build(BuildContext context) {
     // landing and plate sync switch the airport from outside this screen
     return AnimatedBuilder(animation: _plateScreenReload, builder: (BuildContext context, Widget? child) {
+      final String currentAirport = Storage().settings.getCurrentPlateAirport();
+      // Keep one load in flight for the current airport. Recreating the future
+      // on every rebuild dropped the completed load and left the old airport.
+      if(_platesFuture == null || _platesLoadAirport != currentAirport) {
+        _reloadPlatesFuture();
+      }
       return FutureBuilder(
-        future: PlatesFuture().getAll(),
+        future: _platesFuture,
         builder: (context, snapshot) {
           if(snapshot.hasData) {
-            return _makeContent(snapshot.data);
+            final PlatesFuture data = snapshot.data as PlatesFuture;
+            final String loadedAirport = Storage().settings.getCurrentPlateAirport();
+            // FutureBuilder keeps the previous airport's data until the new
+            // load finishes. Keep showing that plate, but do not treat it as
+            // the current airport.
+            if(loadedAirport.isEmpty || data.currentPlateAirport == loadedAirport) {
+              _platesData = data;
+            }
           }
-          else {
-            return _makeContent(null);
-          }
+          return _makeContent(_platesData);
         }
       );
     });
@@ -573,15 +591,19 @@ class PlateScreenState extends State<PlateScreen> {
     List<AirportBusiness> business = future.business;
     List<String> airports = future.airports;
     List<String> procedures = future.procedures;
-    Storage().settings.setCurrentPlateAirport(future.currentPlateAirport);
+    final String currentAirport = Storage().settings.getCurrentPlateAirport();
+    final bool matchesCurrentAirport = currentAirport.isEmpty || future.currentPlateAirport == currentAirport;
+    if(matchesCurrentAirport) {
+      Storage().settings.setCurrentPlateAirport(future.currentPlateAirport);
 
-    if(plates.isNotEmpty && (Storage().lastPlateAirport !=  Storage().settings.getCurrentPlateAirport())) {
-      Storage().currentPlate = plates[0]; // new airport, change to plate 0
-      _transformationController.value = Matrix4.identity();
+      if(plates.isNotEmpty && (Storage().lastPlateAirport !=  Storage().settings.getCurrentPlateAirport())) {
+        Storage().currentPlate = plates[0]; // new airport, change to plate 0
+        _transformationController.value = Matrix4.identity();
+      }
+
+      _loadPlate();
+      _ensureProcedureRouteLoaded();
     }
-
-    _loadPlate();
-    _ensureProcedureRouteLoaded();
 
     // plate load notification, repaint
     Storage().plateChange.addListener(_notifyPaint);
@@ -636,6 +658,55 @@ class PlateScreenState extends State<PlateScreen> {
     }
   }
 
+  List<SettingsMenuItem> _buildPlateSettings() {
+    final bool instruments = Storage().settings.isInstrumentsVisiblePlate();
+    final bool landing = Storage().settings.isShowAirportDiagramOnLanding();
+    final bool sync = Storage().settings.isSyncPlateToActiveWaypoint();
+    final bool airportDiagram = PathUtils.isAirportDiagram(Storage().currentPlate);
+    return [
+      SettingsMenuItem(
+        icon: instruments ? Icons.visibility : Icons.visibility_off,
+        label: instruments ? "Instruments On" : "Instruments Off",
+        isOn: instruments,
+        onTap: () {
+          setState(() {
+            Storage().settings.setInstrumentsVisiblePlate(!Storage().settings.isInstrumentsVisiblePlate());
+          });
+        },
+      ),
+      if (airportDiagram) ...[
+        SettingsMenuItem(
+          icon: landing ? Icons.flight_land : Icons.flight_rounded,
+          label: landing ? "Show airport diagram on landing" : "Keep showing current plate on landing",
+          isOn: landing,
+          onTap: () {
+            setState(() {
+              Storage().settings.setShowAirportDiagramOnLanding(!Storage().settings.isShowAirportDiagramOnLanding());
+            });
+          },
+        ),
+        SettingsMenuItem(
+          icon: sync ? Icons.sync : Icons.sync_disabled_sharp,
+          label: sync ? "Auto switch to destination airport" : "Manually switch airport",
+          isOn: sync,
+          onTap: () {
+            setState(() {
+              Storage().settings.setSyncPlateToActiveWaypoint(!Storage().settings.isSyncPlateToActiveWaypoint());
+            });
+          },
+        ),
+      ],
+    ];
+  }
+
+  void _showPlateSettings(BuildContext context) {
+    showSettingsMenu(
+      context,
+      title: "Plate Settings",
+      buildSettings: _buildPlateSettings,
+    );
+  }
+
   Widget makePlateView(List<String> airports, List<String> plates, List<String> procedures, List<AirportBusiness> business, double height, ValueNotifier notifier, AirportDestination? airportDestination) {
 
     bool notAd = !PathUtils.isAirportDiagram(Storage().currentPlate);
@@ -649,7 +720,7 @@ class PlateScreenState extends State<PlateScreen> {
     final double opacity = layersOpacity[layers.indexOf("Elevation")];
     final Color overlayBg = Theme.of(context).colorScheme.surface.withAlpha(200);
 
-    // Always offer an APD-SATELLITE entry in the plate selector. It is a real
+    // Always off er an APD-SATELLITE entry in the plate selector. It is a real
     // plate once downloaded; otherwise it is a placeholder with a download
     // button shown next to the selector.
     final bool satelliteDownloaded = plates.contains(AirportSatellite.plateName);
@@ -706,73 +777,7 @@ class PlateScreenState extends State<PlateScreen> {
           if(Storage().settings.isInstrumentsVisiblePlate())
             Positioned.fill(child: InstrumentList(active: _visible)),
 
-          // Instrument, landing, and sync toggles share one column so the circles line up.
-          Positioned(
-            top: 8,
-            right: 8,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  decoration: Constants.buttonDecoration(context, overlayBg),
-                  child: IconButton(
-                    onPressed: () {
-                      setState(() {
-                        Storage().settings.setInstrumentsVisiblePlate(!Storage().settings.isInstrumentsVisiblePlate());
-                      });
-                    },
-                    icon: Icon(
-                      Storage().settings.isInstrumentsVisiblePlate() ? MdiIcons.arrowCollapseRight : MdiIcons.arrowCollapseLeft,
-                      size: 20,
-                    ),
-                    tooltip: Storage().settings.isInstrumentsVisiblePlate() ? "Hide instruments" : "Show instruments",
-                  ),
-                ),
-                if (!notAd) ...[
-                  const SizedBox(height: 4),
-                  Container(
-                    decoration: Constants.buttonDecoration(context, overlayBg),
-                    child: IconButton(
-                      tooltip: "Airport diagram on landing",
-                      onPressed: () {
-                        setState(() {
-                          Storage().settings.setShowAirportDiagramOnLanding(!Storage().settings.isShowAirportDiagramOnLanding());
-                          Toast.showToast(
-                            context,
-                            Storage().settings.isShowAirportDiagramOnLanding() ?  "Airport diagram will be shown automatically on landing" : "Airport diagram auto switch disabled",
-                            null,
-                            3,
-                          );
-                        });
-                      },
-                      icon: Icon(Storage().settings.isShowAirportDiagramOnLanding() ? Icons.flight_land : Icons.flight_rounded, size: 20),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Container(
-                    decoration: Constants.buttonDecoration(context, overlayBg),
-                    child: IconButton(
-                      tooltip: "Sync plates with the active waypoint",
-                      onPressed: () {
-                        setState(() {
-                          Storage().settings.setSyncPlateToActiveWaypoint(!Storage().settings.isSyncPlateToActiveWaypoint());
-                          Toast.showToast(
-                            context,
-                            Storage().settings.isSyncPlateToActiveWaypoint() ?  "Sync plates with the current waypoint" : "Disconnect plates from the current waypoint",
-                            null,
-                            3,
-                          );
-                        });
-                      },
-                      icon: Icon(Storage().settings.isSyncPlateToActiveWaypoint() ? Icons.sync : Icons.sync_disabled_sharp, size: 20),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-
-          // Center button (bottom center). Same spot and size as Center on the Map.
+          // Center button (bottom center). Same height as the airport selector.
           Positioned(
             bottom: Constants.bottomPaddingSize(context),
             left: 0,
@@ -784,7 +789,8 @@ class PlateScreenState extends State<PlateScreen> {
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.all(5.0),
                     textStyle: const TextStyle(fontSize: Constants.bottomLabelSize),
-                    minimumSize: const Size(Constants.bottomButtonWidth, Constants.bottomButtonHeight),
+                    minimumSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
+                    fixedSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
                     backgroundColor: overlayBg,
                     side: Constants.buttonSide(context),
                   ),
@@ -801,9 +807,8 @@ class PlateScreenState extends State<PlateScreen> {
             ),
           ),
 
-          // Plate selector (bottom left)
-          if (plates.isNotEmpty && plates[0].isNotEmpty)
-            // Same spot and size as Menu on the Map.
+          // Plate selector and Plate Settings (bottom left). Same spot as Menu
+          // and Map Settings on the Map.
             Positioned(
               bottom: Constants.bottomPaddingSize(context),
               left: Constants.bottomMenuLeft,
@@ -812,17 +817,19 @@ class PlateScreenState extends State<PlateScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+              if (plates.isNotEmpty && plates[0].isNotEmpty)
               DropdownButtonHideUnderline(
                   child: DropdownButton2<String>(
                     isDense: true,
-                    // A real TextButton laid out like the Map's Menu button (invisible
-                    // "Menu" label sizes it), so size, shape and padding are identical.
+                    // Same height as the airport selector. The invisible Menu
+                    // label keeps the width of the Map Menu button.
                     customButton: IgnorePointer(
                       child: TextButton(
                         onPressed: () {},
                         style: TextButton.styleFrom(
                           textStyle: const TextStyle(fontSize: Constants.bottomLabelSize),
-                          minimumSize: const Size(Constants.bottomButtonWidth, Constants.bottomButtonHeight),
+                          minimumSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
+                          fixedSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
                           backgroundColor: overlayBg,
                           side: Constants.buttonSide(context),
                         ),
@@ -836,6 +843,7 @@ class PlateScreenState extends State<PlateScreen> {
                       ),
                     ),
                     buttonStyleData: ButtonStyleData(
+                      height: Constants.bottomRowHeight,
                       decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: Colors.transparent),
                     ),
                     dropdownStyleData: DropdownStyleData(
@@ -907,6 +915,10 @@ class PlateScreenState extends State<PlateScreen> {
                       });
                     },
                   ),
+                ),
+                SettingsMenuButton(
+                  tooltip: "Plate settings",
+                  onPressed: () => _showPlateSettings(context),
                 ),
                   ],
                 ),
@@ -1016,50 +1028,46 @@ class PlateScreenState extends State<PlateScreen> {
                 if (airports.isNotEmpty && airports[0].isNotEmpty)
                   SizedBox(
                     height: Constants.bottomRowHeight,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                  Container(
-                    decoration: Constants.buttonDecoration(context, overlayBg, radius: 8),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton2<String>(
-                        buttonStyleData: ButtonStyleData(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: Colors.transparent),
-                        ),
-                        dropdownStyleData: DropdownStyleData(
-                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
-                        ),
-                        isExpanded: false,
-                        valueListenable: ValueNotifier(airports.contains(Storage().settings.getCurrentPlateAirport())
-                            ? Storage().settings.getCurrentPlateAirport()
-                            : airports[0]),
-                        items: airports.map((String item) {
-                          final bool isSelected = item == Storage().settings.getCurrentPlateAirport();
-                          return DropdownItem<String>(
-                            value: item,
-                            child: Text(
-                              item,
-                              style: TextStyle(
-                                fontSize: Constants.dropDownButtonFontSize,
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                    child: Container(
+                      decoration: Constants.buttonDecoration(context, overlayBg, radius: 8),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton2<String>(
+                          buttonStyleData: ButtonStyleData(
+                            height: Constants.bottomRowHeight,
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: Colors.transparent),
+                          ),
+                          dropdownStyleData: DropdownStyleData(
+                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
+                          ),
+                          isExpanded: false,
+                          valueListenable: ValueNotifier(airports.contains(Storage().settings.getCurrentPlateAirport())
+                              ? Storage().settings.getCurrentPlateAirport()
+                              : airports[0]),
+                          items: airports.map((String item) {
+                            final bool isSelected = item == Storage().settings.getCurrentPlateAirport();
+                            return DropdownItem<String>(
+                              value: item,
+                              child: Text(
+                                item,
+                                style: TextStyle(
+                                  fontSize: Constants.dropDownButtonFontSize,
+                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                ),
                               ),
-                            ),
-                          );
-                        }).toList(),
-                        onChanged: (value) {
-                          setState(() {
-                            Storage().settings.setCurrentPlateAirport(value ?? airports[0]);
-                            Storage().settings.setPlateProfileVisible(false);
-                            Storage().settings.setPlateProfile("");
-                            _clearProcedureRoute();
-                            _transformationController.value = Matrix4.identity();
-                          });
-                        },
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            setState(() {
+                              Storage().settings.setCurrentPlateAirport(value ?? airports[0]);
+                              Storage().settings.setPlateProfileVisible(false);
+                              Storage().settings.setPlateProfile("");
+                              _clearProcedureRoute();
+                              _transformationController.value = Matrix4.identity();
+                            });
+                          },
+                        ),
                       ),
-                    ),
-                  ),
-                      ],
                     ),
                   ),
               ],

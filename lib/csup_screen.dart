@@ -89,6 +89,7 @@ class CsupScreenState extends State<CsupScreen> {
     Storage().plateAirportChange,
   ]);
   late Future<_CsupData> _future;
+  _CsupData? _csupData;
 
   @override
   void initState() {
@@ -122,7 +123,16 @@ class CsupScreenState extends State<CsupScreen> {
           Storage().setException('${snapshot.error}\n${snapshot.stackTrace}');
         }
         if (snapshot.hasData) {
-          return _makeContent(snapshot.data!);
+          final _CsupData data = snapshot.data!;
+          final String currentAirport = Storage().settings.getCurrentPlateAirport();
+          // Keep showing the previous airport until the new load finishes, but
+          // do not write that stale airport back over auto switch / landing.
+          if (currentAirport.isEmpty || data.currentAirport == currentAirport) {
+            _csupData = data;
+          }
+        }
+        if (_csupData != null) {
+          return _makeContent(_csupData!);
         }
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       },
@@ -181,7 +191,10 @@ class CsupScreenState extends State<CsupScreen> {
     }
 
     // keep the Plate tab on the same airport
-    Storage().settings.setCurrentPlateAirport(data.currentAirport);
+    final String currentAirport = Storage().settings.getCurrentPlateAirport();
+    if (currentAirport.isEmpty || data.currentAirport == currentAirport) {
+      Storage().settings.setCurrentPlateAirport(data.currentAirport);
+    }
 
     final String selected = _selectedPage(data);
     // text page first, then this airport's CSUP images, then the regional PDFs last
@@ -196,7 +209,7 @@ class CsupScreenState extends State<CsupScreen> {
         children: [
           Positioned.fill(child: _makeBody(data, selected)),
 
-          // Center button (bottom center), same spot and size as on the Plate tab
+          // Center button (bottom center), same height as the Plate tab buttons
           if (selected != textPage)
             Positioned(
               bottom: Constants.bottomPaddingSize(context),
@@ -209,7 +222,8 @@ class CsupScreenState extends State<CsupScreen> {
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.all(5.0),
                       textStyle: const TextStyle(fontSize: Constants.bottomLabelSize),
-                      minimumSize: const Size(Constants.bottomButtonWidth, Constants.bottomButtonHeight),
+                      minimumSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
+                      fixedSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
                       backgroundColor: overlayBg,
                       side: Constants.buttonSide(context),
                     ),
@@ -240,7 +254,8 @@ class CsupScreenState extends State<CsupScreen> {
                       onPressed: () {},
                       style: TextButton.styleFrom(
                         textStyle: const TextStyle(fontSize: Constants.bottomLabelSize),
-                        minimumSize: const Size(Constants.bottomButtonWidth, Constants.bottomButtonHeight),
+                        minimumSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
+                        fixedSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
                         backgroundColor: overlayBg,
                         side: Constants.buttonSide(context),
                       ),
@@ -254,6 +269,7 @@ class CsupScreenState extends State<CsupScreen> {
                     ),
                   ),
                   buttonStyleData: ButtonStyleData(
+                    height: Constants.bottomRowHeight,
                     decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: Colors.transparent),
                   ),
                   dropdownStyleData: DropdownStyleData(
@@ -335,6 +351,7 @@ class CsupScreenState extends State<CsupScreen> {
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton2<String>(
                     buttonStyleData: ButtonStyleData(
+                      height: Constants.bottomRowHeight,
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: Colors.transparent),
                     ),

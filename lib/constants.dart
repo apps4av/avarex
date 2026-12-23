@@ -111,7 +111,7 @@ class Constants {
   static const double bottomRowHeight = 56; // box every bottom button is centered in
   static const double bottomMenuLeft = 8; // left edge of Menu / plate selector, same inset as the right-hand buttons
   static const double bottomButtonWidth = 68; // Menu, Center, plate selector
-  static const double bottomButtonHeight = 52; // a bit oversized to hit in turbulence
+  static const double bottomButtonHeight = bottomRowHeight; // Menu, Center, plate selector
   static const double bottomLabelSize = 16;
   static const double bottomRightInset = 8; // right edge of the right-hand icon buttons
   static const double bottomIconPadding = 3; // IconButton padding around the circle

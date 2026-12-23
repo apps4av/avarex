@@ -177,7 +177,7 @@ Tap bottom tab **MAP**.
 
 ![MAP tab with sectional chart, ownship, instruments, and bottom controls](assets/docs/screenshots/01_map_tab.png)
 
-The **instruments** float as a movable overlay over the map (GS, ALT, MT, PRV, NXT, DIS, BRG, GEL, ETA, ETE, VSR, UPT…); each instrument can be dragged anywhere and its position is remembered. All map controls sit on a single bottom row: **Menu** (drawer) at the left, **Center** in the middle, and **Map Settings, Chart Type, Layers** at the right, plus the warning icon top-right.
+The **instruments** float as a movable overlay over the map (GS, ALT, MT, PRV, NXT, DIS, BRG, GEL, ETA, ETE, VSR, UPT…); each instrument can be dragged anywhere and its position is remembered. All map controls sit on a single bottom row: **Menu** (drawer) and **Map Settings** at the left, **Center** in the middle, and **Chart Type, Layers** at the right, plus the warning icon top-right.
 
 When **DatabasesX** is missing, a line above `Menu` downloads it. After the first GPS fix, that line downloads the **Sectional**, **Plates**, **CSUP**, and **Elevation** for the region you are in, one at a time, and names the item (for example `Northeast sectional`). Tap it to open `Download`. The map stays usable. The line stays hidden once that region has been downloaded.
 
@@ -203,17 +203,17 @@ When **DatabasesX** is missing, a line above `Menu` downloads it. After the firs
 
 #### Bottom-left
 - **Menu** button: opens drawer list (Download, Documents, etc.)
+- **Map Settings popup** (gear icon, immediately right of `Menu`): opens the `Map Settings` list described below.
 
 #### Bottom-right, above the Layers button
 - **Altitude slider** (when Cloud tops, Icing, Turbulence, Ceiling, or Wind vectors are on): vertical slider, 0 to 30,000 ft MSL. The chosen altitude shows above it, labeled `MSL`. `0 MSL` is zero feet MSL.
 
 #### Bottom-right control row (scrollable)
-- **Map Settings popup** (gear icon): opens the `Map Settings` list described below.
 - **Chart type popup**: selects chart source type.
 - **Layers popup**: per-layer on/off via opacity slider.
 
 #### Map Settings popup
-Tap the gear icon in the bottom-right control row to open the `Map Settings` list. Each label shows that setting's current state, and active settings are highlighted. Tap the close (X) icon or outside the popup to dismiss it.
+Tap the gear icon to the right of `Menu` to open the `Map Settings` list. Each label shows that setting's current state, and active settings are highlighted. Tap the close (X) icon or outside the popup to dismiss it.
 
 - **Profiles** (top of the Map Settings list, above all the settings, with a divider under it): tap the `Profiles` heading to open the Profile screen, where a name can be saved and a profile deleted. Saved profiles are listed under the heading by name. Tap a name to apply the items that were checked for that profile. The red `Emergency` profile is always first. It opens the Emergency map instead of applying settings (see 9.4.2).
 - **Measure Distance On / Measure Distance Off**: toggles measure mode; long-press map to add points.
@@ -448,7 +448,7 @@ If nearby alternatives exist, a horizontal "Nearby" selector appears.
 - Bottom tab **PLATE**, or
 - From destination popup using **Plates**
 
-![PLATE tab at KBVY — airport diagram on screen, airport selector bottom-right, plate selector bottom-left](assets/docs/screenshots/31_plate_tab.png)
+![PLATE tab at KBVY — airport diagram on screen, plate selector and Plate Settings bottom-left, airport selector bottom-right](assets/docs/screenshots/31_plate_tab.png)
 
 ### 6.2 What it does
 
@@ -463,9 +463,10 @@ If nearby alternatives exist, a horizontal "Nearby" selector appears.
 - **Plate selector** (bottom-left, always shown): choose plate within airport (color-coded by type). Always contains an `APS-AERIAL VIEW` entry — once downloaded it loads the georeferenced Google Maps satellite picture like any other plate; until then it appears as an `APS-AERIAL VIEW (Get)` placeholder that downloads the image when selected. When downloaded, a trash icon on that entry **deletes** the stored picture immediately; you can download it again later. The picture is stored in the airport's plates folder as `APS-AERIAL VIEW.png` with ownship drawn on it
 - **Procedure menu** (plus icon near bottom-right):
   - Tap a procedure to show its profile, draw the CIFP route on georeferenced plates (progress-colored), and add its waypoint sequence to the plan
-- **Instrument overlay show/hide** toggle (top-right arrow icon)
-- **Airport diagram on landing** (top-right, airport diagram only): landing icon under the instrument toggle. On shows the nearest airport diagram after landing. Off leaves the current plate in place.
-- **Sync plates** (directly under the landing icon, airport diagram only): on follows the active waypoint when that waypoint changes to a different airport, including while you are on another tab. The plate becomes that airport's diagram when one is downloaded, otherwise its first plate. A plate already open for that same airport stays. Off leaves whatever plate is showing. Opening `Plates` for a long-pressed airport still shows that airport.
+- **Plate Settings popup** (gear icon, immediately right of the plate selector): opens the `Plate Settings` list. Active settings are highlighted. Tap the close (X) icon or outside the popup to dismiss it.
+  - **Instruments On / Instruments Off**: each label shows whether the floating instrument overlay on `PLATE` is shown. Tap to toggle.
+  - **Show airport diagram on landing / Keep showing current plate on landing** (airport diagram only): each label shows the current landing setting. The first shows the nearest airport diagram after landing. The second leaves the current plate in place. Tap to switch.
+  - **Auto switch to destination airport / Manually switch airport** (airport diagram only): each label shows the current switch setting. Auto switch follows the active waypoint when that waypoint changes to a different airport, including while you are on another tab. The plate becomes that airport's diagram when one is downloaded, otherwise its first plate. A plate already open for that same airport stays. Manually switch leaves whatever plate is showing. Opening `Plates` for a long-pressed airport still shows that airport. Tap to switch.
 - **Night charts**: plates follow the `Night Charts` setting in `MAP → Map Settings`. Only the plate picture is shown in inverted red shades; ownship, route, and terrain overlays keep their colors.
 - **Profile close (X)** closes procedure profile card and clears the route overlay
 - **IAF chips** (black with white text, above profile when multiple transitions exist): switch IAF without re-adding to the plan
@@ -518,10 +519,10 @@ The businesses come from the shared Firestore directory (see Section 11.7), so t
 
 ### 6.7 Automatic plate changes
 
-Two controls on an airport diagram, stacked under the instrument toggle, can change which airport is shown. Anything else leaves the current plate alone.
+Two controls in `PLATE → Plate Settings` can change which airport is shown. Anything else leaves the current plate alone.
 
-- **Landing** (landing icon): after landing, switch to the nearest airport diagram when that airport has one.
-- **Sync** (sync icon): when the active waypoint changes to a different airport, switch to that airport. This runs on the `PLATE` tab and while another tab is showing. A fix, navaid, airway, or a plate already open for that same airport does not change. `Plates` on a long-pressed airport still opens that airport.
+- **Show airport diagram on landing**: after landing, switch to the nearest airport diagram when that airport has one.
+- **Auto switch to destination airport**: when the active waypoint changes to a different airport, switch to that airport. This runs on the `PLATE` tab and while another tab is showing. A fix, navaid, airway, or a plate already open for that same airport does not change. `Plates` on a long-pressed airport still opens that airport.
 
 Turning a control off stops only that automatic change. The airport selector, plate selector, and long-press `Plates` button still work.
 
@@ -534,7 +535,7 @@ Bottom tab **CSUP** (right of `PLATE`) shows the Chart Supplement for the airpor
 - Same layout as `PLATE`: zoom/pan picture, `Center` button, airport selector (bottom-right), page selector (bottom-left).
 - **Airport selector**: changing the airport here also changes it on `PLATE`, and the other way around.
 - **Page selector**: the first item, **CSUP**, shows the airport text page: the same page as the `Main` tab of a long press on the map (frequencies, runways, remarks). The other items are the airport's CSUP pages. The `CSUP` text page opens whenever the airport changes. If you pick a CSUP image, it stays on screen (also when you leave the tab and come back) until you change the airport. The last items in the list are the regional Chart Supplement books you have downloaded, such as `Northeast PDF`. Tap one to open it in the PDF viewer; closing it returns to the page you were on. These items are not shown on Linux.
-- The `CSUP` tab has no title bar and never shows the instrument bar, whatever the instrument toggle on `PLATE` is set to.
+- The `CSUP` tab has no title bar and never shows the instrument bar, whatever `Instruments On` / `Instruments Off` in `PLATE → Plate Settings` is set to.
 - `Night Charts` also shows the CSUP picture in inverted red shades.
 
 ---
@@ -1669,8 +1670,8 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Draw a holding pattern | Long-press a fix, navaid, or GPS point → `Main` → `Hold` → `Draw on Map`. See UC-30 |
 | Show plates for airport | Destination popup `Plates` or `PLATE tab` |
 | Show the Chart Supplement for an airport | Destination popup `CSUP` or `CSUP tab` |
-| Sync plates to the active airport | `PLATE` airport diagram → sync icon |
-| Airport diagram after landing | `PLATE` airport diagram → landing icon |
+| Auto switch plates to the destination airport | `PLATE → Plate Settings → Manually switch airport` (label flips to `Auto switch to destination airport`) |
+| Airport diagram after landing | `PLATE → Plate Settings → Keep showing current plate on landing` (label flips to `Show airport diagram on landing`) |
 | Get airport satellite view | `PLATE tab → Plate selector → APS-AERIAL VIEW (Get)` |
 | Delete airport satellite view | `PLATE tab → Plate selector → APS-AERIAL VIEW → trash icon` |
 | Configure aircraft | `MAP → Menu → Aircraft & Performance → My Aircraft tab` |
@@ -1826,7 +1827,7 @@ Use this to adjust waypoints graphically.
 
 1. Ensure your route has waypoints (`PLAN` tab or destination popup `+Plan`).
 2. Go to `MAP`.
-3. Tap the **gear** icon in the bottom-right controls, then tap `Rubber Banding Off` to enable it (the row changes to `Rubber Banding On` and is highlighted).
+3. Tap the **gear** icon to the right of `Menu`, then tap `Rubber Banding Off` to enable it (the row changes to `Rubber Banding On` and is highlighted).
 4. Long-press a waypoint marker or label and drag to a new position. Crosses mark nearby airports, navaids, and fixes as you drag.
 5. Release to snap to a nearby chart place, or keep the point you released, and rebuild the route.
 6. Turn rubber banding off when done to avoid accidental edits.
@@ -1925,7 +1926,7 @@ Prereq: register your 1800wxbrief.com email under `PLAN → Brief & File`.
    - Choose a procedure to show its profile card, draw the **CIFP route** on georeferenced plates (green→yellow→brown→blue→red→orange from final back, matched on the vertical profile), and append it to the plan. Each fix that has an altitude on that profile gets that altitude in the plan **Alt** column.
 5. If other IAFs exist for the same chart, tap a **black IAF chip** to switch transition (route and profile update; plan is not duplicated).
 6. Fly the approach using the colored route overlay and vertical profile.
-7. Keep instruments visible on plate using top-right show/hide toggle.
+7. Keep instruments visible on plate. If the overlay is hidden, tap `PLATE → Plate Settings → Instruments Off` so the label becomes `Instruments On`.
 8. Close profile card with X button when done (clears the route overlay).
 
 ### UC-10: Save your flown track and retrieve it from Documents

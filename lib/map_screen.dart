@@ -33,6 +33,7 @@ import 'package:avaremp/weather/game_tfr.dart';
 import 'package:avaremp/weather/taf.dart';
 import 'package:avaremp/weather/tfr.dart';
 import 'package:avaremp/widgets/border_icon.dart';
+import 'package:avaremp/widgets/settings_menu.dart';
 import 'package:avaremp/widgets/warnings_widget.dart';
 import 'package:avaremp/weather/weather.dart';
 import 'package:avaremp/weather/weather_cams.dart';
@@ -1749,7 +1750,8 @@ class MapScreenState extends State<MapScreen> {
                             style: TextButton.styleFrom(
                               padding: const EdgeInsets.all(5.0),
                               textStyle: const TextStyle(fontSize: Constants.bottomLabelSize),
-                              minimumSize: const Size(Constants.bottomButtonWidth, Constants.bottomButtonHeight),
+                              minimumSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
+                              fixedSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
                               backgroundColor: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.7),
                               side: Constants.buttonSide(context),
                             ),
@@ -1835,11 +1837,16 @@ class MapScreenState extends State<MapScreen> {
                               },
                               style: TextButton.styleFrom(
                                 textStyle: const TextStyle(fontSize: Constants.bottomLabelSize),
-                                minimumSize: const Size(Constants.bottomButtonWidth, Constants.bottomButtonHeight),
+                                minimumSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
+                                fixedSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
                                 backgroundColor: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.7),
                                 side: Constants.buttonSide(context),
                               ),
                               child: const Text("Menu"),
+                            ),
+                            SettingsMenuButton(
+                              tooltip: "Map settings",
+                              onPressed: () => _showSettingSelector(context),
                             ),
                           ]))
                       )
@@ -1897,12 +1904,6 @@ class MapScreenState extends State<MapScreen> {
                           child: SingleChildScrollView(scrollDirection: Axis.horizontal, child:
                               Row(mainAxisAlignment: MainAxisAlignment.end,
                                 children:[
-                                  IconButton(
-                                      tooltip: "Map settings",
-                                      padding: const EdgeInsets.all(Constants.bottomIconPadding),
-                                      icon: _circleButton(Icons.settings),
-                                      onPressed: () => _showSettingSelector(context)),
-
                                   IconButton(
                                     tooltip: "Select the chart type",
                                     padding: const EdgeInsets.all(Constants.bottomIconPadding),
@@ -1976,7 +1977,7 @@ class MapScreenState extends State<MapScreen> {
     );
   }
 
-  List<_MapSetting> _buildSettings() {
+  List<SettingsMenuItem> _buildSettings() {
     final bool alerts = Storage().settings.isAudibleAlertsEnabled();
     final bool measuring = _ruler.isMeasuring();
     final bool rubberBanding = Storage().settings.isRubberBanding();
@@ -1984,7 +1985,7 @@ class MapScreenState extends State<MapScreen> {
     final bool day = Storage().settings.isLightMode();
     final bool imperial = Storage().settings.getUnits() == "Imperial";
     return [
-      _MapSetting(
+      SettingsMenuItem(
         icon: MdiIcons.mathCompass,
         label: measuring ? "Measure Distance On" : "Measure Distance Off",
         isOn: measuring,
@@ -1997,7 +1998,7 @@ class MapScreenState extends State<MapScreen> {
           });
         },
       ),
-      _MapSetting(
+      SettingsMenuItem(
         icon: MdiIcons.arrowDecisionOutline,
         label: rubberBanding ? "Rubber Banding On" : "Rubber Banding Off",
         isOn: rubberBanding,
@@ -2007,7 +2008,7 @@ class MapScreenState extends State<MapScreen> {
           });
         },
       ),
-      _MapSetting(
+      SettingsMenuItem(
         icon: alerts ? Icons.volume_up : Icons.volume_off,
         label: alerts ? "Audible Alerts On" : "Audible Alerts Off",
         isOn: alerts,
@@ -2017,7 +2018,7 @@ class MapScreenState extends State<MapScreen> {
           });
         },
       ),
-      _MapSetting(
+      SettingsMenuItem(
         icon: _northUp ? MdiIcons.navigation : MdiIcons.arrowUpThinCircleOutline,
         label: _northUp ? "North Up" : "Track Up",
         isOn: !_northUp,
@@ -2025,7 +2026,7 @@ class MapScreenState extends State<MapScreen> {
           Storage().toggleNorthUp();
         },
       ),
-      _MapSetting(
+      SettingsMenuItem(
         icon: Icons.invert_colors,
         label: invertColors ? "Night Charts On" : "Night Charts Off",
         isOn: invertColors,
@@ -2035,7 +2036,7 @@ class MapScreenState extends State<MapScreen> {
           });
         },
       ),
-      _MapSetting(
+      SettingsMenuItem(
         icon: day ? Icons.light_mode : Icons.dark_mode,
         label: day ? "Light Theme" : "Dark Theme",
         isOn: day,
@@ -2046,7 +2047,7 @@ class MapScreenState extends State<MapScreen> {
           setState(() {});
         },
       ),
-      _MapSetting(
+      SettingsMenuItem(
         icon: Icons.straighten,
         label: imperial ? "Statute Miles / MPH" : "Nautical Miles / Knots",
         isOn: imperial,
@@ -2084,16 +2085,11 @@ class MapScreenState extends State<MapScreen> {
   }
 
   void _showSettingSelector(BuildContext context) {
-    Navigator.of(context).push(
-      PageRouteBuilder(
-        opaque: false,
-        barrierDismissible: true,
-        barrierColor: Colors.black26,
-        pageBuilder: (_, __, ___) => _SettingSelectorOverlay(
-          buildSettings: _buildSettings,
-          onProfileApplied: refresh,
-        ),
-      ),
+    showSettingsMenu(
+      context,
+      title: "Map Settings",
+      buildSettings: _buildSettings,
+      header: ProfileToolsList(onApplied: refresh),
     );
   }
 
@@ -2509,154 +2505,6 @@ class ChartTileProvider extends TileProvider {
       return assetImage;
     }
     return AssetImage("assets/images/dl_$name.png");
-  }
-}
-
-class _MapSetting {
-  final IconData icon;
-  final String label;
-  final bool isOn;
-  final VoidCallback onTap;
-
-  const _MapSetting({
-    required this.icon,
-    required this.label,
-    required this.isOn,
-    required this.onTap,
-  });
-}
-
-class _SettingSelectorOverlay extends StatefulWidget {
-  final List<_MapSetting> Function() buildSettings;
-  final VoidCallback onProfileApplied;
-
-  const _SettingSelectorOverlay({required this.buildSettings, required this.onProfileApplied});
-
-  @override
-  State<_SettingSelectorOverlay> createState() => _SettingSelectorOverlayState();
-}
-
-class _SettingSelectorOverlayState extends State<_SettingSelectorOverlay> {
-
-  @override
-  Widget build(BuildContext context) {
-    final List<_MapSetting> settings = widget.buildSettings();
-    return Align(
-      alignment: Alignment.centerRight,
-      child: Padding(
-        padding: EdgeInsets.only(
-          right: 8,
-          top: Constants.screenHeightForInstruments(context) + 50,
-          bottom: Constants.bottomPaddingSize(context) + 60,
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: Container(
-            width: 280,
-            constraints: BoxConstraints(
-              maxHeight: Constants.screenHeight(context) * 0.6,
-            ),
-            decoration: BoxDecoration(
-              color: Theme.of(context).scaffoldBackgroundColor.withAlpha(240),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withAlpha(50),
-                  blurRadius: 12,
-                  offset: const Offset(-2, 2),
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primaryContainer.withAlpha(100),
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.settings, size: 24, color: Theme.of(context).colorScheme.primary),
-                      const SizedBox(width: 12),
-                      Text(
-                        "Map Settings",
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ),
-                      const Spacer(),
-                      GestureDetector(
-                        onTap: () => Navigator.pop(context),
-                        child: Icon(Icons.close, size: 24, color: Theme.of(context).colorScheme.outline),
-                      ),
-                    ],
-                  ),
-                ),
-                Flexible(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    shrinkWrap: true,
-                    itemCount: settings.length + 1,
-                    itemBuilder: (context, index) {
-                      // profiles first, then a divider, then the settings
-                      if (index == 0) {
-                        return ProfileToolsList(onApplied: widget.onProfileApplied);
-                      }
-                      final _MapSetting setting = settings[index - 1];
-                      return InkWell(
-                        onTap: () {
-                          setting.onTap();
-                          setState(() {}); // refresh the on/off state of the settings
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: setting.isOn
-                                ? Theme.of(context).colorScheme.primaryContainer.withAlpha(150)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                setting.icon,
-                                size: 24,
-                                color: setting.isOn
-                                    ? Theme.of(context).colorScheme.primary
-                                    : Theme.of(context).colorScheme.onSurfaceVariant,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  setting.label,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: setting.isOn ? FontWeight.w600 : FontWeight.normal,
-                                    color: setting.isOn
-                                        ? Theme.of(context).colorScheme.primary
-                                        : Theme.of(context).colorScheme.onSurface,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 8),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 
