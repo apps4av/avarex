@@ -662,7 +662,6 @@ class PlateScreenState extends State<PlateScreen> {
     final bool instruments = Storage().settings.isInstrumentsVisiblePlate();
     final bool landing = Storage().settings.isShowAirportDiagramOnLanding();
     final bool sync = Storage().settings.isSyncPlateToActiveWaypoint();
-    final bool airportDiagram = PathUtils.isAirportDiagram(Storage().currentPlate);
     return [
       SettingsMenuItem(
         icon: instruments ? Icons.visibility : Icons.visibility_off,
@@ -674,28 +673,26 @@ class PlateScreenState extends State<PlateScreen> {
           });
         },
       ),
-      if (airportDiagram) ...[
-        SettingsMenuItem(
-          icon: landing ? Icons.flight_land : Icons.flight_rounded,
-          label: landing ? "Auto switch to airport diagram on landing On" : "Auto switch to airport diagram on landing Off",
-          isOn: landing,
-          onTap: () {
-            setState(() {
-              Storage().settings.setShowAirportDiagramOnLanding(!Storage().settings.isShowAirportDiagramOnLanding());
-            });
-          },
-        ),
-        SettingsMenuItem(
-          icon: sync ? Icons.sync : Icons.sync_disabled_sharp,
-          label: sync ? "Auto switch to destination On" : "Auto switch to destination Off",
-          isOn: sync,
-          onTap: () {
-            setState(() {
-              Storage().settings.setSyncPlateToActiveWaypoint(!Storage().settings.isSyncPlateToActiveWaypoint());
-            });
-          },
-        ),
-      ],
+      SettingsMenuItem(
+        icon: landing ? Icons.flight_land : Icons.flight_rounded,
+        label: landing ? "Auto switch to airport diagram on landing On" : "Auto switch to airport diagram on landing Off",
+        isOn: landing,
+        onTap: () {
+          setState(() {
+            Storage().settings.setShowAirportDiagramOnLanding(!Storage().settings.isShowAirportDiagramOnLanding());
+          });
+        },
+      ),
+      SettingsMenuItem(
+        icon: sync ? Icons.sync : Icons.sync_disabled_sharp,
+        label: sync ? "Auto switch to destination On" : "Auto switch to destination Off",
+        isOn: sync,
+        onTap: () {
+          setState(() {
+            Storage().settings.setSyncPlateToActiveWaypoint(!Storage().settings.isSyncPlateToActiveWaypoint());
+          });
+        },
+      ),
     ];
   }
 
