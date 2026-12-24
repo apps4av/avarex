@@ -105,7 +105,7 @@ On the `MAP` tab, until you have signed, a popup shows **Sign the Terms of Use**
 
 Open the same popup later from `MAP` → `Menu` → `Terms`.
 
-When **DatabasesX** is missing, a line above `Menu` downloads it. After the first GPS fix, that same line downloads the **Sectional**, **Plates**, **CSUP**, and **Elevation** for the region you are in, one at a time. It names the item, for example `Northeast sectional`. Tap the line to open `Download`. The map stays usable, and the line stays hidden once that region has been downloaded. Other regions and later updates are installed from `MAP` → `Menu` → `Download`. `Light Theme` / `Dark Theme` and distance units are in `MAP` → `Map Settings`. Support is `support@apps4av.com`. Tap that address in the `MAP` menu header to open an email.
+When **DatabasesX** is missing, a line above `Menu` downloads it. After the first GPS fix, that same line downloads the **Sectional**, **Plates**, **CSUP**, and **Elevation** for the region you are in, one at a time. It names the item, for example `Northeast sectional`. Tap the line to open `Download`. The map stays usable, and the line stays hidden once that region has been downloaded. Other regions and later updates are installed from `MAP` → `Menu` → `Download`. `Dark theme On` / `Dark theme Off` and distance units are in `MAP` → `Map Settings`. Support is `support@apps4av.com`. Tap that address in the `MAP` menu header to open an email.
 
 ---
 
@@ -146,7 +146,7 @@ The app opens to `MainScreen` with:
 4. **PLAN** — build, edit, brief/file, and manage flight plans.
 5. **FIND** — search destinations, recent list, nearest-airport shortcuts.
 
-Each tab fills its part of the bar, so a tap anywhere on that tab selects it. The selected tab is dull amber with black text. In landscape the bar is shorter. In `Light Theme`, an unselected tab is white with black text. In `Dark Theme` it is black with white text.
+Each tab fills its part of the bar, so a tap anywhere on that tab selects it. The selected tab is dull amber with black text. In landscape the bar is shorter. With `Dark theme Off`, an unselected tab is white with black text. With `Dark theme On` it is black with white text.
 
 ### 3.2 Drawer menu entries
 
@@ -219,9 +219,9 @@ Tap the gear icon to the right of `Menu` to open the `Map Settings` list on the 
 - **Measure Distance On / Measure Distance Off**: toggles measure mode; long-press map to add points.
 - **Rubber Banding On / Rubber Banding Off**: toggles dragging route waypoints directly on map.
 - **Audible Alerts On / Audible Alerts Off**: toggles audible alerts (traffic, GPWS, runway awareness).
-- **North Up / Track Up**: shows the current orientation mode; tap to switch. Tapping the **MT** instrument does the same thing. The instrument is olive in track-up and the normal instrument color in north-up.
+- **Track Up On / Track Up Off**: shows whether the map is track-up. Tap to switch. Tapping the **MT** instrument does the same thing. The instrument is olive in track-up and the normal instrument color in north-up.
 - **Night Charts On / Night Charts Off**: inverts the `Chart` and `Topo` map tiles (also on the Emergency map), the plate picture on the `PLATE` tab, and the plate drawn on the map, and shows them in shades of red. White areas become black and dark ink becomes bright red. Ownship, routes, terrain warnings, and other layers keep their normal colors. Off by default, and the choice is remembered.
-- **Light Theme / Dark Theme**: switches the app between light and dark. Light Theme is the default. The choice is remembered.
+- **Dark theme On / Dark theme Off**: switches the app between dark and light. Dark theme Off is the default. The choice is remembered.
 - **Nautical Miles / Knots** or **Statute Miles / MPH**: switches distance and speed units. The choice is remembered.
 
 #### Top-left
@@ -307,7 +307,7 @@ Instruments float as a full-screen overlay on top of the map. Each instrument ca
 |------|-------------|------------|
 | **GS** | Ground speed (knots/mph) | — |
 | **ALT** | GPS altitude (feet) | — |
-| **MT** | Magnetic track (degrees). Olive while the map is track-up; normal instrument color while north-up. | Toggle North Up / Track Up |
+| **MT** | Magnetic track (degrees). Olive while the map is track-up; normal instrument color while north-up. | Toggle Track Up On / Track Up Off |
 | **PRV** | Previous waypoint identifier | Jump to previous waypoint |
 | **NXT** | Next waypoint identifier | Jump to next waypoint |
 | **DIS** | Distance to next waypoint (NM/mi) | — |
@@ -465,8 +465,8 @@ If nearby alternatives exist, a horizontal "Nearby" selector appears.
   - Tap a procedure to show its profile, draw the CIFP route on georeferenced plates (progress-colored), and add its waypoint sequence to the plan
 - **Plate Settings popup** (gear icon, immediately right of the plate selector): opens the `Plate Settings` list on the left. Active settings are highlighted. Tap the close (X) icon or outside the popup to dismiss it.
   - **Instruments On / Instruments Off**: each label shows whether the floating instrument overlay on `PLATE` is shown. Tap to toggle.
-  - **Show airport diagram on landing / Keep showing current plate on landing** (airport diagram only): each label shows the current landing setting. The first shows the nearest airport diagram after landing. The second leaves the current plate in place. Tap to switch.
-  - **Auto switch to destination airport / Manually switch airport** (airport diagram only): each label shows the current switch setting. Auto switch follows the active waypoint when that waypoint changes to a different airport, including while you are on another tab. The plate becomes that airport's diagram when one is downloaded, otherwise its first plate. A plate already open for that same airport stays. Manually switch leaves whatever plate is showing. Opening `Plates` for a long-pressed airport still shows that airport. Tap to switch.
+  - **Auto switch to airport diagram on landing On / Auto switch to airport diagram on landing Off** (airport diagram only): each label shows the current landing setting. On shows the nearest airport diagram after landing. Off leaves the current plate in place. Tap to switch.
+  - **Auto switch to destination On / Auto switch to destination Off** (airport diagram only): each label shows the current switch setting. On follows the active waypoint when that waypoint changes to a different airport, including while you are on another tab. The plate becomes that airport's diagram when one is downloaded, otherwise its first plate. A plate already open for that same airport stays. Off leaves whatever plate is showing. Opening `Plates` for a long-pressed airport still shows that airport. Tap to switch.
 - **Night charts**: plates follow the `Night Charts` setting in `MAP → Map Settings`. Only the plate picture is shown in inverted red shades; ownship, route, and terrain overlays keep their colors.
 - **Profile close (X)** closes procedure profile card and clears the route overlay
 - **IAF chips** (black with white text, above profile when multiple transitions exist): switch IAF without re-adding to the plan
@@ -521,8 +521,8 @@ The businesses come from the shared Firestore directory (see Section 11.7), so t
 
 Two controls in `PLATE → Plate Settings` can change which airport is shown. Anything else leaves the current plate alone.
 
-- **Show airport diagram on landing**: after landing, switch to the nearest airport diagram when that airport has one.
-- **Auto switch to destination airport**: when the active waypoint changes to a different airport, switch to that airport. This runs on the `PLATE` tab and while another tab is showing. A fix, navaid, airway, or a plate already open for that same airport does not change. `Plates` on a long-pressed airport still opens that airport.
+- **Auto switch to airport diagram on landing On**: after landing, switch to the nearest airport diagram when that airport has one.
+- **Auto switch to destination On**: when the active waypoint changes to a different airport, switch to that airport. This runs on the `PLATE` tab and while another tab is showing. A fix, navaid, airway, or a plate already open for that same airport does not change. `Plates` on a long-pressed airport still opens that airport.
 
 Turning a control off stops only that automatic change. The airport selector, plate selector, and long-press `Plates` button still work.
 
@@ -1670,8 +1670,8 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Draw a holding pattern | Long-press a fix, navaid, or GPS point → `Main` → `Hold` → `Draw on Map`. See UC-30 |
 | Show plates for airport | Destination popup `Plates` or `PLATE tab` |
 | Show the Chart Supplement for an airport | Destination popup `CSUP` or `CSUP tab` |
-| Auto switch plates to the destination airport | `PLATE → Plate Settings → Manually switch airport` (label flips to `Auto switch to destination airport`) |
-| Airport diagram after landing | `PLATE → Plate Settings → Keep showing current plate on landing` (label flips to `Show airport diagram on landing`) |
+| Auto switch plates to the destination airport | `PLATE → Plate Settings → Auto switch to destination Off` (label flips to `Auto switch to destination On`) |
+| Airport diagram after landing | `PLATE → Plate Settings → Auto switch to airport diagram on landing Off` (label flips to `Auto switch to airport diagram on landing On`) |
 | Get airport satellite view | `PLATE tab → Plate selector → APS-AERIAL VIEW (Get)` |
 | Delete airport satellite view | `PLATE tab → Plate selector → APS-AERIAL VIEW → trash icon` |
 | Configure aircraft | `MAP → Menu → Aircraft & Performance → My Aircraft tab` |
@@ -1752,11 +1752,11 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Rubber band waypoints | `MAP → Map Settings → Rubber Banding Off → long-press and drag waypoints` |
 | Mute audible alerts | `MAP → Map Settings → Audible Alerts On` (label flips to `Audible Alerts Off`) |
 | Night charts in red | `MAP → Map Settings → Night Charts Off` (label flips to `Night Charts On`) |
-| Light Theme / Dark Theme | `MAP → Map Settings → Light Theme` (label flips to `Dark Theme`) |
+| Dark theme On / Dark theme Off | `MAP → Map Settings → Dark theme Off` (label flips to `Dark theme On`) |
 | Nautical miles or statute miles | `MAP → Map Settings → Nautical Miles / Knots` (label flips to `Statute Miles / MPH`) |
 | Terms of Use and privacy | `MAP → Menu → Terms` (also a popup on `MAP` until you sign) |
 | Line up instruments | `MAP → Layers → Instruments → Rearrange` |
-| North-up / track-up orientation | Tap the `MT` instrument, or `MAP → Map Settings → North Up / Track Up` (olive instrument = track up) |
+| North-up / track-up orientation | Tap the `MT` instrument, or `MAP → Map Settings → Track Up Off` (label flips to `Track Up On`; olive instrument = track up) |
 | Insert waypoint at position | `PLAN → long-press waypoint row → FIND → select destination` |
 | View winds & terrain analysis | `PLAN → analytics icon → tap diagram for details` |
 

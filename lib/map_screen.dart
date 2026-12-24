@@ -2020,7 +2020,7 @@ class MapScreenState extends State<MapScreen> {
       ),
       SettingsMenuItem(
         icon: _northUp ? MdiIcons.navigation : MdiIcons.arrowUpThinCircleOutline,
-        label: _northUp ? "North Up" : "Track Up",
+        label: _northUp ? "Track Up Off" : "Track Up On",
         isOn: !_northUp,
         onTap: () {
           Storage().toggleNorthUp();
@@ -2038,8 +2038,8 @@ class MapScreenState extends State<MapScreen> {
       ),
       SettingsMenuItem(
         icon: day ? Icons.light_mode : Icons.dark_mode,
-        label: day ? "Light Theme" : "Dark Theme",
-        isOn: day,
+        label: day ? "Dark theme Off" : "Dark theme On",
+        isOn: !day,
         onTap: () {
           final bool light = !day;
           Storage().settings.setLightMode(light);

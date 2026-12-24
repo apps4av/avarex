@@ -677,7 +677,7 @@ class PlateScreenState extends State<PlateScreen> {
       if (airportDiagram) ...[
         SettingsMenuItem(
           icon: landing ? Icons.flight_land : Icons.flight_rounded,
-          label: landing ? "Show airport diagram on landing" : "Keep showing current plate on landing",
+          label: landing ? "Auto switch to airport diagram on landing On" : "Auto switch to airport diagram on landing Off",
           isOn: landing,
           onTap: () {
             setState(() {
@@ -687,7 +687,7 @@ class PlateScreenState extends State<PlateScreen> {
         ),
         SettingsMenuItem(
           icon: sync ? Icons.sync : Icons.sync_disabled_sharp,
-          label: sync ? "Auto switch to destination airport" : "Manually switch airport",
+          label: sync ? "Auto switch to destination On" : "Auto switch to destination Off",
           isOn: sync,
           onTap: () {
             setState(() {
