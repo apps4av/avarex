@@ -746,7 +746,7 @@ class MapScreenState extends State<MapScreen> {
           : InteractiveFlag.all & (~InteractiveFlag.doubleTapDragZoom)),
       // no rotation in track up
       initialRotation: Storage().settings.getRotation(),
-      backgroundColor: Storage().settings.isLightMode() ? Constants.mapBackgroundColorLight: Constants.mapBackgroundColorDark,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       onLongPress: (tap, point) async {
         if(_ruler.isMeasuring()) {
           _ruler.setPoint(point); // on long press when measuring, set ruler point

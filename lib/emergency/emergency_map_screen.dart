@@ -284,9 +284,7 @@ class _EmergencyMapScreenState extends State<EmergencyMapScreen> with SingleTick
       minZoom: 2,
       maxZoom: 20,
       initialRotation: 0, // always north up
-      backgroundColor: Storage().settings.isLightMode()
-          ? Constants.mapBackgroundColorLight
-          : Constants.mapBackgroundColorDark,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       // Zoom only. No pan, no rotate, no tilt.
       interactionOptions: const InteractionOptions(
           flags: InteractiveFlag.pinchZoom | InteractiveFlag.scrollWheelZoom | InteractiveFlag.doubleTapZoom),
