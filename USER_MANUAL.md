@@ -146,7 +146,7 @@ The app opens to `MainScreen` with:
 4. **PLAN** — build, edit, brief/file, and manage flight plans.
 5. **FIND** — search destinations, recent list, nearest-airport shortcuts.
 
-Each tab fills its part of the bar, so a tap anywhere on that tab selects it. The selected tab is dull amber with black text. In landscape the bar is shorter. With `Dark theme Off`, an unselected tab is white with black text. With `Dark theme On` it is black with white text.
+Each tab fills its part of the bar, so a tap anywhere on that tab selects it. The tabs sit flush, with square corners and no gap between them. The selected tab is dull amber with white text. In landscape the bar is shorter. With `Dark theme Off`, an unselected tab is white with black text. With `Dark theme On` it is black with white text.
 
 ### 3.2 Drawer menu entries
 

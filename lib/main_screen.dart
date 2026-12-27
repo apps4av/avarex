@@ -618,26 +618,20 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver { //
         children: [
           for (int i = 0; i < tabs.length; i++)
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(2),
-                child: Tooltip(
-                  message: tabs[i].tooltip,
-                  preferBelow: false,
-                  child: Material(
-                    color: _selectedIndex == i ? selectedBackground : idleBackground,
-                    surfaceTintColor: Colors.transparent,
-                    elevation: 0,
-                    borderRadius: BorderRadius.circular(8),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(8),
-                      onTap: () => mOnItemTapped(i),
-                      child: SizedBox.expand(
-                        child: _tabFace(
-                          tabs[i],
-                          _selectedIndex == i ? Colors.white : (day ? Colors.black : Colors.white),
-                          compact: !portrait,
-                        ),
+              child: Tooltip(
+                message: tabs[i].tooltip,
+                preferBelow: false,
+                child: Material(
+                  color: _selectedIndex == i ? selectedBackground : idleBackground,
+                  surfaceTintColor: Colors.transparent,
+                  elevation: 0,
+                  child: InkWell(
+                    onTap: () => mOnItemTapped(i),
+                    child: SizedBox.expand(
+                      child: _tabFace(
+                        tabs[i],
+                        _selectedIndex == i ? Colors.white : (day ? Colors.black : Colors.white),
+                        compact: !portrait,
                       ),
                     ),
                   ),
