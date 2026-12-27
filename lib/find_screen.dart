@@ -155,6 +155,7 @@ class FindScreenState extends State<FindScreen> {
                           item.geoVariation ?? 0,
                         ).round();
                         final distance = geo.calculateDistance(item.coordinate, position).round();
+                        final String distanceUnit = Storage().settings.getUnits() == "Imperial" ? "miles" : "NM";
                         final bool showFacilityName =
                             item.facilityName.trim().isNotEmpty &&
                             item.facilityName.trim().toUpperCase() !=
@@ -178,142 +179,16 @@ class FindScreenState extends State<FindScreen> {
                           },
                           child: Card(
                             margin: const EdgeInsets.symmetric(vertical: 2),
-                            child: ListTile(
-                              minLeadingWidth: 64,
-                              leading: InkWell(
-                                // Tapping the icon opens the destination info popup,
-                                // the same one a long press on the map opens.
-                                onTap: () {
-                                  setState(() {
-                                    MapScreenState.showDestination(context, [item]);
-                                  });
-                                },
-                                borderRadius: BorderRadius.circular(8),
-                                // Fixed, wider and taller box so the tap target is easy to hit.
-                                child: SizedBox(
-                                  width: 64,
-                                  height: 48,
-                                  child: Center(
-                                    child: DestinationFactory.getIcon(item.type, Theme.of(context).colorScheme.primary),
-                                  ),
-                                ),
-                              ),
-                              title: Text.rich(
-                                TextSpan(
-                                  children: [
-                                    TextSpan(
-                                      text: item.locationID,
-                                      style: const TextStyle(fontWeight: FontWeight.bold),
-                                    ),
-                                    if (showFacilityName)
-                                      TextSpan(
-                                        text: "  ${item.facilityName}",
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.normal,
-                                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              subtitle: Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: Text(
-                                      item.type,
-                                      style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                                    ),
-                                  ),
-                                  if (item.type == Destination.typeGps)
-                                    IconButton(
-                                      icon: Icon(Icons.edit, size: 16, color: Theme.of(context).colorScheme.outline),
-                                      padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(),
-                                      onPressed: () {
-                                        showDialog(
-                                          context: context,
-                                          builder: (BuildContext context) {
-                                            return AlertDialog(
-                                              title: const Text('Edit Name'),
-                                              content: TextField(
-                                                onSubmitted: (value) {
-                                                  setState(() {
-                                                    Destination d = GpsDestination(
-                                                      locationID: item.locationID,
-                                                      type: item.type,
-                                                      facilityName: value,
-                                                      coordinate: item.coordinate,
-                                                    );
-                                                    UserDatabaseHelper.db.addRecent(d);
-                                                  });
-                                                  Navigator.of(context).pop();
-                                                },
-                                                controller: TextEditingController()..text = item.facilityName,
-                                                decoration: const InputDecoration(
-                                                  border: OutlineInputBorder(),
-                                                  labelText: 'Facility Name',
-                                                ),
-                                              ),
-                                              actions: [
-                                                TextButton(
-                                                  onPressed: () => Navigator.of(context).pop(),
-                                                  child: const Text('Cancel'),
-                                                ),
-                                              ],
-                                            );
-                                          },
-                                        );
-                                      },
-                                    ),
-                                ],
-                              ),
-                              trailing: InkWell(
-                                onTap: () {
-                                  UserDatabaseHelper.db.addRecent(item);
-                                  MapScreenState.showOnMap(item.coordinate);
-                                  MainScreenState.gotoMap();
-                                },
-                                borderRadius: BorderRadius.circular(8),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    color: Theme.of(context).colorScheme.primaryContainer,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        "$bearing\u00b0",
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 14,
-                                          color: Theme.of(context).colorScheme.onPrimaryContainer,
-                                        ),
-                                      ),
-                                      Text(
-                                        "${distance}nm",
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          color: Theme.of(context).colorScheme.onPrimaryContainer,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
+                            child: InkWell(
                               // Tapping the tile does a Direct-To, same as the
                               // "->D" button on the destination popup. When Find was
                               // opened from the plan's insert button, it inserts the
                               // destination into the plan instead.
+                              onLongPress: () {
+                                UserDatabaseHelper.db.addRecent(item);
+                                MapScreenState.showOnMap(item.coordinate);
+                                MainScreenState.gotoMap();
+                              },
                               onTap: () async {
                                 // List items come straight from the DB query and are
                                 // not expanded into their concrete types (airway,
@@ -346,6 +221,122 @@ class FindScreenState extends State<FindScreen> {
                                   );
                                 }
                               },
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    InkWell(
+                                      // Tapping the icon opens the destination info popup,
+                                      // the same one a long press on the map opens.
+                                      onTap: () {
+                                        setState(() {
+                                          MapScreenState.showDestination(context, [item]);
+                                        });
+                                      },
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: SizedBox(
+                                        width: 28,
+                                        height: 40,
+                                        child: Center(
+                                          child: DestinationFactory.getIcon(item.type, Theme.of(context).colorScheme.primary),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text.rich(
+                                            TextSpan(
+                                              children: [
+                                                TextSpan(
+                                                  text: item.locationID,
+                                                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                                                ),
+                                                if (showFacilityName)
+                                                  TextSpan(
+                                                    text: "  ${item.facilityName}",
+                                                    style: TextStyle(
+                                                      fontSize: 18,
+                                                      fontWeight: FontWeight.normal,
+                                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                                    ),
+                                                  ),
+                                              ],
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Row(
+                                            children: [
+                                              Flexible(
+                                                child: Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                  decoration: BoxDecoration(
+                                                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                                                    borderRadius: BorderRadius.circular(4),
+                                                  ),
+                                                  child: Text(
+                                                    "${item.type} - $distance $distanceUnit, $bearing\u00b0",
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: TextStyle(fontSize: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                                  ),
+                                                ),
+                                              ),
+                                              if (item.type == Destination.typeGps)
+                                                IconButton(
+                                                  icon: Icon(Icons.edit, size: 16, color: Theme.of(context).colorScheme.outline),
+                                                  padding: EdgeInsets.zero,
+                                                  constraints: const BoxConstraints(),
+                                                  onPressed: () {
+                                                    showDialog(
+                                                      context: context,
+                                                      builder: (BuildContext context) {
+                                                        return AlertDialog(
+                                                          title: const Text('Edit Name'),
+                                                          content: TextField(
+                                                            onSubmitted: (value) {
+                                                              setState(() {
+                                                                Destination d = GpsDestination(
+                                                                  locationID: item.locationID,
+                                                                  type: item.type,
+                                                                  facilityName: value,
+                                                                  coordinate: item.coordinate,
+                                                                );
+                                                                UserDatabaseHelper.db.addRecent(d);
+                                                              });
+                                                              Navigator.of(context).pop();
+                                                            },
+                                                            controller: TextEditingController()..text = item.facilityName,
+                                                            decoration: const InputDecoration(
+                                                              border: OutlineInputBorder(),
+                                                              labelText: 'Facility Name',
+                                                            ),
+                                                          ),
+                                                          actions: [
+                                                            TextButton(
+                                                              onPressed: () => Navigator.of(context).pop(),
+                                                              child: const Text('Cancel'),
+                                                            ),
+                                                          ],
+                                                        );
+                                                      },
+                                                    );
+                                                  },
+                                                ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
                         );

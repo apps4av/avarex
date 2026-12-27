@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:avaremp/csup_screen.dart';
 import 'package:avaremp/destination/airport.dart';
 import 'package:avaremp/destination/destination.dart';
 import 'package:avaremp/storage.dart';
@@ -57,5 +58,9 @@ void main() {
 
     final Text frequency = tester.widget<Text>(find.text("119.2"));
     expect(frequency.style?.fontSize, 20);
+  });
+
+  test("CSUP text page header uses the airport name and identifier", () {
+    expect(CsupScreenState.textPageHeader(_sampleAirport()), "BEVERLY (KBVY)");
   });
 }

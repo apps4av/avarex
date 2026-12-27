@@ -14,8 +14,9 @@ import 'constants.dart';
 
 /// CSUP (Chart Supplement) for the airport the Plate tab is showing.
 /// It looks and works like the Plate tab. The page list holds the airport's
-/// CSUP pages. Its first item, "CSUP", shows the airport text page, the same
-/// page as the first tab of a long press on the map.
+/// CSUP pages. Its first item, "CSUP", shows the airport text page, with the
+/// airport name at the top, then the same content as the first tab of a long
+/// press on the map.
 class CsupScreen extends StatefulWidget {
   const CsupScreen({super.key});
 
@@ -79,6 +80,15 @@ class CsupScreenState extends State<CsupScreen> {
 
   // Value of the "CSUP" item that shows the airport text page.
   static const String textPage = "@text";
+
+  /// Header on the CSUP text page: airport name and identifier.
+  static String textPageHeader(AirportDestination airport) {
+    final String name = airport.facilityName.trim();
+    if (name.isEmpty || name.toUpperCase() == airport.locationID.toUpperCase()) {
+      return airport.locationID;
+    }
+    return "$name (${airport.locationID})";
+  }
   // Prefix of the page menu items that open a regional PDF book.
   static const String pdfPrefix = "@pdf:";
 
@@ -442,18 +452,33 @@ class CsupScreenState extends State<CsupScreen> {
       );
     }
     // leave room for the bottom buttons
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        8,
-        8,
-        8,
-        Constants.bottomPaddingSize(context) + Constants.bottomRowHeight + 8,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: Airport.parse(airport)),
-        ],
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          8,
+          8,
+          8,
+          Constants.bottomPaddingSize(context) + Constants.bottomRowHeight + 8,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: SizedBox(
+                width: double.infinity,
+                child: AutoSizeText(
+                  CsupScreenState.textPageHeader(airport),
+                  maxLines: 2,
+                  minFontSize: 16,
+                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+            Expanded(child: Airport.parse(airport)),
+          ],
+        ),
       ),
     );
   }

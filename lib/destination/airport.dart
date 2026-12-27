@@ -150,12 +150,12 @@ class Airport {
     const double labelFontSize = 20;
     const double bodyFontSize = 20;
     const double leadingWidth = 80;
-    const double identFontSize = 18;
-    const double rpFontSize = 13;
+    const double identFontSize = 20;
+    const double rpFontSize = 14;
     const double avatarRadius = 28;
-    const double runwayLabelColumnWidth = 120;
+    const double runwayLabelColumnWidth = 128;
     const TextStyle bodyStyle = TextStyle(fontSize: bodyFontSize);
-    const TextStyle infoStyle = TextStyle(fontSize: 18);
+    const TextStyle infoStyle = TextStyle(fontSize: 20);
 
     Widget frequencyLabel(String text) {
       return SizedBox(

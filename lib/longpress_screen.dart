@@ -68,6 +68,9 @@ class LongPressScreenState extends State<LongPressScreen> {
 
   int _index = 0;
   static const List<String> labels = ["Main", "AD", "METAR", "NOTAM", "SUA", "Wind", "3D", "3DW", "ST", "Business"];
+  static const double _detailFontSize = 20;
+  static const TextStyle _detailStyle = TextStyle(fontSize: _detailFontSize);
+  static const TextStyle _detailBoldStyle = TextStyle(fontSize: _detailFontSize, fontWeight: FontWeight.bold);
 
   late Future<LongPressFuture> _loadFuture;
 
@@ -126,40 +129,30 @@ class LongPressScreenState extends State<LongPressScreen> {
           padding: const EdgeInsets.all(8),
           children: [
             if (metar != null)
-              Card(
-                child: ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: metar.getColor().withAlpha(50),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: metar.getColor(), width: 2),
-                    ),
-                    child: Center(
-                      child: Text(
-                        "M",
-                        style: TextStyle(fontWeight: FontWeight.bold, color: metar.getColor()),
-                      ),
-                    ),
+              _weatherReportCard(
+                title: "METAR",
+                text: metar.text,
+                icon: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: metar.getColor().withAlpha(50),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: metar.getColor(), width: 2),
                   ),
-                  title: const Text("METAR", style: TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(metar.text),
+                  child: Center(
+                    child: Text(
+                      "M",
+                      style: TextStyle(fontWeight: FontWeight.bold, color: metar.getColor()),
+                    ),
                   ),
                 ),
               ),
             if (taf != null)
-              Card(
-                child: ListTile(
-                  leading: taf.getIcon(),
-                  title: const Text("TAF", style: TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(taf.text),
-                  ),
-                ),
+              _weatherReportCard(
+                title: "TAF",
+                text: taf.text,
+                icon: taf.getIcon(size: 40),
               ),
           ],
         );
@@ -188,6 +181,7 @@ class LongPressScreenState extends State<LongPressScreen> {
                             child: Text(
                               title,
                               style: TextStyle(
+                                fontSize: _detailFontSize,
                                 fontWeight: FontWeight.bold,
                                 color: Theme.of(context).colorScheme.onPrimaryContainer,
                               ),
@@ -196,6 +190,7 @@ class LongPressScreenState extends State<LongPressScreen> {
                           Text(
                             "${lines.length}",
                             style: TextStyle(
+                              fontSize: _detailFontSize,
                               fontWeight: FontWeight.bold,
                               color: Theme.of(context).colorScheme.onPrimaryContainer,
                             ),
@@ -206,18 +201,18 @@ class LongPressScreenState extends State<LongPressScreen> {
                   ),
                   for (String v in lines)
                     Card(
-                      child: ListTile(
-                        leading: Constants.shouldShowProServices
-                            ? IconButton(
-                                icon: const Icon(Icons.translate),
-                                tooltip: "Translate",
-                                onPressed: () {
-                                  String query = "Translate this NOTAM for ${showDestination.facilityName} (${showDestination.locationID}) into plain English:\n\n$v";
-                                  AiScreenState.teleportToAiScreen(context, query);
-                                },
-                              )
-                            : null,
-                        title: Text(v, style: const TextStyle(fontSize: 13)),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (Constants.shouldShowProServices) ...[
+                              _notamPlainEnglishButton(context, showDestination, v),
+                              const SizedBox(width: 12),
+                            ],
+                            Expanded(child: Text(v, style: _detailStyle)),
+                          ],
+                        ),
                       ),
                     ),
                 ],
@@ -229,7 +224,7 @@ class LongPressScreenState extends State<LongPressScreen> {
                   children: [
                     Icon(Icons.check_circle, size: 48, color: Theme.of(context).colorScheme.outline),
                     const SizedBox(height: 8),
-                    Text("No NOTAMs / Unable to Download", style: TextStyle(color: Theme.of(context).colorScheme.outline)),
+                    Text("No NOTAMs / Unable to Download", style: TextStyle(fontSize: _detailFontSize, color: Theme.of(context).colorScheme.outline)),
                   ],
                 ),
               );
@@ -251,26 +246,26 @@ class LongPressScreenState extends State<LongPressScreen> {
                     children: [
                       Text(
                         vorData[0],
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                        style: _detailBoldStyle,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           vorData[1],
-                          style: const TextStyle(fontSize: 11),
+                          style: _detailStyle,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       Text(
                         vorData[2],
-                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+                        style: const TextStyle(fontSize: _detailFontSize, fontWeight: FontWeight.w500),
                       ),
                     ],
                   ),
                   const SizedBox(height: 2),
                   Text(
                     vorData[3],
-                    style: const TextStyle(fontSize: 16, fontFamily: 'monospace', letterSpacing: 2),
+                    style: const TextStyle(fontSize: _detailFontSize, fontFamily: 'monospace', letterSpacing: 2),
                   ),
                 ],
               ),
@@ -308,6 +303,7 @@ class LongPressScreenState extends State<LongPressScreen> {
                       child: Text(
                         winds.toString(),
                         style: TextStyle(
+                          fontSize: _detailFontSize,
                           fontWeight: FontWeight.bold,
                           color: Theme.of(context).colorScheme.onPrimaryContainer,
                         ),
@@ -326,9 +322,9 @@ class LongPressScreenState extends State<LongPressScreen> {
                       color: Theme.of(context).colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: Text(wl.$1, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    child: Text(wl.$1, style: _detailBoldStyle),
                   ),
-                  title: Text(wl.$2),
+                  title: Text(wl.$2, style: _detailStyle),
                 ),
               ),
           ],
@@ -396,7 +392,7 @@ class LongPressScreenState extends State<LongPressScreen> {
                     "$ident, ${showDestination.type}",
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontSize: _detailFontSize, fontWeight: FontWeight.w600),
                   ),
                 ),
                 TextButton(
@@ -417,7 +413,7 @@ class LongPressScreenState extends State<LongPressScreen> {
                 children: [
                   Icon(Icons.info_outline, size: 48, color: Theme.of(context).colorScheme.outline),
                   const SizedBox(height: 8),
-                  Text("No data available", style: TextStyle(color: Theme.of(context).colorScheme.outline)),
+                  Text("No data available", style: TextStyle(fontSize: _detailFontSize, color: Theme.of(context).colorScheme.outline)),
                 ],
               ),
             ),
@@ -583,6 +579,71 @@ class LongPressScreenState extends State<LongPressScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Title on the left, flight-category icon stacked at the top right, report below.
+  Widget _weatherReportCard({required String title, required String text, required Widget icon}) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 8, 12),
+        child: Stack(
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  height: 40,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(title, style: _detailBoldStyle),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(text, style: _detailStyle),
+              ],
+            ),
+            Positioned(
+              top: 0,
+              right: 0,
+              child: icon,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _notamPlainEnglishButton(BuildContext context, Destination destination, String notam) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    return Tooltip(
+      message: "Press to translate this NOTAM to plain English",
+      child: Material(
+        color: colors.secondaryContainer,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: () {
+            final String query = "Translate this NOTAM for ${destination.facilityName} (${destination.locationID}) into plain English:\n\n$notam";
+            AiScreenState.teleportToAiScreen(context, query);
+          },
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.translate, size: 22, color: colors.onSecondaryContainer),
+                const SizedBox(height: 4),
+                Text(
+                  "Plain\nEnglish",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, height: 1.15, fontWeight: FontWeight.w600, color: colors.onSecondaryContainer),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

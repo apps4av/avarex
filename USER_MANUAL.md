@@ -51,9 +51,9 @@ Before you open plates or CSUP, make sure **Plates** and **CSUP** for your area 
 
 1. Tap the `FIND` tab.
 2. Tap `Search` and type the airport identifier, such as `KBOS`.
-3. Tap the left icon on the airport row to open the destination popup. Tap the row itself to set Direct-To and return to `MAP`.
+3. Tap the left icon on the airport row to open the destination popup. Tap the row itself to set Direct-To and return to `MAP`. Long-press the row to move the map viewport to that airport and open `MAP`.
 
-![FIND search for KBOS — tap the left icon for the destination popup, or tap the row for Direct-To](assets/docs/screenshots/30_find_tab_search_kbos.png)
+![FIND search for KBOS — tap the left icon for the destination popup, tap the row for Direct-To, or long-press the row to move the map viewport there](assets/docs/screenshots/30_find_tab_search_kbos.png)
 
 ### Check plates of the airport
 
@@ -70,10 +70,10 @@ Make sure **Plates** for that airport's area are downloaded. Then:
 Make sure **CSUP** for that airport's area is downloaded. Then:
 
 1. From the same destination popup, tap `CSUP`.
-2. The `CSUP` tab opens for that airport. The first page is the airport text page: frequencies, runways, and remarks.
+2. The `CSUP` tab opens for that airport. The first page is the airport text page. The airport name is at the top, then frequencies, runways, and remarks.
 3. Use the page selector at the bottom-left for the other Chart Supplement pages.
 
-![CSUP tab at KBVY — airport text page, with the page selector at the bottom-left](assets/docs/screenshots/34_csup_tab.png)
+![CSUP tab at KBVY — airport name at the top of the text page, with the page selector at the bottom-left](assets/docs/screenshots/34_csup_tab.png)
 
 ---
 
@@ -407,12 +407,12 @@ Alerts share the global **Audible Alerts** control (`MAP → Map Settings`) with
 
 ---
 
-## 5) Destination Popup (Map Long-Press or Find Tap)
+## 5) Destination Popup (Map Long-Press or Find Icon)
 
 ### 5.1 How to access
 
 - Long press on map (when ruler mode is off), or
-- Tap an item in FIND list
+- Tap the left icon on a FIND list item
 
 ### 5.2 Top action buttons
 
@@ -428,8 +428,8 @@ Possible tabs:
 
 - **Main**: destination summary (airport info, runway diagram, or VOR/navaid info with nearby VORs). Each runway end is a circle (green is best for the current wind). Right traffic shows `RP` under the runway number; left traffic has no pattern mark. For a fix, navaid, or GPS point, the name and type (such as `YREPPOINT, GPS`) has **Hold** beside it. That opens a dialog for a holding pattern at this fix: inbound course, **Right** (standard) or **Left** turns, and a straight-leg length of **1.5**, **2**, **3**, or **4 NM** (default 4). **Draw on Map** draws a standard-rate racetrack; the turns use your ground speed (90 kt if you are slower than 60). Arrows on the two turns show the direction of flight. An orange dot on the fix is the entry point. Parallel and teardrop draw that entry from the fix, with arrows along it for the direction of travel. **Clear hold** removes it. One hold at a time. The steps are in UC-30.
 - **AD**: airport diagram/runway depiction (interactive viewer with zoom)
-- **METAR**: METAR + TAF text with flight category color indicator
-- **NOTAM**: fetched NOTAM list from the FAA production NOTAM service (downloaded async). On iOS/Android, each NOTAM has a **Translate** icon that opens `Flight Intelligence` with only that NOTAM, asking for a plain-English translation (Pro).
+- **METAR**: METAR + TAF text. The flight category indicator is at the top right of each card
+- **NOTAM**: fetched NOTAM list from the FAA production NOTAM service (downloaded async). On iOS/Android, each NOTAM has a **Plain English** button on the left. Press it to open `Flight Intelligence` with only that NOTAM, asking for a plain-English translation (Pro).
 - **SUA**: special-use airspace data for the area
 - **Wind**: nearest winds-aloft station data at multiple altitudes. When those winds are saved, the nearest METAR is used to correct the winds-aloft level nearest the elevation of the nearest airport to that METAR. At a METAR near sea level, such as KBOS, that corrects the surface winds-aloft level.
 - **3D**: Class B, C, and D shelves, plus restricted, warning, prohibited, and MOA areas, within 25 NM of this place, from the Vector Map database. Drag to rotate, pinch to zoom, and drag with two fingers to pan. Class colors match the Vector Map (B blue, C magenta, D light blue). Restricted areas are red, warning areas are brown, prohibited areas are purple, and MOAs are olive. Each shelf is labeled with its altitude range, for example `25-43`. An airport with surface airspace is named on the ground, such as `KMHT`. Each airport inside 25 NM is also drawn as its runway diagram on the ground at the field. The pavement follows the runway ends. A field with one runway and no ends uses that runway's length and heading. Pavement matches the AD tab, with the runway numbers at the ends. Areas without an airport, such as `R-4101A SF-25`, keep the name on the shelf. Altitudes are hundreds of feet MSL (`25-43` is 2500–4300; `05` is 500; `SF` is the surface; `UNL` is unlimited). Anything above 10,000 ft is cut there so a tall area does not cover the airport. The cut is an open dashed top with a fading outline and upward marks, and the label still shows the real ceiling (`R-5203 SF-500`). Obstacles from the main database are red lines from the ground to the obstacle top. A yellow line marks the long-press point. Downloaded Elevation tiles are drawn as terrain, brown and red within 500 ft of altitude. A shelf floor that is below that terrain, including surface Class D, is drawn from the ground up so the volume does not continue under the surface. The ownship is a larger white dot with a black ring that pulses once a second, so it is not a traffic dot, and it moves with the aircraft while it is inside this 25 NM area. A red-to-white arrow on the dot points along the track and lines up with the north crosshair. With a live attitude heading, the arrow follows that heading. The label beside the dot shows the magnetic direction and heading, such as `E 090°`. The active plan is drawn at each leg's altitude: cyan for the part already flown, purple for the current leg, and grey ahead, matching the map. The line leaves a departure airport at field elevation and arrives at a destination airport at field elevation. The glide ring is a white circle with an orange halo on the surface, and an orange cone from the aircraft down to that circle. When the `TFR` layer is on, areas in effect are red volumes and later ones are brown. A TFR whose floor is above the picture is a dashed outline at the top of the scale with arrows pointing up. When `Game TFR` is on, each venue is an orange cylinder 3 NM across, from the surface to 3000 ft above the ground. Chips along the bottom show or hide Class `B`, `C`, and `D`, `SUA` (restricted, warning, prohibited, and MOA), terrain, `TFR`, `Game TFR`, the plan, and obstacles. **Reset** restores the view. If Vector Map is not downloaded, the page says so.
@@ -530,11 +530,11 @@ Turning a control off stops only that automatic change. The airport selector, pl
 
 Bottom tab **CSUP** (right of `PLATE`) shows the Chart Supplement for the airport the `PLATE` tab is showing. CSUP pages are no longer in the `PLATE` plate selector.
 
-![CSUP tab at KBVY — airport text page with frequencies, runways, and remarks; page selector bottom-left, airport selector bottom-right](assets/docs/screenshots/34_csup_tab.png)
+![CSUP tab at KBVY — airport name at the top of the text page, then frequencies, runways, and remarks; page selector bottom-left, airport selector bottom-right](assets/docs/screenshots/34_csup_tab.png)
 
 - Same layout as `PLATE`: zoom/pan picture, `Center` button, airport selector (bottom-right), page selector (bottom-left).
 - **Airport selector**: changing the airport here also changes it on `PLATE`, and the other way around.
-- **Page selector**: the first item, **CSUP**, shows the airport text page: the same page as the `Main` tab of a long press on the map (frequencies, runways, remarks). The other items are the airport's CSUP pages. The `CSUP` text page opens whenever the airport changes. If you pick a CSUP image, it stays on screen (also when you leave the tab and come back) until you change the airport. The last items in the list are the regional Chart Supplement books you have downloaded, such as `Northeast PDF`. Tap one to open it in the PDF viewer; closing it returns to the page you were on. These items are not shown on Linux.
+- **Page selector**: the first item, **CSUP**, shows the airport text page. The airport name is at the top, then the same frequencies, runways, and remarks as the `Main` tab of a long press on the map. The other items are the airport's CSUP pages. The `CSUP` text page opens whenever the airport changes. If you pick a CSUP image, it stays on screen (also when you leave the tab and come back) until you change the airport. The last items in the list are the regional Chart Supplement books you have downloaded, such as `Northeast PDF`. Tap one to open it in the PDF viewer; closing it returns to the page you were on. These items are not shown on Linux.
 - The `CSUP` tab has no title bar and never shows the instrument bar, whatever `Instruments On` / `Instruments Off` in `PLATE → Plate Settings` is set to.
 - `Night Charts` also shows the CSUP picture in inverted red shades.
 
@@ -714,7 +714,7 @@ Tap bottom tab **FIND**.
   - Nearest 2K (runway >= 2000 ft)
   - Nearest 4K (runway >= 4000 ft)
 
-![Nearest filter — airports nearest to your position with bearing/distance pills](assets/docs/screenshots/29_find_tab_nearest.png)
+![Nearest filter — airports nearest to your position, with distance and bearing on the type line](assets/docs/screenshots/29_find_tab_nearest.png)
 
 Type into the **Search** box to find airports, navaids, fixes, or procedures by identifier:
 
@@ -724,15 +724,16 @@ Type into the **Search** box to find airports, navaids, fixes, or procedures by 
 
 - Tap row: **Direct-To** the destination (same as the `→D` button on the destination popup) — sets it as your active target, shows it on the map, and switches to MAP
 - When Find was opened from the `PLAN` tab's insert (`+`) button, tapping a row **inserts** it into the plan instead and returns to `PLAN`
-- Tap left icon (the airport or place icon, with a large tap area): opens destination popup/details
+- Tap left icon (the airport or place icon): opens destination popup/details
 - Each of these actions shows a toast with an icon, such as `KBVY inserted in the plan`, `KBVY appended to the plan`, or `Destination set to KBVY`
-- Right-side bearing@distance button: centers map on item and switches to MAP
+- The type line also shows distance and bearing, such as `AIRPORT - 2 NM, 80°`. Distance is `NM` or `miles` from `MAP` → `Map Settings`
+- Long-press a list item: moves the map viewport to that place and opens `MAP`
 - Swipe right-to-left to delete recent entry
 - For a `GPS` row, tap the pencil icon to change the name shown beside the coordinate
 
 ### 8.4 Address, GPS coordinate, and bearing/distance
 
-The `Search` box takes three exact codes in addition to an identifier. The row that comes back is a `GPS` point: the bold text is the coordinate, and the address or code is the name beside it. Tap the row for Direct-To. Tap the left icon for the destination popup, then `+Plan` or `↓Plan` to put it in the plan. If `FIND` was opened from the plan `+` button, tapping the row inserts it and returns to `PLAN`.
+The `Search` box takes three exact codes in addition to an identifier. The row that comes back is a `GPS` point: the bold text is the coordinate, and the address or code is the name beside it. Tap the row for Direct-To. Long-press the row to move the map viewport to that point and open `MAP`. Tap the left icon for the destination popup, then `+Plan` or `↓Plan` to put it in the plan. If `FIND` was opened from the plan `+` button, tapping the row inserts it and returns to `PLAN`.
 
 **Street address** (internet required):
 
@@ -1377,7 +1378,7 @@ Capabilities:
 - Response appears in text box with disclaimer
 - History drawer (clock icon): view previous questions/answers, choose question, show answer, delete history item
 - **Clear (X)** button clears text box
-- **NOTAM translate**: on the destination popup `NOTAM` tab, tap the **Translate** icon on a NOTAM to open this screen with a plain-English translation question for that NOTAM
+- **NOTAM translate**: on the destination popup `NOTAM` tab, press the **Plain English** button on a NOTAM to open this screen with a plain-English translation question for that NOTAM
 
 **Disclaimer**: Responses are generated by an AI model and may not be accurate or reliable. Do not use when life, health, property are at stake.
 
@@ -1657,7 +1658,8 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Create IFR preferred route | `PLAN → Create → Create IFR Route` |
 | Show recent ATC routes | `PLAN → Create → Show IFR ATC Routes` |
 | Send plan to / get plan from Avidyne IFD (Wi-Fi) | `PLAN → Transfer` |
-| Destination details | Long-press on map or tap FIND result |
+| Destination details | Long-press on map or tap the left icon on a FIND row |
+| Move the map viewport to a FIND result | `FIND` → long-press the list item |
 | Search a street address | `FIND` → `Search` → `!123 Main Street, Beverly, MA!` (internet). See UC-18b |
 | Search a GPS coordinate | `FIND` → `Search` → `0422134N,0710012W`. See Section 8.4 |
 | Waypoint at bearing and distance | `FIND` → `Search`, or `PLAN` → `Create` → `Create As Entered`, using `BOS270015`. See UC-18c |
@@ -1702,7 +1704,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Notes with aviation sheet | `MAP → Menu → Write a Note → sheet icon → select template` |
 | Notes number keypad | `MAP → Menu → Write a Note → dialpad icon` |
 | Pro AI | `MAP → Menu → Internet → Flight Intelligence` or `MAP top-right account icon` (iOS/Android) |
-| Translate a NOTAM (Pro) | `Destination popup → NOTAM → Translate icon` on a NOTAM (iOS/Android) |
+| Translate a NOTAM (Pro) | `Destination popup → NOTAM → Plain English` on a NOTAM (iOS/Android) |
 | Cloud account | `MAP → Menu → Internet → Account` (iOS/Android/Windows/macOS) |
 | Sign out / delete account | `MAP → Menu → Internet → Account` → **Sign out** or **Delete account** (returns to the sign-in form on the same `Account` screen) |
 | Community | `MAP → Menu → Internet → Community` |
@@ -2052,7 +2054,7 @@ The **FIND** tab is the fastest way to locate any airport, navaid, fix, or proce
    - **Nearest 2K** — same, but only airports with ≥ 2000 ft of usable runway
    - **Nearest 4K** — same, but ≥ 4000 ft of runway
 
-![Nearest filter active — bearing/distance pill on the right of each row](assets/docs/screenshots/29_find_tab_nearest.png)
+![Nearest filter active — distance and bearing on the type line of each row](assets/docs/screenshots/29_find_tab_nearest.png)
 
 3. To search by identifier or text, tap into the **Search** field and start typing. Results appear immediately. A street address is UC-18b. A point at a bearing and distance is UC-18c. A GPS coordinate is Section 8.4.
 
@@ -2061,7 +2063,8 @@ The **FIND** tab is the fastest way to locate any airport, navaid, fix, or proce
 4. Each row supports several actions:
    - **Tap row** — Direct-To that destination and switch to MAP.
    - **Tap the left icon** — open the destination popup with airport info, plates, METAR/TAF, NOTAMs, etc.
-   - **Tap the bearing/distance pill on the right** — center the map on that destination and switch to MAP.
+   - **Long-press the list item** — move the map viewport to that place and open `MAP`.
+   - The type line shows distance and bearing, such as `AIRPORT - 2 NM, 80°`. Distance is `NM` or `miles` from `MAP` → `Map Settings`.
    - **Swipe right-to-left** — delete an entry from the Recent list.
    - For a `GPS` row, the **pencil** icon sets the name shown beside the coordinate.
 5. From the destination popup you can:
@@ -2082,7 +2085,7 @@ The **FIND** tab is the fastest way to locate any airport, navaid, fix, or proce
 2. Tap the **Search** field.
 3. Type the address with `!` at the start and the end. Keep spaces and commas inside the marks. Example: `!123 Main Street, Beverly, MA!`
 4. When the row appears, the bold text is the coordinate and the address is the name beside it. The type chip says `GPS`.
-5. **Tap the row** to Direct-To that point and switch to MAP.
+5. **Tap the row** to Direct-To that point and switch to MAP. **Long-press the row** to move the map viewport to that point and open `MAP`.
 6. To put it in the plan, tap the left icon, then `+Plan` or `↓Plan`. If you opened `FIND` from the plan `+` button, tapping the row inserts the point and returns to `PLAN`.
 7. Tap the pencil on the row to rename it.
 
@@ -2095,7 +2098,7 @@ From `FIND`:
 1. Tap the **FIND** bottom tab.
 2. In **Search**, type the code, for example `BOS270015`.
 3. The row is a `GPS` point named with that code.
-4. **Tap the row** for Direct-To, or tap the left icon and use `+Plan` or `↓Plan`. From the plan `+` button, tapping the row inserts it.
+4. **Tap the row** for Direct-To, **long-press the row** to move the map viewport to that point and open `MAP`, or tap the left icon and use `+Plan` or `↓Plan`. From the plan `+` button, tapping the row inserts it.
 
 From `PLAN`:
 

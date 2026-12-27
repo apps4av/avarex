@@ -304,13 +304,13 @@ class Taf extends Weather {
     return DateTime.utc(nowUtc.year, nowUtc.month + monthOffset, date, hours);
   }
 
-  Widget getIcon() {
+  Widget getIcon({double size = 32}) {
     if(!parsed) {
       _parseCategories();
       parsed = true;
     }
     TimeSegmentPieChart chart = TimeSegmentPieChart(timeSegments: times, colors: colors);
-    return SizedBox(width: 32, height: 32, child:chart);
+    return SizedBox(width: size, height: size, child:chart);
   }
 
   @override

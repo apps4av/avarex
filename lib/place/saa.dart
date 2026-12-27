@@ -51,6 +51,8 @@ class Saa {
     if(cut > 0) {
       abbreviated = day.substring(cut + "altitudes. ".length);
     }
+    const TextStyle style = TextStyle(fontSize: 20);
+    const TextStyle bold = TextStyle(fontSize: 20, fontWeight: FontWeight.bold);
     // create a table widget
     return Table(
       columnWidths: const {
@@ -60,68 +62,68 @@ class Saa {
       children: [
         TableRow(
           children: [
-            const Text("Designator", style: TextStyle(fontWeight: FontWeight.bold)),
-            Text(designator, style: const TextStyle(fontWeight: FontWeight.bold))
+            const Text("Designator", style: bold),
+            Text(designator, style: bold)
           ]
         ),
         TableRow(
           children: [
-            const Text("Name"),
-            Text(name)
+            const Text("Name", style: style),
+            Text(name, style: style)
           ]
         ),
         TableRow(
           children: [
-            const Text("Freq. TX"),
-            Text(frequencyTx)
+            const Text("Freq. TX", style: style),
+            Text(frequencyTx, style: style)
           ]
         ),
         TableRow(
           children: [
-            const Text("Freq. RX"),
-            Text(frequencyRx)
+            const Text("Freq. RX", style: style),
+            Text(frequencyRx, style: style)
           ]
         ),
         TableRow(
           children: [
-            const Text("Top"),
-            Text(upperLimit)
+            const Text("Top", style: style),
+            Text(upperLimit, style: style)
           ]
         ),
         TableRow(
           children: [
-            const Text("Bottom"),
-            Text(lowerLimit)
+            const Text("Bottom", style: style),
+            Text(lowerLimit, style: style)
           ]
         ),
         TableRow(
           children: [
-            const Text("Begin Hour"),
-            Text(beginTime)
+            const Text("Begin Hour", style: style),
+            Text(beginTime, style: style)
           ]
         ),
         TableRow(
           children: [
-            const Text("End Hour"),
-            Text(endTime)
+            const Text("End Hour", style: style),
+            Text(endTime, style: style)
           ]
         ),
         TableRow(
           children: [
-            const Text("Begin Day"),
-            Text(beginDay)
+            const Text("Begin Day", style: style),
+            Text(beginDay, style: style)
           ]
         ),
         TableRow(
           children: [
-            const Text("End Day"),
-            Text(endDay)
+            const Text("End Day", style: style),
+            Text(endDay, style: style)
           ]
         ),
         TableRow(
           children: [
-            const Text("Description"),
-            Text(abbreviated)
+            const Text("Description", style: style),
+            Text(abbreviated, style: style)
           ]
         )
       ]
