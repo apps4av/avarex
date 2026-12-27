@@ -428,7 +428,7 @@ Possible tabs:
 
 - **Main**: destination summary (airport info, runway diagram, or VOR/navaid info with nearby VORs). Each runway end is a circle (green is best for the current wind). Right traffic shows `RP` under the runway number; left traffic has no pattern mark. For a fix, navaid, or GPS point, the name and type (such as `YREPPOINT, GPS`) has **Hold** beside it. That opens a dialog for a holding pattern at this fix: inbound course, **Right** (standard) or **Left** turns, and a straight-leg length of **1.5**, **2**, **3**, or **4 NM** (default 4). **Draw on Map** draws a standard-rate racetrack; the turns use your ground speed (90 kt if you are slower than 60). Arrows on the two turns show the direction of flight. An orange dot on the fix is the entry point. Parallel and teardrop draw that entry from the fix, with arrows along it for the direction of travel. **Clear hold** removes it. One hold at a time. The steps are in UC-30.
 - **AD**: airport diagram/runway depiction (interactive viewer with zoom)
-- **METAR**: METAR + TAF text. The flight category indicator is at the top right of each card
+- **METAR**: METAR + TAF text. Each card starts with the same received line as the map toast, such as `*Internet received 12-27 16:19Z*`, then the report. The flight category indicator is at the top right of each card
 - **NOTAM**: fetched NOTAM list from the FAA production NOTAM service (downloaded async). On iOS/Android, each NOTAM has a **Plain English** button on the left. Press it to open `Flight Intelligence` with only that NOTAM, asking for a plain-English translation (Pro).
 - **SUA**: special-use airspace data for the area
 - **Wind**: nearest winds-aloft station data at multiple altitudes. When those winds are saved, the nearest METAR is used to correct the winds-aloft level nearest the elevation of the nearest airport to that METAR. At a METAR near sea level, such as KBOS, that corrects the surface winds-aloft level.
@@ -465,8 +465,8 @@ If nearby alternatives exist, a horizontal "Nearby" selector appears.
   - Tap a procedure to show its profile, draw the CIFP route on georeferenced plates (progress-colored), and add its waypoint sequence to the plan
 - **Plate Settings popup** (gear icon, immediately right of the plate selector): opens the `Plate Settings` list on the left. Active settings are highlighted. Tap the close (X) icon or outside the popup to dismiss it.
   - **Instruments On / Instruments Off**: each label shows whether the floating instrument overlay on `PLATE` is shown. Tap to toggle.
-  - **Auto switch to airport diagram on landing On / Auto switch to airport diagram on landing Off** (airport diagram only): each label shows the current landing setting. On shows the nearest airport diagram after landing. Off leaves the current plate in place. Tap to switch.
-  - **Auto switch to destination On / Auto switch to destination Off** (airport diagram only): each label shows the current switch setting. On follows the active waypoint when that waypoint changes to a different airport, including while you are on another tab. The plate becomes that airport's diagram when one is downloaded, otherwise its first plate. A plate already open for that same airport stays. Off leaves whatever plate is showing. Opening `Plates` for a long-pressed airport still shows that airport. Tap to switch.
+  - **Auto switch to airport diagram on landing On / Auto switch to airport diagram on landing Off**: shown on every plate. Each label shows the current landing setting. On shows the nearest airport diagram after landing. Off leaves the current plate in place. Tap to switch.
+  - **Auto switch to destination On / Auto switch to destination Off**: shown on every plate. Each label shows the current switch setting. On follows the active waypoint when that waypoint changes to a different airport, including while you are on another tab. The plate becomes that airport's diagram when one is downloaded, otherwise its first plate. A plate already open for that same airport stays. Off leaves whatever plate is showing. Opening `Plates` for a long-pressed airport still shows that airport. Tap to switch.
 - **Night charts**: plates follow the `Night Charts` setting in `MAP → Map Settings`. Only the plate picture is shown in inverted red shades; ownship, route, and terrain overlays keep their colors.
 - **Profile close (X)** closes procedure profile card and clears the route overlay
 - **IAF chips** (black with white text, above profile when multiple transitions exist): switch IAF without re-adding to the plan
@@ -2058,7 +2058,7 @@ The **FIND** tab is the fastest way to locate any airport, navaid, fix, or proce
 
 3. To search by identifier or text, tap into the **Search** field and start typing. Results appear immediately. A street address is UC-18b. A point at a bearing and distance is UC-18c. A GPS coordinate is Section 8.4.
 
-![Search results for `KBOS` — airport at the top with `AIRPORT` chip; matching procedures listed below](assets/docs/screenshots/30_find_tab_search_kbos.png)
+![Search results for `KBOS` — airport at the top with distance and bearing on the type line; matching procedures listed below](assets/docs/screenshots/30_find_tab_search_kbos.png)
 
 4. Each row supports several actions:
    - **Tap row** — Direct-To that destination and switch to MAP.
@@ -2084,7 +2084,7 @@ The **FIND** tab is the fastest way to locate any airport, navaid, fix, or proce
 1. Tap the **FIND** bottom tab.
 2. Tap the **Search** field.
 3. Type the address with `!` at the start and the end. Keep spaces and commas inside the marks. Example: `!123 Main Street, Beverly, MA!`
-4. When the row appears, the bold text is the coordinate and the address is the name beside it. The type chip says `GPS`.
+4. When the row appears, the bold text is the coordinate and the address is the name beside it. The type line starts with `GPS`.
 5. **Tap the row** to Direct-To that point and switch to MAP. **Long-press the row** to move the map viewport to that point and open `MAP`.
 6. To put it in the plan, tap the left icon, then `+Plan` or `↓Plan`. If you opened `FIND` from the plan `+` button, tapping the row inserts the point and returns to `PLAN`.
 7. Tap the pencil on the row to rename it.
@@ -2492,6 +2492,20 @@ Notes:
 
 ## AvareX Releases
 
+**1.0.160**
+
+- Increase toast text size.
+- Increase CSUP, destination popup, and FIND text.
+- Change CSUP frequency labels to the same color as the rest of the text.
+- Join the bottom tabs so they sit flush with square corners.
+- Show the airport name at the top of the CSUP text page.
+- Put the METAR and TAF flight category icons at the top right of each card.
+- Show the received time on each long-press METAR and TAF card, the same way the map toast does.
+- Add a **Plain English** button on each NOTAM.
+- Show distance and bearing on the FIND type line. Long-press a FIND row to move the map viewport to that place.
+- Change Map Settings labels to `Track Up On` / `Track Up Off` and `Dark theme On` / `Dark theme Off`.
+- Change Plate Settings labels and show the landing and destination switches on every plate.
+
 **1.0.159**
 
 - Move `Map Settings` to the gear next to `Menu`. The list opens on the left.
@@ -2517,6 +2531,3 @@ Notes:
 
 - Bug fixes.
 
-**1.0.155**
-
-- Bug fixes.

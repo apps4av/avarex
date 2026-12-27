@@ -1,5 +1,8 @@
-Move `Map Settings` to the gear next to `Menu`. The list opens on the left.
-Move plate instruments, landing diagram, and destination switch into `Plate Settings` next to the plate selector.
-Fixed `Auto switch to destination airport` so `PLATE` and `CSUP` follow the new airport.
-Match the height of `Menu`, `Center`, the plate selector, and the CSUP page selector.
-Thank you for flying with AvareX. Send feedback to support@apps4av.com.
+Increase toast text size.
+Increase CSUP, destination popup, and FIND text.
+Change CSUP frequency labels to the same color as the rest of the text.
+Join the bottom tabs so they sit flush with square corners.
+Show the airport name at the top of the CSUP text page.
+Put the METAR and TAF flight category icons at the top right of each card.
+Show the received time on each long-press METAR and TAF card, the same way the map toast does.
+Add a **Plain English** button on each NOTAM.

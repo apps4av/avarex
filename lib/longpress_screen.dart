@@ -131,7 +131,7 @@ class LongPressScreenState extends State<LongPressScreen> {
             if (metar != null)
               _weatherReportCard(
                 title: "METAR",
-                text: metar.text,
+                text: metar.toString(),
                 icon: Container(
                   width: 40,
                   height: 40,
@@ -151,7 +151,7 @@ class LongPressScreenState extends State<LongPressScreen> {
             if (taf != null)
               _weatherReportCard(
                 title: "TAF",
-                text: taf.text,
+                text: taf.toString(),
                 icon: taf.getIcon(size: 40),
               ),
           ],
