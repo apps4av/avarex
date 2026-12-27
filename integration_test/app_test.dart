@@ -525,11 +525,14 @@ void main() {
         await tester.enterText(typeField, 'C172');
         await settle(tester);
 
-        final Finder saveAircraft = find.text('Save aircraft');
-        await tapOnScreen(
+        // Save aircraft is a floating button pinned 16px above the bottom.
+        // _isOnScreen keeps a 72px margin from the window edge, so the button
+        // never counts as on screen, and scrolling cannot move a Positioned FAB.
+        FocusManager.instance.primaryFocus?.unfocus();
+        await settle(tester);
+        await tapFinder(
           tester,
-          saveAircraft,
-          scrollable: find.byType(SingleChildScrollView),
+          find.widgetWithText(FloatingActionButton, 'Save aircraft'),
         );
         await tester.pump(const Duration(seconds: 1));
         await settle(tester);

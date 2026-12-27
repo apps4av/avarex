@@ -177,12 +177,12 @@ class CsupScreenState extends State<CsupScreen> {
               const SizedBox(height: 16),
               Text(
                 "No CSUP available",
-                style: TextStyle(fontSize: 18, color: Theme.of(context).colorScheme.outline),
+                style: TextStyle(fontSize: 22, color: Theme.of(context).colorScheme.outline),
               ),
               const SizedBox(height: 8),
               Text(
                 "Search for an airport to view its CSUP",
-                style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.outline),
+                style: TextStyle(fontSize: 18, color: Theme.of(context).colorScheme.outline),
               ),
             ],
           ),
@@ -298,10 +298,11 @@ class CsupScreenState extends State<CsupScreen> {
                             Expanded(
                               child: AutoSizeText(
                                 _pageLabel(item),
-                                minFontSize: 8,
+                                minFontSize: 12,
                                 maxLines: 1,
                                 style: TextStyle(
                                   color: Colors.white,
+                                  fontSize: 18,
                                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                                 ),
                               ),
@@ -367,7 +368,7 @@ class CsupScreenState extends State<CsupScreen> {
                         child: Text(
                           item,
                           style: TextStyle(
-                            fontSize: Constants.dropDownButtonFontSize,
+                            fontSize: 18,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                           ),
                         ),
@@ -408,7 +409,7 @@ class CsupScreenState extends State<CsupScreen> {
             errorBuilder: (context, error, stackTrace) => Center(
               child: Text(
                 "Unable to load $selected",
-                style: TextStyle(color: Theme.of(context).colorScheme.outline),
+                style: TextStyle(fontSize: 18, color: Theme.of(context).colorScheme.outline),
               ),
             ),
           );
@@ -435,7 +436,7 @@ class CsupScreenState extends State<CsupScreen> {
           children: [
             Icon(Icons.info_outline, size: 48, color: Theme.of(context).colorScheme.outline),
             const SizedBox(height: 8),
-            Text("No data available", style: TextStyle(color: Theme.of(context).colorScheme.outline)),
+            Text("No data available", style: TextStyle(fontSize: 18, color: Theme.of(context).colorScheme.outline)),
           ],
         ),
       );

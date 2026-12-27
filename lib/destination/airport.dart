@@ -147,27 +147,54 @@ class Airport {
       return ident;
     }
 
+    const double labelFontSize = 20;
+    const double bodyFontSize = 20;
+    const double leadingWidth = 80;
+    const double identFontSize = 18;
+    const double rpFontSize = 13;
+    const double avatarRadius = 28;
+    const double runwayLabelColumnWidth = 120;
+    const TextStyle bodyStyle = TextStyle(fontSize: bodyFontSize);
+    const TextStyle infoStyle = TextStyle(fontSize: 18);
+
+    Widget frequencyLabel(String text) {
+      return SizedBox(
+        width: leadingWidth,
+        child: Text(
+          text,
+          style: const TextStyle(fontSize: labelFontSize),
+        ),
+      );
+    }
+
+    Widget infoLabel(String text) {
+      return SizedBox(
+        width: leadingWidth,
+        child: Text(text, style: TextStyle(fontSize: labelFontSize)),
+      );
+    }
+
     Widget runwayLeading(String ident, bool best, Map<String, dynamic> r, String side) {
       final bool rightPattern = r['${side}Pattern'] == 'Y';
       return SizedBox(
-        width: 64,
+        width: leadingWidth,
         child: CircleAvatar(
-          radius: 24,
+          radius: avatarRadius,
           backgroundColor: best ? Colors.green : Colors.purple,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 ident,
-                style: const TextStyle(color: Colors.white, fontSize: 14, height: 1),
+                style: TextStyle(color: Colors.white, fontSize: identFontSize, height: 1),
                 textAlign: TextAlign.center,
               ),
               if (rightPattern)
-                const Text(
+                Text(
                   'RP',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 11,
+                    fontSize: rpFontSize,
                     fontWeight: FontWeight.w600,
                     height: 1,
                   ),
@@ -179,15 +206,14 @@ class Airport {
     }
 
     Widget runwayInfoTable(Map<String, String> info) {
-      const labelColumnWidth = 96.0; // fits longest label: "Cross Wind"
       final entries = info.entries.where((e) => e.value.isNotEmpty).toList();
       if (entries.isEmpty) {
         return const SizedBox.shrink();
       }
       return Table(
-        columnWidths: const {
-          0: FixedColumnWidth(labelColumnWidth),
-          1: FlexColumnWidth(),
+        columnWidths: {
+          0: FixedColumnWidth(runwayLabelColumnWidth),
+          1: const FlexColumnWidth(),
         },
         defaultVerticalAlignment: TableCellVerticalAlignment.top,
         children: [
@@ -196,9 +222,9 @@ class Airport {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: Text(entry.key),
+                  child: Text(entry.key, style: infoStyle),
                 ),
-                Text(entry.value),
+                Text(entry.value, style: infoStyle),
               ],
             ),
         ],
@@ -307,7 +333,7 @@ class Airport {
           isThreeLine: true,
           visualDensity: VisualDensity.compact,
           leading: runwayLeading(identLE, le != null && le.best, r, 'LE'),
-          title: Text(getRunwayInfoCommon(r)),
+          title: Text(getRunwayInfoCommon(r), style: bodyStyle),
           subtitle: runwayInfoTable(getRunwayInfo(r, 'LE', le)),
         ));
       }
@@ -316,33 +342,33 @@ class Airport {
           isThreeLine: true,
           visualDensity: VisualDensity.compact,
           leading: runwayLeading(identHE, he != null && he.best, r, 'HE'),
-          title: Text(getRunwayInfoCommon(r)),
+          title: Text(getRunwayInfoCommon(r), style: bodyStyle),
           subtitle: runwayInfoTable(getRunwayInfo(r, 'HE', he)),
         ));
       }
     }
 
     ListView view = ListView(children: [
-      if(atis.isNotEmpty) ListTile(leading:           const SizedBox(width: 64, child: Text("ATIS", style: TextStyle(fontSize: 16, color: Colors.blue))), title: Text(format(atis))),
-      if(ground.isNotEmpty) ListTile(leading:         const SizedBox(width: 64, child: Text("TWR", style: TextStyle(fontSize: 16, color: Colors.blue))), title: Text(format(tower))),
-      if(ground.isNotEmpty) ListTile(leading:         const SizedBox(width: 64, child: Text("GND", style: TextStyle(fontSize: 16, color: Colors.blue))),   title: Text(format(ground))),
-      if(clearance.isNotEmpty) ListTile(leading:      const SizedBox(width: 64, child: Text("CLNC", style: TextStyle(fontSize: 16, color: Colors.blue))), title: Text(format(clearance))),
-      if(appDep.isNotEmpty) ListTile(leading:         const SizedBox(width: 64, child: Text("AP/DP", style: TextStyle(fontSize: 16, color: Colors.blue))), title: Text(format(appDep))),
-      if(airport.ctaf.isNotEmpty) ListTile(leading:   const SizedBox(width: 64, child: Text("CTAF", style: TextStyle(fontSize: 16, color: Colors.blue))), title: Text(format([airport.ctaf]))),
-      if(airport.unicom.isNotEmpty) ListTile(leading: const SizedBox(width: 64, child: Text("UCOM", style: TextStyle(fontSize: 16, color: Colors.blue))), title: Text(format([airport.unicom]))),
-      if(automated.isNotEmpty) ListTile(leading:      const SizedBox(width: 64, child: Text("AUTO", style: TextStyle(fontSize: 16, color: Colors.blue))), title: Text(format(automated))),
-      if(remark.isNotEmpty) ListTile(leading:         const SizedBox(width: 64, child: Text("RMK", style: TextStyle(fontSize: 16, color: Colors.blue))), title: Text(format(remark))),
+      if(atis.isNotEmpty) ListTile(leading:           frequencyLabel("ATIS"), title: Text(format(atis), style: bodyStyle)),
+      if(ground.isNotEmpty) ListTile(leading:         frequencyLabel("TWR"), title: Text(format(tower), style: bodyStyle)),
+      if(ground.isNotEmpty) ListTile(leading:         frequencyLabel("GND"), title: Text(format(ground), style: bodyStyle)),
+      if(clearance.isNotEmpty) ListTile(leading:      frequencyLabel("CLNC"), title: Text(format(clearance), style: bodyStyle)),
+      if(appDep.isNotEmpty) ListTile(leading:         frequencyLabel("AP/DP"), title: Text(format(appDep), style: bodyStyle)),
+      if(airport.ctaf.isNotEmpty) ListTile(leading:   frequencyLabel("CTAF"), title: Text(format([airport.ctaf]), style: bodyStyle)),
+      if(airport.unicom.isNotEmpty) ListTile(leading: frequencyLabel("UCOM"), title: Text(format([airport.unicom]), style: bodyStyle)),
+      if(automated.isNotEmpty) ListTile(leading:      frequencyLabel("AUTO"), title: Text(format(automated), style: bodyStyle)),
+      if(remark.isNotEmpty) ListTile(leading:         frequencyLabel("RMK"), title: Text(format(remark), style: bodyStyle)),
       for(ListTile t in rs) t,
-      if(airport.fuelTypes.isNotEmpty) ListTile(leading:               const SizedBox(width: 64, child: Text("FUEL", style: TextStyle(fontSize: 16))), title: Text(airport.fuelTypes)),
-      if(airport.use.isNotEmpty) ListTile(leading:                     const SizedBox(width: 64, child: Text("USE", style: TextStyle(fontSize: 16))), title: Text(formatUse(airport.use))),
-      if(airport.customs.isNotEmpty) ListTile(leading:                 const SizedBox(width: 64, child: Text("CUST", style: TextStyle(fontSize: 16))), title: Text(formatCustoms(airport.customs))),
-      if(airport.beacon.isNotEmpty) ListTile(leading:                  const SizedBox(width: 64, child: Text("BCN", style: TextStyle(fontSize: 16))), title: Text(formatBeacon(airport.beacon))),
-      if(airport.segCircle.isNotEmpty) ListTile(leading:               const SizedBox(width: 64, child: Text("SEGC", style: TextStyle(fontSize: 16))), title: Text(formatSegCircle(airport.segCircle))),
-      if(airport.trafficPatternAltitude.isNotEmpty) ListTile(leading:  const SizedBox(width: 64, child: Text("PATT", style: TextStyle(fontSize: 16))), title: Text(formatPatternAltitude(airport.trafficPatternAltitude))),
-      if(airport.atct.isNotEmpty) ListTile(leading:                    const SizedBox(width: 64, child: Text("ATCT", style: TextStyle(fontSize: 16))), title: Text(formatYesNo(airport.atct))),
-      if(airport.nonCommercialLandingFee.isNotEmpty) ListTile(leading: const SizedBox(width: 64, child: Text("FEE", style: TextStyle(fontSize: 16))), title: Text(formatYesNo(airport.nonCommercialLandingFee))),
-      if(sunrise != null) ListTile(leading:                            const SizedBox(width: 64, child: Text("SRISE", style: TextStyle(fontSize: 16))), title: Text("${sunrise.hour.toString().padLeft(2, '0')}:${sunrise.minute.toString().padLeft(2, '0')}Z")),
-      if(sunset != null) ListTile(leading:                             const SizedBox(width: 64, child: Text("SSET", style: TextStyle(fontSize: 16))), title: Text("${sunset.hour.toString().padLeft(2, '0')}:${sunset.minute.toString().padLeft(2, '0')}Z")),
+      if(airport.fuelTypes.isNotEmpty) ListTile(leading:               infoLabel("FUEL"), title: Text(airport.fuelTypes, style: bodyStyle)),
+      if(airport.use.isNotEmpty) ListTile(leading:                     infoLabel("USE"), title: Text(formatUse(airport.use), style: bodyStyle)),
+      if(airport.customs.isNotEmpty) ListTile(leading:                 infoLabel("CUST"), title: Text(formatCustoms(airport.customs), style: bodyStyle)),
+      if(airport.beacon.isNotEmpty) ListTile(leading:                  infoLabel("BCN"), title: Text(formatBeacon(airport.beacon), style: bodyStyle)),
+      if(airport.segCircle.isNotEmpty) ListTile(leading:               infoLabel("SEGC"), title: Text(formatSegCircle(airport.segCircle), style: bodyStyle)),
+      if(airport.trafficPatternAltitude.isNotEmpty) ListTile(leading:  infoLabel("PATT"), title: Text(formatPatternAltitude(airport.trafficPatternAltitude), style: bodyStyle)),
+      if(airport.atct.isNotEmpty) ListTile(leading:                    infoLabel("ATCT"), title: Text(formatYesNo(airport.atct), style: bodyStyle)),
+      if(airport.nonCommercialLandingFee.isNotEmpty) ListTile(leading: infoLabel("FEE"), title: Text(formatYesNo(airport.nonCommercialLandingFee), style: bodyStyle)),
+      if(sunrise != null) ListTile(leading:                            infoLabel("SRISE"), title: Text("${sunrise.hour.toString().padLeft(2, '0')}:${sunrise.minute.toString().padLeft(2, '0')}Z", style: bodyStyle)),
+      if(sunset != null) ListTile(leading:                             infoLabel("SSET"), title: Text("${sunset.hour.toString().padLeft(2, '0')}:${sunset.minute.toString().padLeft(2, '0')}Z", style: bodyStyle)),
 
     ]);
     return view;

@@ -123,6 +123,31 @@ void main() {
     expect(find.text("Altitude"), findsOneWidget);
     expect(find.text("3500 ft"), findsOneWidget);
     expect(find.textContaining(":"), findsNothing);
+    expect(tester.widget<Text>(find.text("Callsign")).style?.fontSize, Toast.fontSize);
+    expect(tester.widget<Text>(find.text("3500 ft")).style?.fontSize, Toast.fontSize);
+
+    Toastification().dismissAll();
+    await tester.pump(const Duration(seconds: 31));
+  });
+
+  testWidgets("plain toast text uses the larger toast font", (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Builder(
+          builder: (context) {
+            return TextButton(
+              onPressed: () => Toast.showToast(context, "KBOS METAR", null, 30),
+              child: const Text("show"),
+            );
+          },
+        ),
+      ),
+    ));
+
+    await tester.tap(find.text("show"));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<Text>(find.text("KBOS METAR")).style?.fontSize, Toast.fontSize);
 
     Toastification().dismissAll();
     await tester.pump(const Duration(seconds: 31));
