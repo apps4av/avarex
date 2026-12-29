@@ -1,16 +1,13 @@
-import 'package:avaremp/aircraft/aircraft.dart';
+import 'package:avaremp/ai/ai_chat.dart';
+import 'package:avaremp/ai/ai_nav_tools.dart';
+import 'package:avaremp/ai/ai_tools.dart';
+import 'package:avaremp/ai/ai_usage.dart';
+import 'package:avaremp/ai/ai_usage_ledger.dart';
 import 'package:avaremp/constants.dart';
 import 'package:avaremp/data/user_database_helper.dart';
-import 'package:avaremp/destination/destination.dart';
-import 'package:avaremp/logbook/log_entry.dart';
-import 'package:avaremp/plan/plan_route.dart';
 import 'package:avaremp/services/login_screen.dart';
-import 'package:avaremp/storage.dart';
-import 'package:avaremp/utils/toast.dart';
-import 'package:avaremp/weather/winds_cache.dart';
 import 'package:firebase_ai/firebase_ai.dart' hide LatLng;
 import 'package:flutter/material.dart';
-import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 
 class AiScreen extends StatefulWidget {
@@ -25,17 +22,18 @@ class AiScreenState extends State<AiScreen> {
   bool _clear = false;
   final _model = FirebaseAI.agentPlatform(
     useLimitedUseAppCheckTokens: true,
-  ).generativeModel(model: 'gemini-3.8-flash', tools: [Tool.googleSearch()]);
+  ).generativeModel(
+    model: 'gemini-3.8-flash',
+    tools: [Tool.functionDeclarations(AiTools.declarations())],
+    systemInstruction: Content.system(AiTools.systemInstruction),
+  );
   bool _isSending = false;
   final TextEditingController _editingController = TextEditingController();
 
-  bool includePlan = false;
-  bool includeAircraft = false;
-  bool includeLogbook = false;
-  bool includeWeather = false;
-
   List<(int, String, String)> _allQueries = [];
   bool _isLoading = true;
+  double _spentUsd = 0;
+  String? _usageError;
 
   @override
   void initState() {
@@ -45,6 +43,7 @@ class AiScreenState extends State<AiScreen> {
 
   Future<void> _loadQueries() async {
     final queries = await UserDatabaseHelper.db.getAllAiQueries();
+    await _loadUsage();
     if (mounted) {
       setState(() {
         _allQueries = queries;
@@ -53,6 +52,16 @@ class AiScreenState extends State<AiScreen> {
           _editingController.text = _allQueries[0].$2;
         }
       });
+    }
+  }
+
+  Future<void> _loadUsage() async {
+    try {
+      final AiUsageSnapshot snapshot = await AiUsageLedger.instance.readMonth();
+      _spentUsd = snapshot.costUsd;
+      _usageError = null;
+    } catch (e) {
+      _usageError = e.toString();
     }
   }
 
@@ -77,89 +86,19 @@ class AiScreenState extends State<AiScreen> {
       if(myQuery.isEmpty) {
         return "Please enter a question first";
       }
-      final prompt = TextPart(myQuery);
-      List<Part> parts = [];
-      parts.add(prompt);
+      if(myQuery.length > 2048) {
+        return "Question length must be less than 2048 characters";
+      }
 
-      if(includeAircraft) {
-        List<Aircraft> aircraft = await UserDatabaseHelper.db.getAllAircraft();
-        if(aircraft.isNotEmpty) {
-          Aircraft ac = aircraft.first;
-          final acText = "Use aircraft ${ac.tail} and make/model ${ac.type}";
-          parts.add(TextPart(acText));
-        }
-      }
-      if(includeLogbook) {
-        List<LogEntry> entries = await UserDatabaseHelper.db.getAllLogbook();
-        if(entries.isNotEmpty) {
-          // most recent first (database orders by date DESC). Skip ids and empty/zero fields to save tokens.
-          String logText = "Last ${entries.length < 50 ? entries.length : 50} log book entries, most recent first. Times are in hours:\n";
-          for(int i = 0; i < entries.length && i < 50; i++) {
-            final fields = <String>[];
-            entries[i].toMap().forEach((key, value) {
-              if(key == 'id' || value == null || value == 0 || value == false) {
-                return;
-              }
-              String text = value.toString().replaceAll(RegExp(r'[\r\n]+'), " ").trim();
-              if(key == 'date') {
-                text = text.split("T").first; // date only
-              }
-              if(text.isEmpty || text == "0" || text == "0.0") {
-                return;
-              }
-              fields.add("$key=$text");
-            });
-            logText += "${fields.join("; ")}\n";
-          }
-          parts.add(TextPart(logText));
-        }
-      }
-      if(includeWeather) {
-        String weatherText = "";
-        PlanRoute route = Storage().route;
-        List<Destination> destinations = route.getAllDestinations();
-        if (route.isNotEmpty && destinations.isNotEmpty) {
-          LatLng start = destinations.first.coordinate;
-          LatLng end = destinations.last.coordinate;
-          String? windsStart = WindsCache.getWindsAtAll(start, 6);
-          String? windsEnd = WindsCache.getWindsAtAll(end, 6);
-          if (windsStart != null) {
-            weatherText += "Winds aloft at departure (${destinations.first.locationID}):\n$windsStart\n";
-          }
-          if (windsEnd != null) {
-            weatherText += "Winds aloft at destination (${destinations.last.locationID}):\n$windsEnd\n";
-          }
-          if (weatherText.isNotEmpty) {
-            parts.add(TextPart(weatherText));
-          }
-        }
-      }
-      if(includePlan) {
-        PlanRoute route = Storage().route;
-        if(route.isNotEmpty) {
-          String planText = "Plan is: ${route.toString()}\n";
-          parts.add(TextPart(planText));
-        }
-      }
       String ret = "Unable to get an answer.";
       try {
-        final query = Content.multi(parts);
-        int totalTokens = 0;
-        if(myQuery.length > 2048) {
-          ret = "Question length must be less than 2048 characters";
+        final AiUsageSnapshot snapshot = await AiUsageLedger.instance.readMonth();
+        _spentUsd = snapshot.costUsd;
+        if (!snapshot.hasBudget) {
+          return AiUsage.capReachedMessage();
         }
-        else if ((totalTokens = (await _model.countTokens([query])).totalTokens) > 10000) {
-          ret = "Please reduce the amount of context included to 10000 tokens - total tokens $totalTokens";
-        }
-        else {
-          final response = await _model.generateContent([query]);
-          if (response.text == null) {
-            ret = "Error: no response from the server";
-          }
-          else {
-            ret = response.text!;
-          }
-        }
+        AiTools.resetGrounding();
+        ret = await AiChat.ask(_model, myQuery);
       }
       catch(e) {
         ret = e.toString();
@@ -313,7 +252,7 @@ class AiScreenState extends State<AiScreen> {
           Tooltip(
             showDuration: const Duration(seconds: 30),
             triggerMode: TooltipTriggerMode.tap,
-            message: "Ask AvareX anything about flying (Internet required).\n\nAdd context chips below to include:\n• Logbook - Your 50 most recent entries\n• Aircraft - Details from your first aircraft\n• Plan - Your current flight plan\n• Weather - Winds aloft data\n\nTap history icon for previous questions.",
+            message: "Ask AvareX anything about flying (Internet required).\n\nFlight Intelligence lets Gemini request app data when needed, including GPS, destination, flight plan, aircraft, logbook, weather, PIREPs, airports, checklists, and weight and balance. Gemini can create, load, and save flight plans, create GeoJSON shape files in Documents, open plates on the PLATE tab, open Chart Supplement on the CSUP tab, turn map layers, weather products, and instruments on or off, read the Help manual as text, call any function on the user, weather, and main databases, and use Google Search only for information AvareX does not store. Airport questions use the aviation database, weather, and NOTAMs. Each signed-in user has a \$4 monthly limit.\n\nTap history icon for previous questions.",
             child: const Padding(
               padding: EdgeInsets.symmetric(horizontal: 8),
               child: Icon(Icons.help_outline),
@@ -338,6 +277,17 @@ class AiScreenState extends State<AiScreen> {
                   ),
                 ),
               ],
+            ),
+          ),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            color: Theme.of(context).colorScheme.errorContainer.withAlpha(80),
+            child: Text(
+              _usageError == null
+                  ? AiUsage.remainingLabel(_spentUsd)
+                  : "Monthly limit unavailable. Ask is blocked until usage can be read.",
+              style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onErrorContainer),
             ),
           ),
           Expanded(
@@ -412,6 +362,7 @@ class AiScreenState extends State<AiScreen> {
                               _isSending = false;
                               _editingController.text = responseText;
                             });
+                            AiNavTools.openPending();
                           },
                           icon: const Icon(Icons.send, size: 18),
                           label: const Text("Ask"),
@@ -423,149 +374,8 @@ class AiScreenState extends State<AiScreen> {
               ),
             ),
           ),
-          _buildContextSection(),
         ],
       ),
-    );
-  }
-
-  Widget _buildContextSection() {
-    return StatefulBuilder(
-      builder: (context, setLocalState) {
-        Widget contextIcon({
-          required String label,
-          required IconData icon,
-          required bool selected,
-          required VoidCallback onTap,
-          required String tooltip,
-        }) {
-          final scheme = Theme.of(context).colorScheme;
-          return Tooltip(
-            message: tooltip,
-            child: IconButton(
-              onPressed: _isSending
-                  ? null
-                  : () {
-                      onTap();
-                      setLocalState(() {});
-                    },
-              icon: Icon(icon, size: 18),
-              color: selected ? scheme.onPrimaryContainer : scheme.outline,
-              style: IconButton.styleFrom(
-                backgroundColor: selected ? scheme.primaryContainer : Colors.transparent,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                minimumSize: const Size(36, 36),
-                padding: EdgeInsets.zero,
-              ),
-            ),
-          );
-        }
-
-        void toggleWithToast({
-          required String sourceLabel,
-          required IconData icon,
-          required bool newSelected,
-        }) {
-          final message = newSelected
-              ? "Context from $sourceLabel included in the query"
-              : "Context from $sourceLabel removed from the query";
-          Toast.showToast(context, message, Icon(icon, size: 18), 2);
-        }
-
-        return Card(
-          margin: const EdgeInsets.all(8),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.add_circle_outline, size: 16, color: Theme.of(context).colorScheme.primary),
-                    const SizedBox(width: 6),
-                    Text(
-                      "Include Context",
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            contextIcon(
-                              label: "Logbook",
-                              icon: Icons.notes,
-                              selected: includeLogbook,
-                              tooltip: "Include your 50 most recent logbook entries",
-                              onTap: () {
-                                includeLogbook = !includeLogbook;
-                                toggleWithToast(
-                                  sourceLabel: "logbook",
-                                  icon: Icons.notes,
-                                  newSelected: includeLogbook,
-                                );
-                              },
-                            ),
-                            contextIcon(
-                              label: "Aircraft",
-                              icon: MdiIcons.airplane,
-                              selected: includeAircraft,
-                              tooltip: "Include details from your first aircraft",
-                              onTap: () {
-                                includeAircraft = !includeAircraft;
-                                toggleWithToast(
-                                  sourceLabel: "aircraft",
-                                  icon: MdiIcons.airplane,
-                                  newSelected: includeAircraft,
-                                );
-                              },
-                            ),
-                            contextIcon(
-                              label: "Plan",
-                              icon: Icons.route,
-                              selected: includePlan,
-                              tooltip: "Include your current flight plan",
-                              onTap: () {
-                                includePlan = !includePlan;
-                                toggleWithToast(
-                                  sourceLabel: "plan",
-                                  icon: Icons.route,
-                                  newSelected: includePlan,
-                                );
-                              },
-                            ),
-                            contextIcon(
-                              label: "Weather",
-                              icon: Icons.cloud,
-                              selected: includeWeather,
-                              tooltip: "Include winds aloft from departure and destination",
-                              onTap: () {
-                                includeWeather = !includeWeather;
-                                toggleWithToast(
-                                  sourceLabel: "weather",
-                                  icon: Icons.cloud,
-                                  newSelected: includeWeather,
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 

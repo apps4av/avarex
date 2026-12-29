@@ -234,7 +234,7 @@ All floating buttons and instruments on the `MAP`, `PLATE`, and `CSUP` screens h
 - Each one's effective opacity is its own slider multiplied by the **Nav** slider, so turning **Nav** off hides the route and all four.
 
 #### Weather products (in the Layers popup)
-- With the **Weather** layer above 0%, the weather products appear indented under it, each with its own opacity slider. Enable any combination of **ADS-B Radar**, **ADS-B Cloud Tops**, **ADS-B Icing**, **ADS-B Turbulence**, **ADS-B Lightning**, **Radar**, **Ceiling**, and **Wind Vectors**. ADS-B items show an antenna icon; Radar, Ceiling, and Wind Vectors show an internet/radar icon. **Radar** is internet Mesonet radar animation.
+- With the **Weather** layer above 0%, the weather products appear indented under it, each with its own opacity slider. Enable any combination of **ADS-B Radar**, **ADS-B Cloud Tops**, **ADS-B Icing**, **ADS-B Turbulence**, **ADS-B Lightning**, **Radar**, **Ceiling**, and **Wind Vectors**. ADS-B items show an antenna icon; Radar, Ceiling, and Wind Vectors show an internet/radar icon. **Radar** is internet Mesonet radar animation. You can also ask `Flight Intelligence` to turn `Weather` or `Radar` on (iOS/Android).
 - Each product's effective opacity is its own slider multiplied by the **Weather** layer slider, so turning **Weather** down dims all products.
 
 #### Traffic volume (in the Layers popup)
@@ -301,7 +301,7 @@ Notes:
 
 ### 4.6 Instruments
 
-Instruments float as a full-screen overlay on top of the map. Each instrument can be **dragged independently** to any position on the screen, and its position is remembered across app restarts (separate layouts are kept for portrait and landscape orientation). By default only the first few instruments are shown. Open `Layers` → `Instruments` to change them. The slider sets their transparency. Each instrument is a row titled with its code, such as `ALT`, with `Show Altitude` or `Hide Altitude` underneath. The title of a `Hide` row is green, because that instrument is already on the screen. A tap leaves the list open. Available instruments include:
+Instruments float as a full-screen overlay on top of the map. Each instrument can be **dragged independently** to any position on the screen, and its position is remembered across app restarts (separate layouts are kept for portrait and landscape orientation). By default only the first few instruments are shown. Open `Layers` → `Instruments` to change them. You can also ask `Flight Intelligence` to add an instrument such as `VSR` (iOS/Android). The slider sets their transparency. Each instrument is a row titled with its code, such as `ALT`, with `Show Altitude` or `Hide Altitude` underneath. The title of a `Hide` row is green, because that instrument is already on the screen. A tap leaves the list open. Available instruments include:
 
 | Instrument | Description | Tap Action |
 |------|-------------|------------|
@@ -446,7 +446,8 @@ If nearby alternatives exist, a horizontal "Nearby" selector appears.
 ### 6.1 How to access
 
 - Bottom tab **PLATE**, or
-- From destination popup using **Plates**
+- From destination popup using **Plates**, or
+- Ask `Flight Intelligence` to show plates for an airport (iOS/Android)
 
 ![PLATE tab at KBVY — airport diagram on screen, plate selector and Plate Settings bottom-left, airport selector bottom-right](assets/docs/screenshots/31_plate_tab.png)
 
@@ -528,7 +529,7 @@ Turning a control off stops only that automatic change. The airport selector, pl
 
 ### 6.8 CSUP tab
 
-Bottom tab **CSUP** (right of `PLATE`) shows the Chart Supplement for the airport the `PLATE` tab is showing. CSUP pages are no longer in the `PLATE` plate selector.
+Bottom tab **CSUP** (right of `PLATE`) shows the Chart Supplement for the airport the `PLATE` tab is showing. CSUP pages are no longer in the `PLATE` plate selector. You can also ask `Flight Intelligence` to show CSUP for an airport (iOS/Android).
 
 ![CSUP tab at KBVY — airport name at the top of the text page, then frequencies, runways, and remarks; page selector bottom-left, airport selector bottom-right](assets/docs/screenshots/34_csup_tab.png)
 
@@ -619,6 +620,7 @@ The action sub-pages are shown inline in the PLAN tab by tapping one of the tab 
 - **Create IFR Route**: build a plan between two airports (enter `DEPART DEST`) using the built-in offline route generator, which produces a waypoint route over all airways — joining near the departure, following the airway network, and leaving near the destination
 - **Create IFR LA Route**: same as above but restricted to low altitude airways
 - **Show IFR ATC Routes**: show recent ATC routes between departure/destination from 1800wxbrief with last departure times
+- Flight Intelligence can run the same Create actions when you ask it to make a plan. The created plan becomes the active plan on `MAP` and `PLAN`. You can also ask it to load or save a plan.
 
 ![Plan Actions → Create — type a route string and use one of the create buttons](assets/docs/screenshots/25_plan_actions_create.png)
 
@@ -854,7 +856,7 @@ Document behavior:
 
 - Text: in-app text reader
 - PDF: in-app PDF viewer (if supported)
-- GeoJSON: parsed into map shapes (visible when GeoJSON layer is on)
+- GeoJSON: parsed into map shapes (visible when GeoJSON layer is on). Flight Intelligence can create a `.geojson` file in Documents. Tap that file to load it.
 - KML: opens Track Viewer with 2D map, altitude profile, and 3D terrain view
 - Images: zoomable preview
 - Internet pictures (WPC, SigWx, and others): tap one to open it full screen. Swipe left or right (or use the left and right arrow keys on a computer) to slide to the previous or next picture in the current filter; the app bar shows `n / total`. Pinch to zoom. While a picture is zoomed in, dragging pans it; zoom back out to swipe again.
@@ -1191,6 +1193,7 @@ Open: **Menu → Help**
 
 - Copies the User Manual PDF that shipped with this version into `Documents`, then opens it. The app bar says `User Manual`. The file is named with this version, and a copy from an older install is removed at that time.
 - Available on platforms that support PDF viewing (not Linux).
+- `Flight Intelligence` can read this manual as text when you ask how to use AvareX. Pictures in the manual are omitted.
 
 ### 9.8 3D
 
@@ -1358,24 +1361,21 @@ Screen title: **Flight Intelligence**
 
 **Access**: `MAP → Menu → Internet → Flight Intelligence`, or `MAP top-right account icon` (opens `Flight Intelligence` when signed in, or `Account` sign-in if not)
 
-Powered by Gemini 3.8 Flash with Google Search integration.
+Powered by Gemini 3.8 Flash with function calls into AvareX data and Google Search grounding.
 
 Capabilities:
 
 - Ask free-form aviation/trip questions (internet required)
 - Question must be 2048 characters or less
-- Context limit: 10,000 tokens
+- Each signed-in user has a $4 monthly Flight Intelligence limit. The screen shows monthly use. When the limit is reached, Ask stops until the next month.
 
-**Context toggles** (tap to highlight, highlighted context sent with question):
-- **Logbook icon**: include your 50 most recent logbook entries
-- **Aircraft icon**: include tail number and type from first aircraft
-- **Route icon**: include current flight plan
-- **Cloud icon**: include winds aloft from departure and destination
+Flight Intelligence lets Gemini request AvareX data when a question needs it. Tools can read GPS, destination, the active flight plan, saved aircraft and performance, logbook entries, METAR/TAF/NOTAM and winds, PIREPs stored in AvareX, nearby airports, airport details, checklists, weight and balance, TFRs, and AIRMET/SIGMET products. Ask for PIREPs near an airport or within a radius, such as 100 miles of KBOS, and Gemini reads the reports already downloaded in AvareX. Ask about an airport, such as everything about KBVY, and Gemini reads the aviation database, weather, NOTAMs, procedures, and nearby PIREPs stored in AvareX. Gemini can also call any function on the user database, weather database, and main database, including logbook, aircraft, plans, settings, METARs, TAFs, NOTAMs, TFRs, airports, navaids, fixes, airways, and procedures. Ask Gemini to create a plan as entered, create an IFR or IFR LA route, show IFR ATC routes, or load and save a plan. A created or loaded plan becomes the active plan on `MAP` and `PLAN`. Ask Gemini to create a GeoJSON shape file of points, polygons, or circles. The file is saved in `Documents`. Open `MAP → Menu → Documents`, tap the file, and turn on the `GeoJSON` map layer. Ask Gemini to show plates for an airport, and it opens that airport on the `PLATE` tab. Ask it to show Chart Supplement or CSUP, and it opens that airport on the `CSUP` tab. Ask how to use AvareX, and Gemini reads the Help manual as text. Pictures in the manual are omitted. Ask Gemini to turn on the `Weather` layer, turn on `Radar`, or add the `VSR` instrument, and it changes the map. Gemini can search the public web with Google Search grounding only for current information the app does not have. Gemini uses that data to recommend altitudes, alternates, fuel, weather, and procedures. When a search is used, sources are listed under the answer. Database records change only when you ask Gemini to add, update, or delete something.
 
 **Query/answer workflow**:
 - Type question in text box
 - Tap **Ask** to submit
 - Response appears in text box with disclaimer
+- Monthly use is shown under the disclaimer. Ask is blocked after $4 of use in the current month.
 - History drawer (clock icon): view previous questions/answers, choose question, show answer, delete history item
 - **Clear (X)** button clears text box
 - **NOTAM translate**: on the destination popup `NOTAM` tab, press the **Plain English** button on a NOTAM to open this screen with a plain-English translation question for that NOTAM
@@ -1657,6 +1657,11 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Load reversed plan | `PLAN → Load & Save → 3-dot menu → Load Reversed` |
 | Create IFR preferred route | `PLAN → Create → Create IFR Route` |
 | Show recent ATC routes | `PLAN → Create → Show IFR ATC Routes` |
+| Create, load, or save a plan with AI | `MAP → Menu → Internet → Flight Intelligence` (iOS/Android) |
+| Create a GeoJSON shape file with AI | `MAP → Menu → Internet → Flight Intelligence` (iOS/Android). The file is in `MAP → Menu → Documents`. |
+| Show plates or CSUP with AI | `MAP → Menu → Internet → Flight Intelligence` (iOS/Android). Gemini opens the `PLATE` or `CSUP` tab. |
+| Ask how to use AvareX with AI | `MAP → Menu → Internet → Flight Intelligence` (iOS/Android). Gemini reads the Help manual as text. |
+| Turn on Weather, Radar, or VSR with AI | `MAP → Menu → Internet → Flight Intelligence` (iOS/Android). Gemini changes the map. |
 | Send plan to / get plan from Avidyne IFD (Wi-Fi) | `PLAN → Transfer` |
 | Destination details | Long-press on map or tap the left icon on a FIND row |
 | Move the map viewport to a FIND result | `FIND` → long-press the list item |
@@ -1976,6 +1981,7 @@ A KML file is a flight track. Track Viewer draws it on a map, as an altitude pro
 2. Tap **Import** and select a `.geojson` file.
 3. Open `MAP` and set `GeoJSON` layer opacity > 0.
 4. Imported polygons/markers now draw on the map.
+5. You can also ask `Flight Intelligence` to create a GeoJSON shape file. The file is saved in `Documents`. Tap it, then turn on the `GeoJSON` layer.
 
 ### UC-12: Send your plan to, or get a plan from, an Avidyne IFD over Wi-Fi
 
@@ -2427,7 +2433,9 @@ If the IFD has an ADS-B receiver, AvareX also picks up its **Capstone** ADS-B tr
 
 - Current Pro AI workflows are targeted for iOS/Android only.
 - Access from `MAP → Menu → Internet → Flight Intelligence` or the map account icon (opens Flight Intelligence when signed in, or Account sign-in if not).
-- Uses Gemini 3.8 Flash with Google Search integration.
+- Uses Gemini 3.8 Flash with function calls into AvareX data and Google Search grounding.
+- Flight Intelligence lets Gemini request current app data (plan, aircraft, logbook, GPS, weather, NOTAMs, PIREPs, and related records) when a question needs it, create, load, and save flight plans, create GeoJSON shape files in Documents, open plates on the `PLATE` tab, open Chart Supplement on the `CSUP` tab, turn map layers, weather products, and instruments on or off, read the Help manual as text without pictures, call any function on the user, weather, and main databases, and search the public web only for information AvareX does not store.
+- Each signed-in user has a $4 monthly Flight Intelligence limit. Ask stops when that month's use reaches $4.
 - Source threads:
   - AI feature thread:  
     `https://groups.google.com/g/apps4av-forum/c/wWZUn6TNG1w`
@@ -2492,6 +2500,13 @@ Notes:
 
 ## AvareX Releases
 
+**1.0.161**
+
+- Let `Flight Intelligence` read AvareX data when a question needs it, including GPS, plan, aircraft, logbook, weather, PIREPs, and airports.
+- Ask `Flight Intelligence` to create, load, or save a plan, create a GeoJSON shape file, show plates or CSUP, turn on `Weather`, `Radar`, or `VSR`, and read Help as text.
+- Add a $4 monthly `Flight Intelligence` limit. The screen shows monthly use.
+- Fixed `Center` and `Menu` so the labels stay on one line on `MAP` and `PLATE`.
+
 **1.0.160**
 
 - Increase toast text size.
@@ -2526,8 +2541,4 @@ Notes:
 **1.0.157**
 
 - Fixed an iOS launch crash in release builds.
-
-**1.0.156**
-
-- Bug fixes.
 

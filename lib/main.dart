@@ -13,6 +13,7 @@ import 'aircraft/aircraft_performance_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:flutter/material.dart';
+import 'ai/ai_nav_tools.dart';
 import 'ai/ai_screen.dart';
 import 'checklist/checklist_screen.dart';
 import 'community/community_screen.dart';
@@ -99,6 +100,7 @@ class MainApp extends StatelessWidget {
         valueListenable: Storage().themeNotifier,
         builder: (context, value, child) {
           return SafeArea(child: MaterialApp(
+            navigatorKey: AiNavTools.navigatorKey,
             debugShowCheckedModeBanner: false,
             initialRoute: '/',
             routes: {

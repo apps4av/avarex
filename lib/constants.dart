@@ -110,6 +110,32 @@ class Constants {
   static const double bottomButtonWidth = 68; // Menu, Center, plate selector
   static const double bottomButtonHeight = bottomRowHeight; // Menu, Center, plate selector
   static const double bottomLabelSize = 16;
+  // Tight padding so Menu and Center stay on one line in a 68-wide button.
+  static const EdgeInsets bottomButtonPadding = EdgeInsets.symmetric(horizontal: 4, vertical: 4);
+
+  static ButtonStyle bottomLabelButtonStyle(BuildContext context, {Color? backgroundColor}) {
+    return TextButton.styleFrom(
+      padding: bottomButtonPadding,
+      textStyle: const TextStyle(fontSize: bottomLabelSize),
+      minimumSize: const Size(bottomButtonWidth, bottomRowHeight),
+      fixedSize: const Size(bottomButtonWidth, bottomRowHeight),
+      backgroundColor: backgroundColor ?? Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.7),
+      side: buttonSide(context),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
+  }
+
+  static Widget bottomLabel(String text) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        text,
+        maxLines: 1,
+        softWrap: false,
+        textAlign: TextAlign.center,
+      ),
+    );
+  }
   static const double bottomRightInset = 8; // right edge of the right-hand icon buttons
   static const double bottomIconPadding = 3; // IconButton padding around the circle
   static const double bottomIconCircle = 42;

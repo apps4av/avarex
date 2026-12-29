@@ -197,6 +197,10 @@ class MapScreenState extends State<MapScreen> {
     _active?._setVisible(visible);
   }
 
+  static void refreshMap() {
+    _active?.refresh();
+  }
+
   void _setVisible(bool visible) {
     if (_visible == visible) {
       return;
@@ -1747,14 +1751,7 @@ class MapScreenState extends State<MapScreen> {
                           padding: EdgeInsets.fromLTRB(5, 5, 5, Constants.bottomPaddingSize(context)),
                           // same box height as the icon row on the right so the labels line up with the circle buttons
                           child: SizedBox(height: Constants.bottomRowHeight, child: Center(child: TextButton(
-                            style: TextButton.styleFrom(
-                              padding: const EdgeInsets.all(5.0),
-                              textStyle: const TextStyle(fontSize: Constants.bottomLabelSize),
-                              minimumSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
-                              fixedSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
-                              backgroundColor: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.7),
-                              side: Constants.buttonSide(context),
-                            ),
+                            style: Constants.bottomLabelButtonStyle(context),
                             onPressed: () {
                               Position p = Storage().position;
                               LatLng l = LatLng(p.latitude, p.longitude);
@@ -1777,7 +1774,7 @@ class MapScreenState extends State<MapScreen> {
                                 _controller.moveAndRotate(l, _maxZoom.toDouble(), -p.heading);
                               }
                             },
-                            child: const Text("Center"),
+                            child: Constants.bottomLabel("Center"),
                           )))
                       )
                   )
@@ -1835,14 +1832,8 @@ class MapScreenState extends State<MapScreen> {
                                   Scaffold.of(context).openDrawer();
                                 }
                               },
-                              style: TextButton.styleFrom(
-                                textStyle: const TextStyle(fontSize: Constants.bottomLabelSize),
-                                minimumSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
-                                fixedSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
-                                backgroundColor: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.7),
-                                side: Constants.buttonSide(context),
-                              ),
-                              child: const Text("Menu"),
+                              style: Constants.bottomLabelButtonStyle(context),
+                              child: Constants.bottomLabel("Menu"),
                             ),
                             SettingsMenuButton(
                               tooltip: "Map settings",

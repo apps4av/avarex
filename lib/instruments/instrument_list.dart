@@ -554,6 +554,26 @@ class InstrumentListState extends State<InstrumentList> {
     _refreshAll();
   }
 
+  static List<String> visibleCodes() {
+    final String raw = Storage().settings.getInstrumentVisible();
+    if (raw.trim().isEmpty) {
+      return InstrumentList.instrumentCodes().take(InstrumentList.defaultVisibleCount).toList();
+    }
+    return raw.split(",").where((String c) => c.isNotEmpty).toList();
+  }
+
+  static void setShown(String code, bool show) {
+    final List<String> visible = visibleCodes();
+    if (show && !visible.contains(code)) {
+      visible.add(code);
+    }
+    if (!show) {
+      visible.remove(code);
+    }
+    Storage().settings.setInstrumentVisible(visible.join(","));
+    _refreshAll();
+  }
+
   static void toggle(String code) {
     final InstrumentListState? host = _layoutHost();
     if (host != null) {

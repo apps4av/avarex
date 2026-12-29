@@ -783,14 +783,7 @@ class PlateScreenState extends State<PlateScreen> {
               height: Constants.bottomRowHeight,
               child: Center(
                 child: TextButton(
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.all(5.0),
-                    textStyle: const TextStyle(fontSize: Constants.bottomLabelSize),
-                    minimumSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
-                    fixedSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
-                    backgroundColor: overlayBg,
-                    side: Constants.buttonSide(context),
-                  ),
+                  style: Constants.bottomLabelButtonStyle(context, backgroundColor: overlayBg),
                   onPressed: () {
                     final double currentScale = _transformationController.value.getMaxScaleOnAxis();
                     _transformationController.value = Matrix4.identity()..scaleByDouble(currentScale, currentScale, 1, 1);
@@ -798,7 +791,7 @@ class PlateScreenState extends State<PlateScreen> {
                   onLongPress: () {
                     _transformationController.value = Matrix4.identity();
                   },
-                  child: const Text("Center"),
+                  child: Constants.bottomLabel("Center"),
                 ),
               ),
             ),
@@ -823,17 +816,11 @@ class PlateScreenState extends State<PlateScreen> {
                     customButton: IgnorePointer(
                       child: TextButton(
                         onPressed: () {},
-                        style: TextButton.styleFrom(
-                          textStyle: const TextStyle(fontSize: Constants.bottomLabelSize),
-                          minimumSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
-                          fixedSize: const Size(Constants.bottomButtonWidth, Constants.bottomRowHeight),
-                          backgroundColor: overlayBg,
-                          side: Constants.buttonSide(context),
-                        ),
+                        style: Constants.bottomLabelButtonStyle(context, backgroundColor: overlayBg),
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
-                            const Opacity(opacity: 0, child: Text("Menu")),
+                            Opacity(opacity: 0, child: Constants.bottomLabel("Menu")),
                             Icon(Icons.menu, color: Theme.of(context).colorScheme.primary),
                           ],
                         ),

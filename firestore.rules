@@ -1289,5 +1289,65 @@ service cloud.firestore {
       allow read: if true;
       allow write: if false;
     }
+
+    // =========================================================
+    // Flight Intelligence monthly usage
+    //
+    // Each signed-in user has one document per UTC month at
+    // aiUsage/{uid}/months/{yyyy-MM}. The app adds Gemini token and
+    // Search cost after every Flight Intelligence turn and refuses new
+    // questions once costUsd reaches 5.
+    //
+    // Rules-only limits: a modified client can under-report costUsd.
+    // These rules still keep the ledger private, freeze the month id,
+    // and allow the counters to move only upward.
+    // =========================================================
+
+    function isUsageMonthId(month) {
+      return month.matches('^[0-9]{4}-(0[1-9]|1[0-2])$');
+    }
+
+    function isValidAiUsage() {
+      return request.resource.data.keys().hasOnly([
+          'month', 'costUsd', 'inputTokens', 'outputTokens',
+          'searchQueries', 'updatedAt'
+        ])
+        && request.resource.data.month is string
+        && isUsageMonthId(request.resource.data.month)
+        && request.resource.data.costUsd is number
+        && request.resource.data.costUsd >= 0
+        && request.resource.data.inputTokens is int
+        && request.resource.data.inputTokens >= 0
+        && request.resource.data.outputTokens is int
+        && request.resource.data.outputTokens >= 0
+        && request.resource.data.searchQueries is int
+        && request.resource.data.searchQueries >= 0
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function isAiUsageIncrease() {
+      return request.resource.data.month == resource.data.month
+        && request.resource.data.costUsd >= resource.data.costUsd
+        && request.resource.data.inputTokens >= resource.data.inputTokens
+        && request.resource.data.outputTokens >= resource.data.outputTokens
+        && request.resource.data.searchQueries >= resource.data.searchQueries;
+    }
+
+    match /aiUsage/{uid} {
+      allow read, write: if false;
+
+      match /months/{month} {
+        allow read: if isSelf(uid) && isUsageMonthId(month);
+        allow create: if isSelf(uid)
+          && isUsageMonthId(month)
+          && request.resource.data.month == month
+          && isValidAiUsage();
+        allow update: if isSelf(uid)
+          && isUsageMonthId(month)
+          && isValidAiUsage()
+          && isAiUsageIncrease();
+        allow delete: if false;
+      }
+    }
   }
 }
