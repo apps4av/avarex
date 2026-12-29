@@ -471,14 +471,16 @@ void main() {
           find.textContaining('SANTA BARBARA'),
           timeout: const Duration(seconds: 15),
         );
-        expect(find.text('AIRPORT'), findsWidgets);
+        // Find rows now show type with distance and bearing, such as
+        // "AIRPORT - 18 NM, 101°".
+        expect(find.textContaining('AIRPORT -'), findsWidgets);
 
         // CIFP procedure names are full titles such as "RNAV (GPS) RWY 34".
         await tester.enterText(searchField, 'KBVY.RNAV');
         await settle(tester);
         await waitFor(
           tester,
-          find.text('Procedure'),
+          find.textContaining('Procedure -'),
           timeout: const Duration(seconds: 15),
         );
         expect(find.textContaining('KBVY.RNAV'), findsWidgets);

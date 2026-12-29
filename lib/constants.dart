@@ -37,14 +37,12 @@ class Constants {
   static const Color chartCurrentColor = Colors.green;
   static const Color chartExpiredColor = Colors.red;
 
-  /// Inverts luminance onto a brighter red (keeps alpha); used for the
+  /// Inverts luminance onto the red channel (keeps alpha); used for the
   /// "Night Charts" setting on map tiles and plates. White becomes black,
   /// dark ink becomes bright red, and other colors become shades of red.
-  /// Red is gained so midtones stay readable; a little green lifts peak
-  /// ink without leaving the red range.
   static const ColorFilter invertColorFilter = ColorFilter.matrix(<double>[
-    -0.2126 * 1.45, -0.7152 * 1.45, -0.0722 * 1.45, 0, 255 * 1.45,
-    -0.2126 * 0.12, -0.7152 * 0.12, -0.0722 * 0.12, 0, 255 * 0.12,
+    -0.2126, -0.7152, -0.0722, 0, 255,
+    0, 0, 0, 0, 0,
     0, 0, 0, 0, 0,
     0, 0, 0, 1, 0,
   ]);
