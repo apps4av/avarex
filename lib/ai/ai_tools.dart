@@ -5,6 +5,7 @@ import 'package:avaremp/ai/ai_map_tools.dart';
 import 'package:avaremp/ai/ai_nav_tools.dart';
 import 'package:avaremp/ai/ai_plan_tools.dart';
 import 'package:avaremp/ai/ai_shape_tools.dart';
+import 'package:avaremp/ai/ai_sql.dart';
 import 'package:avaremp/ai/ai_usage_ledger.dart';
 import 'package:avaremp/aircraft/aircraft.dart';
 import 'package:avaremp/aircraft/aircraft_performance.dart';
@@ -501,7 +502,7 @@ class AiTools {
       return <String, Object?>{'error': 'query is required.'};
     }
     try {
-      final List<Destination> matches = await MainDatabaseHelper.db.findDestinations(query);
+      final List<Destination> matches = await MainDatabaseHelper.db.findDestinations(AiSql.literal(query));
       return <String, Object?>{
         'query': query,
         'matches': matches.take(20).map(destinationMap).toList(),
@@ -521,7 +522,7 @@ class AiTools {
       if (resolved == null) {
         return <String, Object?>{'error': 'Airport $identifier was not found.'};
       }
-      final airport = await MainDatabaseHelper.db.findAirport(resolved);
+      final airport = await MainDatabaseHelper.db.findAirport(AiSql.literal(resolved));
       if (airport == null) {
         return <String, Object?>{'error': 'Airport $identifier was not found.'};
       }
@@ -541,14 +542,14 @@ class AiTools {
       if (resolved == null) {
         return <String, Object?>{'error': 'Airport $identifier was not found in AvareX.'};
       }
-      final airport = await MainDatabaseHelper.db.findAirport(resolved);
+      final airport = await MainDatabaseHelper.db.findAirport(AiSql.literal(resolved));
       if (airport == null) {
         return <String, Object?>{'error': 'Airport $identifier was not found in AvareX.'};
       }
       final Map<String, Object?> weather = await stationWeather(resolved);
       List<String> procedures = <String>[];
       try {
-        procedures = await MainDatabaseHelper.db.findProcedures(resolved);
+        procedures = await MainDatabaseHelper.db.findProcedures(AiSql.literal(resolved));
       } catch (_) {}
       List<Map<String, Object?>> pireps = <Map<String, Object?>>[];
       try {
@@ -608,10 +609,10 @@ class AiTools {
     if (id.isEmpty) {
       return null;
     }
-    if (await MainDatabaseHelper.db.findAirport(id) != null) {
+    if (await MainDatabaseHelper.db.findAirport(AiSql.literal(id)) != null) {
       return id;
     }
-    if (id.length == 3 && await MainDatabaseHelper.db.findAirport('K$id') != null) {
+    if (id.length == 3 && await MainDatabaseHelper.db.findAirport(AiSql.literal('K$id')) != null) {
       return 'K$id';
     }
     return null;
@@ -673,7 +674,7 @@ class AiTools {
       if (!names.contains(name)) {
         return <String, Object?>{'error': 'Saved plan $name was not found.', 'plans': names};
       }
-      final PlanRoute route = await UserDatabaseHelper.db.getPlan(name, false);
+      final PlanRoute route = await AiPlanTools.loadSavedPlanRoute(name, false);
       return planMap(route);
     } catch (e) {
       return <String, Object?>{'error': 'Saved plans unavailable: $e'};
@@ -852,11 +853,11 @@ class AiTools {
     }
     final String station = stringArg(args, 'station').toUpperCase();
     if (station.isNotEmpty) {
-      final airport = await MainDatabaseHelper.db.findAirport(station);
+      final airport = await MainDatabaseHelper.db.findAirport(AiSql.literal(station));
       if (airport != null) {
         return airport.coordinate;
       }
-      final List<Destination> matches = await MainDatabaseHelper.db.findDestinations(station, exact: true);
+      final List<Destination> matches = await MainDatabaseHelper.db.findDestinations(AiSql.literal(station), exact: true);
       if (matches.isNotEmpty) {
         return matches.first.coordinate;
       }
@@ -997,7 +998,7 @@ class AiTools {
       }
     } catch (_) {}
     try {
-      final Weather? notam = await Storage().notam.getSync(station).timeout(const Duration(seconds: 8));
+      final Weather? notam = await Storage().notam.getSync(AiSql.literal(station)).timeout(const Duration(seconds: 8));
       if (notam is Notam && notam.text.trim().isNotEmpty) {
         String text = notam.text.trim();
         if (text.length > notamCharLimit) {
@@ -1008,7 +1009,7 @@ class AiTools {
     } catch (_) {}
     try {
       LatLng? coordinate;
-      final airport = await MainDatabaseHelper.db.findAirport(station);
+      final airport = await MainDatabaseHelper.db.findAirport(AiSql.literal(station));
       coordinate = airport?.coordinate;
       if (coordinate == null) {
         final Weather? metar = Storage().metar.get(station);

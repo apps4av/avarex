@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:avaremp/ai/ai_sql.dart';
 import 'package:avaremp/data/main_database_helper.dart';
 import 'package:avaremp/data/user_database_helper.dart';
 import 'package:avaremp/plan/plan_lmfs.dart';
@@ -76,6 +79,52 @@ class AiPlanTools {
         .toList();
   }
 
+  /// Doubles quotes in each route token before concatenated aviation lookups.
+  static String sqlRoute(String route) {
+    return route.split(' ').map(AiSql.literal).join(' ');
+  }
+
+  /// Doubles quotes in each waypoint LocationID before concatenated lookups.
+  static String sqlRouteJson(String routeJson) {
+    final Object? decoded = jsonDecode(routeJson);
+    if (decoded is! List) {
+      return routeJson;
+    }
+    final List<Object?> escaped = <Object?>[];
+    for (final Object? entry in decoded) {
+      if (entry is Map) {
+        final Map<String, Object?> map = Map<String, Object?>.from(entry);
+        final Object? id = map['LocationID'];
+        if (id is String) {
+          map['LocationID'] = AiSql.literal(id);
+        }
+        escaped.add(map);
+      } else {
+        escaped.add(entry);
+      }
+    }
+    return jsonEncode(escaped);
+  }
+
+  /// Loads a saved plan after doubling quotes in stored waypoint identifiers.
+  static Future<PlanRoute> loadSavedPlanRoute(String name, bool reverse) async {
+    final db = await UserDatabaseHelper.db.database;
+    if (db == null) {
+      throw StateError('User database is unavailable.');
+    }
+    final List<Map<String, Object?>> maps = await db.query(
+      'plan',
+      where: 'name = ?',
+      whereArgs: <Object?>[name],
+    );
+    if (maps.isEmpty) {
+      throw StateError('Saved plan $name was not found.');
+    }
+    final String routeJson = maps[0]['route'] as String;
+    final String planName = maps[0]['name'] as String;
+    return PlanRoute.fromJson(sqlRouteJson(routeJson), planName, reverse);
+  }
+
   static Future<Map<String, Object?>> createPlanAsEntered(Map<String, Object?> args) async {
     final String route = stringArg(args, 'route').toUpperCase();
     if (routeTokens(route).isEmpty) {
@@ -84,7 +133,7 @@ class AiPlanTools {
     try {
       final List<String> skipped = await missingTokens(route);
       final String name = planName(args);
-      final PlanRoute created = await PlanRoute.fromLine(name, route);
+      final PlanRoute created = await PlanRoute.fromLine(name, sqlRoute(route));
       if (!created.isNotEmpty) {
         return <String, Object?>{
           'error': 'No waypoints could be created from that route.',
@@ -116,7 +165,7 @@ class AiPlanTools {
       final bool lowAltitudeOnly = boolArg(args, 'lowAltitudeOnly');
       final PlanRoute created = await PlanRoute.fromPreferred(
         name,
-        route,
+        sqlRoute(route),
         altitude.toString(),
         altitude.toString(),
         lowAltitudeOnly: lowAltitudeOnly,
@@ -188,7 +237,7 @@ class AiPlanTools {
         return <String, Object?>{'error': 'Saved plan $name was not found.', 'plans': names};
       }
       final bool reverse = boolArg(args, 'reverse');
-      final PlanRoute loaded = await UserDatabaseHelper.db.getPlan(name, reverse);
+      final PlanRoute loaded = await loadSavedPlanRoute(name, reverse);
       activate(loaded, loaded.toString(), null);
       return <String, Object?>{
         'loaded': true,
@@ -226,7 +275,7 @@ class AiPlanTools {
   static Future<List<String>> missingTokens(String route) async {
     final List<String> missing = <String>[];
     for (final String token in routeTokens(route)) {
-      final destinations = await MainDatabaseHelper.db.findDestinations(token, exact: true);
+      final destinations = await MainDatabaseHelper.db.findDestinations(AiSql.literal(token), exact: true);
       if (destinations.isEmpty) {
         missing.add(token);
       }

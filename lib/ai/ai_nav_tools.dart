@@ -1,3 +1,4 @@
+import 'package:avaremp/ai/ai_sql.dart';
 import 'package:avaremp/ai/ai_tools.dart';
 import 'package:avaremp/data/main_database_helper.dart';
 import 'package:avaremp/data/user_database_helper.dart';
@@ -304,7 +305,7 @@ class AiNavTools {
     Storage().settings.setCurrentPlateAirport(airport);
     Storage().plateAirportChange.value++;
     try {
-      final Destination? destination = await MainDatabaseHelper.db.findAirport(airport);
+      final Destination? destination = await MainDatabaseHelper.db.findAirport(AiSql.literal(airport));
       if (destination != null) {
         await UserDatabaseHelper.db.addRecent(destination);
       }

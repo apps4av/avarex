@@ -2501,11 +2501,18 @@ Notes:
 
 ## AvareX Releases
 
+**1.0.162**
+
+- Ask once before `Flight Intelligence` modifies AvareX data or the active plan.
+- Keep weather, TFR, and NOTAM records read-only for `Flight Intelligence`.
+- Check remaining monthly `Flight Intelligence` use before each Gemini turn.
+- Bug fixes.
+
 **1.0.161**
 
-- Let `Flight Intelligence` read GPS, plan, aircraft, logbook, weather, PIREPs, and airports when a question needs them.
+- Let `Flight Intelligence` read AvareX data when a question needs it, including GPS, plan, aircraft, logbook, weather, PIREPs, and airports.
 - Ask `Flight Intelligence` to create, load, or save a plan, create a GeoJSON shape file, show plates or CSUP, turn on `Weather`, `Radar`, or `VSR`, and read Help as text.
-- Add a $4 monthly `Flight Intelligence` limit. Ask once before modifying AvareX data. Weather records stay read-only.
+- Add a $4 monthly `Flight Intelligence` limit. The screen shows monthly use.
 - Fixed `Center` and `Menu` so the labels stay on one line on `MAP` and `PLATE`.
 
 **1.0.160**
@@ -2538,8 +2545,4 @@ Notes:
 - Change the map altitude slider to weather altitude in feet MSL. `PLAN` cruise altitude stays on the plan. `0 MSL` is zero feet MSL.
 - Fixed Ceiling shading to add each station's field elevation.
 - Fixed winds aloft to use the nearest METAR at the level nearest that airport's elevation.
-
-**1.0.157**
-
-- Fixed an iOS launch crash in release builds.
 

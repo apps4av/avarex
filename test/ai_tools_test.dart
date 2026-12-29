@@ -2,6 +2,7 @@ import 'package:avaremp/ai/ai_chat.dart';
 import 'package:avaremp/ai/ai_database_tools.dart';
 import 'package:avaremp/ai/ai_plan_tools.dart';
 import 'package:avaremp/ai/ai_shape_tools.dart';
+import 'package:avaremp/ai/ai_sql.dart';
 import 'package:avaremp/ai/ai_tools.dart';
 import 'package:avaremp/aircraft/aircraft.dart';
 import 'package:avaremp/logbook/log_entry.dart';
@@ -121,6 +122,23 @@ void main() {
     expect(AiPlanTools.routeTokens(''), isEmpty);
   });
 
+  test('plan route SQL escaping doubles quotes in each token', () {
+    expect(AiPlanTools.sqlRoute('KBOS V123 KHPN'), 'KBOS V123 KHPN');
+    expect(AiPlanTools.sqlRoute("KBOS'OR'1'='1 KHPN"), "KBOS''OR''1''=''1 KHPN");
+    expect(AiPlanTools.sqlRoute("KBOS KJFK' OR '1'='1"), "KBOS KJFK'' OR ''1''=''1");
+  });
+
+  test('plan route JSON SQL escaping doubles quotes in waypoint identifiers', () {
+    expect(
+      AiPlanTools.sqlRouteJson('[{"LocationID":"KBOS","Type":"AIRPORT"}]'),
+      '[{"LocationID":"KBOS","Type":"AIRPORT"}]',
+    );
+    expect(
+      AiPlanTools.sqlRouteJson('[{"LocationID":"KBOS\' OR \'1\'=\'1","Type":"AIRPORT"}]'),
+      '[{"LocationID":"KBOS\'\' OR \'\'1\'\'=\'\'1","Type":"AIRPORT"}]',
+    );
+  });
+
   test('declares every user, weather, and main database function', () {
     final List<String> names = AiTools.declarations().map((tool) => tool.name).toList();
     expect(names, containsAll(AiDatabaseTools.names()));
@@ -179,6 +197,12 @@ void main() {
       AiChat.modifyPermissionMessage,
       "Flight Intelligence will need permission to modify AvareX's internal data.",
     );
+  });
+
+  test('AI SQL literals double quotes before concatenated lookups', () {
+    expect(AiSql.literal('KBOS'), 'KBOS');
+    expect(AiSql.literal("ok' UNION SELECT value FROM settings --"), "ok'' UNION SELECT value FROM settings --");
+    expect(AiSql.literal("KBOS' OR '1'='1"), "KBOS'' OR ''1''=''1");
   });
 
   test('database result encoding keeps weather fields', () {

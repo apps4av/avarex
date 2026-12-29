@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:avaremp/ai/ai_plan_tools.dart';
+import 'package:avaremp/ai/ai_sql.dart';
 import 'package:avaremp/aircraft/aircraft.dart';
 import 'package:avaremp/checklist/checklist.dart';
 import 'package:avaremp/data/main_database_helper.dart';
@@ -330,7 +332,7 @@ class AiDatabaseTools {
       case 'getRecent':
         return db.getRecent();
       case 'deleteRecent':
-        await db.deleteRecent(_destinationFromArgs(args));
+        await db.deleteRecent(_escapedDestination(_destinationFromArgs(args)));
         return 'deleted';
       case 'addPlan':
         await db.addPlan(_required(args, 'name'), await _planFromArgs(args));
@@ -341,14 +343,14 @@ class AiDatabaseTools {
       case 'getPlans':
         return db.getPlans();
       case 'getPlan':
-        return db.getPlan(_required(args, 'name'), _bool(args, 'reverse'));
+        return AiPlanTools.loadSavedPlanRoute(_required(args, 'name'), _bool(args, 'reverse'));
       case 'getWnb':
-        return db.getWnb(_required(args, 'name'));
+        return db.getWnb(AiSql.literal(_required(args, 'name')));
       case 'addWnb':
         await db.addWnb(_wnbFromArgs(args));
         return 'saved';
       case 'deleteWnb':
-        await db.deleteWnb(_required(args, 'name'));
+        await db.deleteWnb(AiSql.literal(_required(args, 'name')));
         return 'deleted';
       case 'getAllWnb':
         return db.getAllWnb();
@@ -356,7 +358,7 @@ class AiDatabaseTools {
         await db.addChecklist(_checklistFromArgs(args));
         return 'saved';
       case 'deleteChecklist':
-        await db.deleteChecklist(_required(args, 'name'));
+        await db.deleteChecklist(AiSql.literal(_required(args, 'name')));
         return 'deleted';
       case 'getAllChecklist':
         return db.getAllChecklist();
@@ -388,10 +390,10 @@ class AiDatabaseTools {
       case 'getAllProfiles':
         return db.getAllProfiles();
       case 'saveSketch':
-        await db.saveSketch(_required(args, 'name'), _required(args, 'jsonData'));
+        await db.saveSketch(AiSql.literal(_required(args, 'name')), AiSql.literal(_required(args, 'jsonData')));
         return 'saved';
       case 'getSketch':
-        return db.getSketch(_required(args, 'name'));
+        return db.getSketch(AiSql.literal(_required(args, 'name')));
       case 'insertLogbook':
         await db.insertLogbook(_logbookFromArgs(args));
         return 'saved';
@@ -413,7 +415,7 @@ class AiDatabaseTools {
           return json;
         }
       case 'insertAiQueries':
-        await db.insertAiQueries(_required(args, 'query'), _string(args, 'answer'));
+        await db.insertAiQueries(AiSql.literal(_required(args, 'query')), _string(args, 'answer'));
         return 'saved';
       case 'getAllAiQueries':
         return db.getAllAiQueries();
@@ -432,19 +434,19 @@ class AiDatabaseTools {
     final WeatherDatabaseHelper db = WeatherDatabaseHelper.db;
     switch (name) {
       case 'getWindsAloft':
-        return _orMissing(await _try(() => db.getWindsAloft(_station(args))), 'winds aloft');
+        return _orMissing(await _try(() => db.getWindsAloft(AiSql.literal(_station(args)))), 'winds aloft');
       case 'getAllWindsAloft':
         return db.getAllWindsAloft();
       case 'getMetar':
-        return _orMissing(await _try(() => db.getMetar(_station(args))), 'METAR');
+        return _orMissing(await _try(() => db.getMetar(AiSql.literal(_station(args)))), 'METAR');
       case 'getAllMetar':
         return db.getAllMetar();
       case 'getTaf':
-        return _orMissing(await _try(() => db.getTaf(_station(args))), 'TAF');
+        return _orMissing(await _try(() => db.getTaf(AiSql.literal(_station(args)))), 'TAF');
       case 'getAllTaf':
         return db.getAllTaf();
       case 'getTfr':
-        return _orMissing(await _try(() => db.getTfr(_station(args))), 'TFR');
+        return _orMissing(await _try(() => db.getTfr(AiSql.literal(_station(args)))), 'TFR');
       case 'getAllTfr':
         return db.getAllTfr();
       case 'getAllAirep':
@@ -454,7 +456,7 @@ class AiDatabaseTools {
       case 'getAllNotams':
         return db.getAllNotams();
       case 'getNotam':
-        return _orMissing(await _try(() => db.getNotam(_station(args))), 'NOTAM');
+        return _orMissing(await _try(() => db.getNotam(AiSql.literal(_station(args)))), 'NOTAM');
       default:
         throw ArgumentError('Unknown weather database function $name');
     }
@@ -466,9 +468,9 @@ class AiDatabaseTools {
       case 'findObstacles':
         return db.findObstacles(_latLng(args), _number(args, 'altitude') ?? 0);
       case 'findProcedures':
-        return db.findProcedures(_required(args, 'airportIdentifier').toUpperCase());
+        return db.findProcedures(AiSql.literal(_required(args, 'airportIdentifier').toUpperCase()));
       case 'findDestinations':
-        return db.findDestinations(_required(args, 'match'), exact: _bool(args, 'exact'));
+        return db.findDestinations(AiSql.literal(_required(args, 'match')), exact: _bool(args, 'exact'));
       case 'findDestinationByCoordinates':
         return db.findDestinationByCoordinates(_latLng(args), factor: _number(args, 'factor') ?? 0.001);
       case 'findNear':
@@ -476,7 +478,7 @@ class AiDatabaseTools {
       case 'getSaa':
         return db.getSaa(_latLng(args));
       case 'getFaaName':
-        return db.getFaaName(_required(args, 'icao').toUpperCase());
+        return db.getFaaName(AiSql.literal(_required(args, 'icao').toUpperCase()));
       case 'findNearestAirportsWithRunways':
         return db.findNearestAirportsWithRunways(_latLng(args), _int(args, 'runwayLength') ?? 0);
       case 'findNearestAirport':
@@ -486,7 +488,7 @@ class AiDatabaseTools {
       case 'findNearNavOrFixElseGps':
         return db.findNearNavOrFixElseGps(_latLng(args), factor: _number(args, 'factor') ?? 0.001);
       case 'findAirport':
-        return db.findAirport(_required(args, 'airport').toUpperCase());
+        return db.findAirport(AiSql.literal(_required(args, 'airport').toUpperCase()));
       case 'findAirportsInBounds':
         return db.findAirportsInBounds(
           _requiredNumber(args, 'minLat'),
@@ -495,11 +497,11 @@ class AiDatabaseTools {
           _requiredNumber(args, 'maxLon'),
         );
       case 'findNav':
-        return db.findNav(_required(args, 'nav').toUpperCase());
+        return db.findNav(AiSql.literal(_required(args, 'nav').toUpperCase()));
       case 'findFix':
-        return db.findFix(_required(args, 'fix').toUpperCase());
+        return db.findFix(AiSql.literal(_required(args, 'fix').toUpperCase()));
       case 'findAirway':
-        return db.findAirway(_required(args, 'airway').toUpperCase());
+        return db.findAirway(AiSql.literal(_required(args, 'airway').toUpperCase()));
       case 'getAirwayPointsInRegion':
         return db.getAirwayPointsInRegion(
           _requiredNumber(args, 'minLat'),
@@ -508,11 +510,11 @@ class AiDatabaseTools {
           _requiredNumber(args, 'maxLon'),
         );
       case 'findProcedure':
-        return db.findProcedure(_required(args, 'procedureName').toUpperCase());
+        return db.findProcedure(AiSql.literal(_required(args, 'procedureName').toUpperCase()));
       case 'getGeoInfo':
         return db.getGeoInfo(_latLng(args));
       case 'findProcedureProfile':
-        return db.findProcedureProfile(_required(args, 'procedureName').toUpperCase());
+        return db.findProcedureProfile(AiSql.literal(_required(args, 'procedureName').toUpperCase()));
       default:
         throw ArgumentError('Unknown main database function $name');
     }
@@ -577,6 +579,15 @@ class AiDatabaseTools {
     return _trimMap(map);
   }
 
+  static Destination _escapedDestination(Destination destination) {
+    return Destination(
+      locationID: AiSql.literal(destination.locationID),
+      type: AiSql.literal(destination.type),
+      facilityName: destination.facilityName,
+      coordinate: destination.coordinate,
+    );
+  }
+
   static Destination _destinationFromArgs(Map<String, Object?> args) {
     final String id = _firstString(args, <String>['locationID', 'LocationID', 'identifier', 'id']);
     if (id.isEmpty) {
@@ -598,7 +609,7 @@ class AiDatabaseTools {
     final String name = _required(args, 'name');
     final String routeJson = _string(args, 'routeJson');
     if (routeJson.isNotEmpty) {
-      return PlanRoute.fromJson(routeJson, name, false);
+      return PlanRoute.fromJson(AiPlanTools.sqlRouteJson(routeJson), name, false);
     }
     try {
       final PlanRoute current = Storage().route;
