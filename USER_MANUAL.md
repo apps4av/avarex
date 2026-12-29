@@ -620,7 +620,7 @@ The action sub-pages are shown inline in the PLAN tab by tapping one of the tab 
 - **Create IFR Route**: build a plan between two airports (enter `DEPART DEST`) using the built-in offline route generator, which produces a waypoint route over all airways — joining near the departure, following the airway network, and leaving near the destination
 - **Create IFR LA Route**: same as above but restricted to low altitude airways
 - **Show IFR ATC Routes**: show recent ATC routes between departure/destination from 1800wxbrief with last departure times
-- Flight Intelligence can run the same Create actions when you ask it to make a plan. The created plan becomes the active plan on `MAP` and `PLAN`. You can also ask it to load or save a plan.
+- Flight Intelligence can run the same Create actions when you ask it to make a plan. The first change asks once: `Flight Intelligence will need permission to modify AvareX's internal data.` Tap **Allow** or **Deny**. After **Allow**, a created or loaded plan becomes the active plan on `MAP` and `PLAN`. You can also ask it to load or save a plan.
 
 ![Plan Actions → Create — type a route string and use one of the create buttons](assets/docs/screenshots/25_plan_actions_create.png)
 
@@ -856,7 +856,7 @@ Document behavior:
 
 - Text: in-app text reader
 - PDF: in-app PDF viewer (if supported)
-- GeoJSON: parsed into map shapes (visible when GeoJSON layer is on). Flight Intelligence can create a `.geojson` file in Documents. Tap that file to load it.
+- GeoJSON: parsed into map shapes (visible when GeoJSON layer is on). Flight Intelligence can create a `.geojson` file in Documents after you allow modifications. Tap that file to load it.
 - KML: opens Track Viewer with 2D map, altitude profile, and 3D terrain view
 - Images: zoomable preview
 - Internet pictures (WPC, SigWx, and others): tap one to open it full screen. Swipe left or right (or use the left and right arrow keys on a computer) to slide to the previous or next picture in the current filter; the app bar shows `n / total`. Pinch to zoom. While a picture is zoomed in, dragging pans it; zoom back out to swipe again.
@@ -1367,15 +1367,16 @@ Capabilities:
 
 - Ask free-form aviation/trip questions (internet required)
 - Question must be 2048 characters or less
-- Each signed-in user has a $4 monthly Flight Intelligence limit. The screen shows monthly use. When the limit is reached, Ask stops until the next month.
+- Each signed-in user has a $4 monthly Flight Intelligence limit. The screen shows monthly use. When the limit is reached, Ask stops until the next month. The app also checks remaining use before each Gemini turn.
 
-Flight Intelligence lets Gemini request AvareX data when a question needs it. Tools can read GPS, destination, the active flight plan, saved aircraft and performance, logbook entries, METAR/TAF/NOTAM and winds, PIREPs stored in AvareX, nearby airports, airport details, checklists, weight and balance, TFRs, and AIRMET/SIGMET products. Ask for PIREPs near an airport or within a radius, such as 100 miles of KBOS, and Gemini reads the reports already downloaded in AvareX. Ask about an airport, such as everything about KBVY, and Gemini reads the aviation database, weather, NOTAMs, procedures, and nearby PIREPs stored in AvareX. Gemini can also call any function on the user database, weather database, and main database, including logbook, aircraft, plans, settings, METARs, TAFs, NOTAMs, TFRs, airports, navaids, fixes, airways, and procedures. Ask Gemini to create a plan as entered, create an IFR or IFR LA route, show IFR ATC routes, or load and save a plan. A created or loaded plan becomes the active plan on `MAP` and `PLAN`. Ask Gemini to create a GeoJSON shape file of points, polygons, or circles. The file is saved in `Documents`. Open `MAP → Menu → Documents`, tap the file, and turn on the `GeoJSON` map layer. Ask Gemini to show plates for an airport, and it opens that airport on the `PLATE` tab. Ask it to show Chart Supplement or CSUP, and it opens that airport on the `CSUP` tab. Ask how to use AvareX, and Gemini reads the Help manual as text. Pictures in the manual are omitted. Ask Gemini to turn on the `Weather` layer, turn on `Radar`, or add the `VSR` instrument, and it changes the map. Gemini can search the public web with Google Search grounding only for current information the app does not have. Gemini uses that data to recommend altitudes, alternates, fuel, weather, and procedures. When a search is used, sources are listed under the answer. Database records change only when you ask Gemini to add, update, or delete something.
+Flight Intelligence lets Gemini request AvareX data when a question needs it. Tools can read GPS, destination, the active flight plan, saved aircraft and performance, logbook entries, METAR/TAF/NOTAM and winds, PIREPs stored in AvareX, nearby airports, airport details, checklists, weight and balance, TFRs, and AIRMET/SIGMET products. Ask for PIREPs near an airport or within a radius, such as 100 miles of KBOS, and Gemini reads the reports already downloaded in AvareX. Ask about an airport, such as everything about KBVY, and Gemini reads the aviation database, weather, NOTAMs, procedures, and nearby PIREPs stored in AvareX. Gemini can read the user database, weather database, and main database, including logbook, aircraft, plans, settings, METARs, TAFs, NOTAMs, TFRs, airports, navaids, fixes, airways, and procedures. Weather, TFR, and NOTAM records stay read-only; AvareX downloads update them. Ask Gemini to create a plan as entered, create an IFR or IFR LA route, show IFR ATC routes, or load and save a plan. The first change asks once for permission to modify AvareX internal data. After you allow it, a created or loaded plan becomes the active plan on `MAP` and `PLAN`. Ask Gemini to create a GeoJSON shape file of points, polygons, or circles. After permission is granted, the file is saved in `Documents`. Open `MAP → Menu → Documents`, tap the file, and turn on the `GeoJSON` map layer. Ask Gemini to show plates for an airport, and it opens that airport on the `PLATE` tab. Ask it to show Chart Supplement or CSUP, and it opens that airport on the `CSUP` tab. Ask how to use AvareX, and Gemini reads the Help manual as text. Pictures in the manual are omitted. Ask Gemini to turn on the `Weather` layer, turn on `Radar`, or add the `VSR` instrument, and it changes the map. Gemini can search the public web with Google Search grounding only for current information the app does not have. Gemini uses that data to recommend altitudes, alternates, fuel, weather, and procedures. When a search is used, sources are listed under the answer. Database records change only when you ask Gemini to add, update, or delete something, and only after you allow Flight Intelligence to modify AvareX internal data.
 
 **Query/answer workflow**:
 - Type question in text box
 - Tap **Ask** to submit
 - Response appears in text box with disclaimer
-- Monthly use is shown under the disclaimer. Ask is blocked after $4 of use in the current month.
+- Monthly use is shown under the disclaimer. Ask is blocked after $4 of use in the current month. Remaining use is also checked before each Gemini turn.
+- The first change to saved data, the active plan, or a shape file shows: `Flight Intelligence will need permission to modify AvareX's internal data.` Tap **Allow** or **Deny**. After **Allow**, later changes in that Flight Intelligence visit do not ask again.
 - History drawer (clock icon): view previous questions/answers, choose question, show answer, delete history item
 - **Clear (X)** button clears text box
 - **NOTAM translate**: on the destination popup `NOTAM` tab, press the **Plain English** button on a NOTAM to open this screen with a plain-English translation question for that NOTAM
@@ -1981,7 +1982,7 @@ A KML file is a flight track. Track Viewer draws it on a map, as an altitude pro
 2. Tap **Import** and select a `.geojson` file.
 3. Open `MAP` and set `GeoJSON` layer opacity > 0.
 4. Imported polygons/markers now draw on the map.
-5. You can also ask `Flight Intelligence` to create a GeoJSON shape file. The file is saved in `Documents`. Tap it, then turn on the `GeoJSON` layer.
+5. You can also ask `Flight Intelligence` to create a GeoJSON shape file. Allow modifications if asked, then the file is saved in `Documents`. Tap it, then turn on the `GeoJSON` layer.
 
 ### UC-12: Send your plan to, or get a plan from, an Avidyne IFD over Wi-Fi
 
@@ -2434,8 +2435,8 @@ If the IFD has an ADS-B receiver, AvareX also picks up its **Capstone** ADS-B tr
 - Current Pro AI workflows are targeted for iOS/Android only.
 - Access from `MAP → Menu → Internet → Flight Intelligence` or the map account icon (opens Flight Intelligence when signed in, or Account sign-in if not).
 - Uses Gemini 3.8 Flash with function calls into AvareX data and Google Search grounding.
-- Flight Intelligence lets Gemini request current app data (plan, aircraft, logbook, GPS, weather, NOTAMs, PIREPs, and related records) when a question needs it, create, load, and save flight plans, create GeoJSON shape files in Documents, open plates on the `PLATE` tab, open Chart Supplement on the `CSUP` tab, turn map layers, weather products, and instruments on or off, read the Help manual as text without pictures, call any function on the user, weather, and main databases, and search the public web only for information AvareX does not store.
-- Each signed-in user has a $4 monthly Flight Intelligence limit. Ask stops when that month's use reaches $4.
+- Flight Intelligence lets Gemini request current app data (plan, aircraft, logbook, GPS, weather, NOTAMs, PIREPs, and related records) when a question needs it, create, load, and save flight plans, create GeoJSON shape files in Documents, open plates on the `PLATE` tab, open Chart Supplement on the `CSUP` tab, turn map layers, weather products, and instruments on or off, read the Help manual as text without pictures, read the user, weather, and main databases, and search the public web only for information AvareX does not store. The first change to saved data or the active plan asks once for permission to modify AvareX internal data. Weather records stay read-only.
+- Each signed-in user has a $4 monthly Flight Intelligence limit. Ask stops when that month's use reaches $4. Remaining use is checked before each Gemini turn.
 - Source threads:
   - AI feature thread:  
     `https://groups.google.com/g/apps4av-forum/c/wWZUn6TNG1w`
@@ -2502,9 +2503,9 @@ Notes:
 
 **1.0.161**
 
-- Let `Flight Intelligence` read AvareX data when a question needs it, including GPS, plan, aircraft, logbook, weather, PIREPs, and airports.
+- Let `Flight Intelligence` read GPS, plan, aircraft, logbook, weather, PIREPs, and airports when a question needs them.
 - Ask `Flight Intelligence` to create, load, or save a plan, create a GeoJSON shape file, show plates or CSUP, turn on `Weather`, `Radar`, or `VSR`, and read Help as text.
-- Add a $4 monthly `Flight Intelligence` limit. The screen shows monthly use.
+- Add a $4 monthly `Flight Intelligence` limit. Ask once before modifying AvareX data. Weather records stay read-only.
 - Fixed `Center` and `Menu` so the labels stay on one line on `MAP` and `PLATE`.
 
 **1.0.160**

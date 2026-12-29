@@ -1,3 +1,4 @@
+import 'package:avaremp/ai/ai_chat.dart';
 import 'package:avaremp/ai/ai_database_tools.dart';
 import 'package:avaremp/ai/ai_plan_tools.dart';
 import 'package:avaremp/ai/ai_shape_tools.dart';
@@ -148,8 +149,36 @@ void main() {
       'findNearestAirport',
     ]));
     expect(AiDatabaseTools.functions.where((fn) => fn.database == 'user').length, 37);
-    expect(AiDatabaseTools.functions.where((fn) => fn.database == 'weather').length, 28);
+    expect(AiDatabaseTools.functions.where((fn) => fn.database == 'weather').length, 12);
     expect(AiDatabaseTools.functions.where((fn) => fn.database == 'main').length, 20);
+    expect(AiDatabaseTools.names(), isNot(contains('addMetar')));
+    expect(AiDatabaseTools.names(), isNot(contains('deleteTfr')));
+    expect(AiDatabaseTools.names(), isNot(contains('addNotam')));
+  });
+
+  test('weather database writes are refused', () async {
+    final Map<String, Object?> result = await AiDatabaseTools.call(
+      'weather',
+      'addMetar',
+      <String, Object?>{'weatherJson': '{"station":"KBOS"}'},
+    );
+    expect(result['error'], contains('AvareX downloads'));
+  });
+
+  test('mutating tools require one modify permission', () {
+    expect(AiChat.requiresConfirmation('deleteLogbook'), isTrue);
+    expect(AiChat.requiresConfirmation('insertSetting'), isTrue);
+    expect(AiChat.requiresConfirmation('create_plan_as_entered'), isTrue);
+    expect(AiChat.requiresConfirmation('load_saved_plan'), isTrue);
+    expect(AiChat.requiresConfirmation('save_active_plan'), isTrue);
+    expect(AiChat.requiresConfirmation('create_shape_file'), isTrue);
+    expect(AiChat.requiresConfirmation('getMetar'), isFalse);
+    expect(AiChat.requiresConfirmation('set_map_layer'), isFalse);
+    expect(AiChat.requiresConfirmation('show_plates'), isFalse);
+    expect(
+      AiChat.modifyPermissionMessage,
+      "Flight Intelligence will need permission to modify AvareX's internal data.",
+    );
   });
 
   test('database result encoding keeps weather fields', () {

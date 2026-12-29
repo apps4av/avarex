@@ -86,34 +86,18 @@ class AiDatabaseTools {
     AiDbFunction(database: 'user', name: 'insertAiQueries', description: 'Save a Flight Intelligence question and answer.', parameters: <String>['query'], optionalParameters: <String>['answer'], writes: true),
     AiDbFunction(database: 'user', name: 'getAllAiQueries', description: 'Get saved Flight Intelligence questions and answers.'),
     AiDbFunction(database: 'user', name: 'deleteAiQuery', description: 'Delete a saved Flight Intelligence question by id.', parameters: <String>['id'], writes: true),
-    AiDbFunction(database: 'weather', name: 'addWindsAloft', description: 'Insert one winds-aloft record.', parameters: <String>['weatherJson'], writes: true),
-    AiDbFunction(database: 'weather', name: 'addWindsAlofts', description: 'Replace winds-aloft records from a JSON array.', parameters: <String>['weatherJson'], writes: true),
     AiDbFunction(database: 'weather', name: 'getWindsAloft', description: 'Get winds aloft for a station.', parameters: <String>['station']),
     AiDbFunction(database: 'weather', name: 'getAllWindsAloft', description: 'Get all stored winds-aloft records.'),
-    AiDbFunction(database: 'weather', name: 'deleteWindsAloft', description: 'Delete winds aloft for a station.', parameters: <String>['station'], writes: true),
-    AiDbFunction(database: 'weather', name: 'addMetar', description: 'Insert one METAR record.', parameters: <String>['weatherJson'], writes: true),
-    AiDbFunction(database: 'weather', name: 'addMetars', description: 'Replace METAR records from a JSON array.', parameters: <String>['weatherJson'], writes: true),
     AiDbFunction(database: 'weather', name: 'getMetar', description: 'Get the stored METAR for a station.', parameters: <String>['station']),
     AiDbFunction(database: 'weather', name: 'getAllMetar', description: 'Get all stored METARs.'),
-    AiDbFunction(database: 'weather', name: 'deleteMetar', description: 'Delete the stored METAR for a station.', parameters: <String>['station'], writes: true),
-    AiDbFunction(database: 'weather', name: 'addTaf', description: 'Insert one TAF record.', parameters: <String>['weatherJson'], writes: true),
-    AiDbFunction(database: 'weather', name: 'addTafs', description: 'Replace TAF records from a JSON array.', parameters: <String>['weatherJson'], writes: true),
     AiDbFunction(database: 'weather', name: 'getTaf', description: 'Get the stored TAF for a station.', parameters: <String>['station']),
     AiDbFunction(database: 'weather', name: 'getAllTaf', description: 'Get all stored TAFs.'),
-    AiDbFunction(database: 'weather', name: 'deleteTaf', description: 'Delete the stored TAF for a station.', parameters: <String>['station'], writes: true),
-    AiDbFunction(database: 'weather', name: 'addTfr', description: 'Insert one TFR record.', parameters: <String>['weatherJson'], writes: true),
-    AiDbFunction(database: 'weather', name: 'addTfrs', description: 'Replace TFR records from a JSON array.', parameters: <String>['weatherJson'], writes: true),
     AiDbFunction(database: 'weather', name: 'getTfr', description: 'Get one stored TFR by station or id.', parameters: <String>['station']),
     AiDbFunction(database: 'weather', name: 'getAllTfr', description: 'Get all stored TFRs.'),
-    AiDbFunction(database: 'weather', name: 'deleteTfr', description: 'Delete a stored TFR.', parameters: <String>['station'], writes: true),
     AiDbFunction(database: 'weather', name: 'getAllAirep', description: 'Get all stored PIREPs/AIREPs. Prefer get_pireps when the pilot asks for reports near a place or within a radius.'),
-    AiDbFunction(database: 'weather', name: 'addAireps', description: 'Replace AIREP records from a JSON array.', parameters: <String>['weatherJson'], writes: true),
-    AiDbFunction(database: 'weather', name: 'addAirep', description: 'Insert one AIREP record.', parameters: <String>['weatherJson'], writes: true),
     AiDbFunction(database: 'weather', name: 'getAllAirSigmet', description: 'Get all stored AIRMET/SIGMET records.'),
-    AiDbFunction(database: 'weather', name: 'addAirSigmets', description: 'Replace AIRMET/SIGMET records from a JSON array.', parameters: <String>['weatherJson'], writes: true),
     AiDbFunction(database: 'weather', name: 'getAllNotams', description: 'Get all stored NOTAMs.'),
     AiDbFunction(database: 'weather', name: 'getNotam', description: 'Get stored NOTAMs for a station.', parameters: <String>['station']),
-    AiDbFunction(database: 'weather', name: 'addNotam', description: 'Insert one NOTAM record.', parameters: <String>['weatherJson'], writes: true),
     AiDbFunction(database: 'main', name: 'findObstacles', description: 'Find obstacles near a point above an altitude.', parameters: <String>['latitude', 'longitude', 'altitude']),
     AiDbFunction(database: 'main', name: 'findProcedures', description: 'List procedures for an airport.', parameters: <String>['airportIdentifier']),
     AiDbFunction(database: 'main', name: 'findDestinations', description: 'Search airports, navaids, fixes, airways, and procedures.', parameters: <String>['match'], optionalParameters: <String>['exact']),
@@ -140,6 +124,19 @@ class AiDatabaseTools {
     return functions.map((AiDbFunction fn) => fn.name).toList();
   }
 
+  static bool isWrite(String name) {
+    for (final AiDbFunction fn in functions) {
+      if (fn.name == name) {
+        return fn.writes;
+      }
+    }
+    return false;
+  }
+
+  static bool isWeatherWrite(String name) {
+    return name.startsWith('add') || name.startsWith('delete');
+  }
+
   static List<AutoFunctionDeclaration> declarations() {
     return functions.map((AiDbFunction fn) {
       final Map<String, Schema> parameters = <String, Schema>{};
@@ -161,6 +158,13 @@ class AiDatabaseTools {
     String name,
     Map<String, Object?> args,
   ) async {
+    if (database == 'weather' && isWeatherWrite(name)) {
+      return <String, Object?>{
+        'database': database,
+        'function': name,
+        'error': 'Weather, TFR, and NOTAM records can only be updated by AvareX downloads.',
+      };
+    }
     try {
       final Object? result = await _invoke(database, name, args);
       return <String, Object?>{
@@ -422,80 +426,35 @@ class AiDatabaseTools {
   }
 
   static Future<Object?> _invokeWeather(String name, Map<String, Object?> args) async {
+    if (isWeatherWrite(name)) {
+      throw UnsupportedError('Weather, TFR, and NOTAM records can only be updated by AvareX downloads.');
+    }
     final WeatherDatabaseHelper db = WeatherDatabaseHelper.db;
     switch (name) {
-      case 'addWindsAloft':
-        await db.addWindsAloft(_windsFromJson(_required(args, 'weatherJson')));
-        return 'saved';
-      case 'addWindsAlofts':
-        await db.addWindsAlofts(_jsonList(_required(args, 'weatherJson')).map(_windsFromMap).toList());
-        return 'saved';
       case 'getWindsAloft':
         return _orMissing(await _try(() => db.getWindsAloft(_station(args))), 'winds aloft');
       case 'getAllWindsAloft':
         return db.getAllWindsAloft();
-      case 'deleteWindsAloft':
-        await db.deleteWindsAloft(_station(args));
-        return 'deleted';
-      case 'addMetar':
-        await db.addMetar(_metarFromJson(_required(args, 'weatherJson')));
-        return 'saved';
-      case 'addMetars':
-        await db.addMetars(_jsonList(_required(args, 'weatherJson')).map(_metarFromMap).toList());
-        return 'saved';
       case 'getMetar':
         return _orMissing(await _try(() => db.getMetar(_station(args))), 'METAR');
       case 'getAllMetar':
         return db.getAllMetar();
-      case 'deleteMetar':
-        await db.deleteMetar(_station(args));
-        return 'deleted';
-      case 'addTaf':
-        await db.addTaf(_tafFromJson(_required(args, 'weatherJson')));
-        return 'saved';
-      case 'addTafs':
-        await db.addTafs(_jsonList(_required(args, 'weatherJson')).map(_tafFromMap).toList());
-        return 'saved';
       case 'getTaf':
         return _orMissing(await _try(() => db.getTaf(_station(args))), 'TAF');
       case 'getAllTaf':
         return db.getAllTaf();
-      case 'deleteTaf':
-        await db.deleteTaf(_station(args));
-        return 'deleted';
-      case 'addTfr':
-        await db.addTfr(_tfrFromJson(_required(args, 'weatherJson')));
-        return 'saved';
-      case 'addTfrs':
-        await db.addTfrs(_jsonList(_required(args, 'weatherJson')).map(_tfrFromMap).toList());
-        return 'saved';
       case 'getTfr':
         return _orMissing(await _try(() => db.getTfr(_station(args))), 'TFR');
       case 'getAllTfr':
         return db.getAllTfr();
-      case 'deleteTfr':
-        await db.deleteTfr(_station(args));
-        return 'deleted';
       case 'getAllAirep':
         return db.getAllAirep();
-      case 'addAireps':
-        await db.addAireps(_jsonList(_required(args, 'weatherJson')).map(_airepFromMap).toList());
-        return 'saved';
-      case 'addAirep':
-        await db.addAirep(_airepFromJson(_required(args, 'weatherJson')));
-        return 'saved';
       case 'getAllAirSigmet':
         return db.getAllAirSigmet();
-      case 'addAirSigmets':
-        await db.addAirSigmets(_jsonList(_required(args, 'weatherJson')).map(_airSigmetFromMap).toList());
-        return 'saved';
       case 'getAllNotams':
         return db.getAllNotams();
       case 'getNotam':
         return _orMissing(await _try(() => db.getNotam(_station(args))), 'NOTAM');
-      case 'addNotam':
-        await db.addNotam(_notamFromJson(_required(args, 'weatherJson')));
-        return 'saved';
       default:
         throw ArgumentError('Unknown weather database function $name');
     }
@@ -681,99 +640,6 @@ class AiDatabaseTools {
     return LogEntry.fromMap(map);
   }
 
-  static WindsAloft _windsFromJson(String json) => _windsFromMap(_jsonMap(json));
-  static Metar _metarFromJson(String json) => _metarFromMap(_jsonMap(json));
-  static Taf _tafFromJson(String json) => _tafFromMap(_jsonMap(json));
-  static Tfr _tfrFromJson(String json) => _tfrFromMap(_jsonMap(json));
-  static Airep _airepFromJson(String json) => _airepFromMap(_jsonMap(json));
-  static Notam _notamFromJson(String json) => _notamFromMap(_jsonMap(json));
-
-  static WindsAloft _windsFromMap(Map<String, dynamic> map) {
-    _fillWeatherDefaults(map);
-    map['w0k'] ??= WindsAloft.windZero;
-    map['w3k'] ??= WindsAloft.windZero;
-    map['w6k'] ??= WindsAloft.windZero;
-    map['w9k'] ??= WindsAloft.windZero;
-    map['w12k'] ??= WindsAloft.windZero;
-    map['w18k'] ??= WindsAloft.windZero;
-    map['w24k'] ??= WindsAloft.windZero;
-    map['w30k'] ??= WindsAloft.windZero;
-    map['w34k'] ??= WindsAloft.windZero;
-    map['w39k'] ??= WindsAloft.windZero;
-    return WindsAloft.fromMap(map);
-  }
-
-  static Metar _metarFromMap(Map<String, dynamic> map) {
-    _fillWeatherDefaults(map);
-    map['raw'] ??= map['text'] ?? '';
-    map['category'] ??= '';
-    map['ARPLatitude'] ??= map['latitude'] ?? 0.0;
-    map['ARPLongitude'] ??= map['longitude'] ?? 0.0;
-    return Metar.fromMap(map);
-  }
-
-  static Taf _tafFromMap(Map<String, dynamic> map) {
-    _fillWeatherDefaults(map);
-    map['raw'] ??= map['text'] ?? '';
-    map['ARPLatitude'] ??= map['latitude'] ?? 0.0;
-    map['ARPLongitude'] ??= map['longitude'] ?? 0.0;
-    return Taf.fromMap(map);
-  }
-
-  static Notam _notamFromMap(Map<String, dynamic> map) {
-    _fillWeatherDefaults(map);
-    map['raw'] ??= map['text'] ?? '';
-    return Notam.fromMap(map);
-  }
-
-  static Tfr _tfrFromMap(Map<String, dynamic> map) {
-    _fillWeatherDefaults(map);
-    map['coordinates'] ??= '[]';
-    if (map['coordinates'] is List) {
-      map['coordinates'] = jsonEncode(map['coordinates']);
-    }
-    map['upperAltitude'] ??= '';
-    map['lowerAltitude'] ??= '';
-    map['msEffective'] ??= DateTime.now().toUtc().millisecondsSinceEpoch;
-    map['msExpires'] ??= DateTime.now().toUtc().add(const Duration(hours: 1)).millisecondsSinceEpoch;
-    map['labelCoordinate'] ??= 0;
-    return Tfr.fromMap(map);
-  }
-
-  static Airep _airepFromMap(Map<String, dynamic> map) {
-    _fillWeatherDefaults(map);
-    map['raw'] ??= map['text'] ?? '';
-    map['coordinates'] ??= jsonEncode(<double>[
-      (map['latitude'] as num?)?.toDouble() ?? 0,
-      (map['longitude'] as num?)?.toDouble() ?? 0,
-    ]);
-    if (map['coordinates'] is List) {
-      map['coordinates'] = jsonEncode(map['coordinates']);
-    }
-    return Airep.fromMap(map);
-  }
-
-  static AirSigmet _airSigmetFromMap(Map<String, dynamic> map) {
-    _fillWeatherDefaults(map);
-    map['raw'] ??= map['text'] ?? '';
-    map['coordinates'] ??= '[]';
-    if (map['coordinates'] is List) {
-      map['coordinates'] = jsonEncode(map['coordinates']);
-    }
-    map['hazard'] ??= '';
-    map['severity'] ??= '';
-    map['type'] ??= '';
-    return AirSigmet.fromMap(map);
-  }
-
-  static void _fillWeatherDefaults(Map<String, dynamic> map) {
-    final int now = DateTime.now().toUtc().millisecondsSinceEpoch;
-    map['station'] = (map['station'] ?? '').toString().toUpperCase();
-    map['utcMs'] ??= now + const Duration(hours: 1).inMilliseconds;
-    map['receivedMs'] ??= now;
-    map['source'] ??= Weather.sourceInternet;
-  }
-
   static Future<T?> _try<T>(Future<T?> Function() run) async {
     try {
       return await run();
@@ -888,14 +754,6 @@ class AiDatabaseTools {
       return Map<String, dynamic>.from(decoded);
     }
     throw ArgumentError('Expected a JSON object.');
-  }
-
-  static List<Map<String, dynamic>> _jsonList(String json) {
-    final Object? decoded = jsonDecode(json);
-    if (decoded is List) {
-      return decoded.whereType<Map>().map((Map item) => Map<String, dynamic>.from(item)).toList();
-    }
-    throw ArgumentError('Expected a JSON array.');
   }
 
   static List<String> _stringList(Map<String, Object?> args, String key) {

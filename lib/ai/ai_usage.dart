@@ -3,6 +3,9 @@ import 'package:firebase_ai/firebase_ai.dart' hide LatLng;
 /// Token prices and monthly-cap math for Flight Intelligence.
 class AiUsage {
   static const double monthlyCapUsd = 4.0;
+  // Last in-flight turns may push recorded spend over the cap. Rules allow
+  // that overage up to this ceiling, then refuse further ledger writes.
+  static const double maxRecordedUsd = 8.0;
   static const double searchQueryUsd = 0.014;
   static const double missingUsageFloorUsd = 0.05;
 

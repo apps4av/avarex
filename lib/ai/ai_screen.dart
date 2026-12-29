@@ -34,6 +34,7 @@ class AiScreenState extends State<AiScreen> {
   bool _isLoading = true;
   double _spentUsd = 0;
   String? _usageError;
+  bool? _modifyAllowed;
 
   @override
   void initState() {
@@ -98,7 +99,38 @@ class AiScreenState extends State<AiScreen> {
           return AiUsage.capReachedMessage();
         }
         AiTools.resetGrounding();
-        ret = await AiChat.ask(_model, myQuery);
+        ret = await AiChat.ask(
+          _model,
+          myQuery,
+          confirmChange: () async {
+            if (_modifyAllowed != null) {
+              return _modifyAllowed!;
+            }
+            if (!mounted) {
+              return false;
+            }
+            final bool? allowed = await showDialog<bool>(
+              context: context,
+              builder: (BuildContext dialogContext) {
+                return AlertDialog(
+                  content: const Text(AiChat.modifyPermissionMessage),
+                  actions: <Widget>[
+                    TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(false),
+                      child: const Text('Deny'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(true),
+                      child: const Text('Allow'),
+                    ),
+                  ],
+                );
+              },
+            );
+            _modifyAllowed = allowed == true;
+            return _modifyAllowed!;
+          },
+        );
       }
       catch(e) {
         ret = e.toString();
@@ -252,7 +284,7 @@ class AiScreenState extends State<AiScreen> {
           Tooltip(
             showDuration: const Duration(seconds: 30),
             triggerMode: TooltipTriggerMode.tap,
-            message: "Ask AvareX anything about flying (Internet required).\n\nFlight Intelligence lets Gemini request app data when needed, including GPS, destination, flight plan, aircraft, logbook, weather, PIREPs, airports, checklists, and weight and balance. Gemini can create, load, and save flight plans, create GeoJSON shape files in Documents, open plates on the PLATE tab, open Chart Supplement on the CSUP tab, turn map layers, weather products, and instruments on or off, read the Help manual as text, call any function on the user, weather, and main databases, and use Google Search only for information AvareX does not store. Airport questions use the aviation database, weather, and NOTAMs. Each signed-in user has a \$4 monthly limit.\n\nTap history icon for previous questions.",
+            message: "Ask AvareX anything about flying (Internet required).\n\nFlight Intelligence lets Gemini request app data when needed, including GPS, destination, flight plan, aircraft, logbook, weather, PIREPs, airports, checklists, and weight and balance. Gemini can create, load, and save flight plans, create GeoJSON shape files in Documents, open plates on the PLATE tab, open Chart Supplement on the CSUP tab, turn map layers, weather products, and instruments on or off, read the Help manual as text, read the user, weather, and main databases, and use Google Search only for information AvareX does not store. The first change to saved data or the active plan asks once for permission to modify AvareX internal data. Weather records stay read-only. Airport questions use the aviation database, weather, and NOTAMs. Each signed-in user has a \$4 monthly limit.\n\nTap history icon for previous questions.",
             child: const Padding(
               padding: EdgeInsets.symmetric(horizontal: 8),
               child: Icon(Icons.help_outline),

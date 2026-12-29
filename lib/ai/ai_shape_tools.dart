@@ -15,7 +15,7 @@ class AiShapeTools {
       AutoFunctionDeclaration(
         name: 'create_shape_file',
         description:
-            'Create a GeoJSON shape file in Documents. The pilot can load it from MAP Menu Documents. Pass shapesJson as a JSON array of point, polygon, or circle shapes, or pass a full GeoJSON FeatureCollection in geoJson.',
+            'Create a GeoJSON shape file in Documents after the pilot allows modifications. The pilot can load it from MAP Menu Documents. Pass shapesJson as a JSON array of point, polygon, or circle shapes, or pass a full GeoJSON FeatureCollection in geoJson.',
         parameters: <String, Schema>{
           'name': Schema.string(description: 'File name, with or without .geojson.'),
           'shapesJson': Schema.string(

@@ -12,7 +12,7 @@ class AiPlanTools {
       AutoFunctionDeclaration(
         name: 'create_plan_as_entered',
         description:
-            'Create a flight plan from a space-separated route, the same as PLAN Create As Entered, and load it as the active plan. Example route: KBOS V123 KHPN.',
+            'Create a flight plan from a space-separated route, the same as PLAN Create As Entered, and load it as the active plan after the pilot allows modifications. Example route: KBOS V123 KHPN.',
         parameters: <String, Schema>{
           'route': Schema.string(description: 'Space-separated waypoints, airways, or procedures.'),
           'name': Schema.string(description: 'Optional plan name. Default New Plan.'),
@@ -24,7 +24,7 @@ class AiPlanTools {
       AutoFunctionDeclaration(
         name: 'create_ifr_route',
         description:
-            'Create an IFR plan between two airports with the offline airway generator, the same as PLAN Create IFR Route, and load it as the active plan. Set lowAltitudeOnly true for Create IFR LA Route.',
+            'Create an IFR plan between two airports with the offline airway generator, the same as PLAN Create IFR Route, and load it as the active plan after the pilot allows modifications. Set lowAltitudeOnly true for Create IFR LA Route.',
         parameters: <String, Schema>{
           'departure': Schema.string(description: 'Departure airport, for example KBOS.'),
           'destination': Schema.string(description: 'Destination airport, for example KJFK.'),
@@ -47,7 +47,7 @@ class AiPlanTools {
       ),
       AutoFunctionDeclaration(
         name: 'load_saved_plan',
-        description: 'Load a saved flight plan as the active plan. Set reverse true to load it reversed.',
+        description: 'Load a saved flight plan as the active plan after the pilot allows modifications. Set reverse true to load it reversed.',
         parameters: <String, Schema>{
           'name': Schema.string(description: 'Saved plan name.'),
           'reverse': Schema.boolean(description: 'True to load the plan in reverse order.'),
@@ -57,7 +57,7 @@ class AiPlanTools {
       ),
       AutoFunctionDeclaration(
         name: 'save_active_plan',
-        description: 'Save the active flight plan under a name, the same as PLAN Load & Save.',
+        description: 'Save the active flight plan under a name after the pilot allows modifications, the same as PLAN Load & Save.',
         parameters: <String, Schema>{
           'name': Schema.string(description: 'Optional plan name. Defaults to the active plan name.'),
         },

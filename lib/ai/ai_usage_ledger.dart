@@ -43,9 +43,13 @@ class AiUsageLedger {
     await _db.runTransaction((Transaction tx) async {
       final DocumentSnapshot<Map<String, dynamic>> snap = await tx.get(ref);
       final AiUsageSnapshot current = _fromSnap(month, snap);
+      if (current.costUsd >= AiUsage.maxRecordedUsd) {
+        return;
+      }
+      final double nextCost = current.costUsd + delta.costUsd;
       tx.set(ref, <String, Object?>{
         'month': month,
-        'costUsd': current.costUsd + delta.costUsd,
+        'costUsd': nextCost > AiUsage.maxRecordedUsd ? AiUsage.maxRecordedUsd : nextCost,
         'inputTokens': current.inputTokens + delta.inputTokens,
         'outputTokens': current.outputTokens + delta.outputTokens,
         'searchQueries': current.searchQueries + delta.searchQueries,

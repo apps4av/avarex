@@ -1296,11 +1296,13 @@ service cloud.firestore {
     // Each signed-in user has one document per UTC month at
     // aiUsage/{uid}/months/{yyyy-MM}. The app adds Gemini token and
     // Search cost after every Flight Intelligence turn and refuses new
-    // questions once costUsd reaches 5.
+    // questions once costUsd reaches 4.
     //
     // Rules-only limits: a modified client can under-report costUsd.
     // These rules still keep the ledger private, freeze the month id,
-    // and allow the counters to move only upward.
+    // allow the counters to move only upward, and refuse a recorded
+    // costUsd above 8 so in-flight turns can finish without leaving
+    // the ledger unbounded.
     // =========================================================
 
     function isUsageMonthId(month) {
@@ -1316,6 +1318,7 @@ service cloud.firestore {
         && isUsageMonthId(request.resource.data.month)
         && request.resource.data.costUsd is number
         && request.resource.data.costUsd >= 0
+        && request.resource.data.costUsd <= 8
         && request.resource.data.inputTokens is int
         && request.resource.data.inputTokens >= 0
         && request.resource.data.outputTokens is int

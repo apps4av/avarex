@@ -40,6 +40,7 @@ void main() {
   test('budget remains until spend reaches four dollars', () {
     expect(AiUsage.hasBudget(3.99), isTrue);
     expect(AiUsage.hasBudget(4.0), isFalse);
+    expect(AiUsage.maxRecordedUsd, 8.0);
     expect(AiUsage.capReachedMessage(), contains('\$4'));
     expect(AiUsage.remainingLabel(1.25), contains('\$2.75 left'));
   });
