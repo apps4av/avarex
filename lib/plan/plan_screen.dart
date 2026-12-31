@@ -631,31 +631,25 @@ class PlanScreenState extends State<PlanScreen> {
   Widget _buildPlanEditor(PlanRoute route) {
     return Column(
       children: [
-        _whileVisible(route.change, (context) {
-          return Stack(
-            alignment: Alignment.topRight,
-            children: [
-              ListTile(
-                title: PlanLineWidgetState.getHeading(),
-                subtitle: PlanLineWidgetState.getFieldsFromCalculations(
-                  Storage().route.totalCalculations,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 4, right: 8),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text("Alt"),
-                    const SizedBox(width: 4),
-                    _calcButton(),
-                  ],
-                ),
-              ),
-            ],
-          );
-        }),
         Expanded(
+          flex: 1,
+            child: _whileVisible(route.change, (context) {
+              return Stack(
+                alignment: Alignment.topRight,
+                children: [
+                  ListTile(
+                    title: PlanLineWidgetState.getHeading(),
+                    subtitle: PlanLineWidgetState.getFieldsFromCalculations(
+                      Storage().route.totalCalculations,
+                    ),
+                  ),
+                  _calcButton(),
+                ],
+              );
+            }),
+        ),
+        Expanded(
+          flex: 5,
           child: route.length == 0
               ? Center(
                   child: Column(

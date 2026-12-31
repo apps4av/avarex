@@ -1,6 +1,7 @@
-Ask once before `Flight Intelligence` modifies AvareX data or the active plan.
-Keep weather, TFR, and NOTAM records read-only for `Flight Intelligence`.
-Check remaining monthly `Flight Intelligence` use before each answer.
-Show `Flight Intelligence` in on-screen help.
-Bug fixes.
-Thank you for flying with AvareX. Send feedback to support@apps4av.com.
+Add a `DTL` instrument that shows the distance between two fingers on `MAP`.
+Keep a rubber-banded waypoint above the finger while you drag it.
+Enlarge the ruler distance and bearing labels.
+Make `FIND`, `PLAN`, and destination popup action buttons taller.
+Move the altitude icon to the top right of the `PLAN` header.
+Enlarge the `PLATE` airport selector text.
+Show `No plates available` when the selected airport has no downloaded plates. A downloaded `APS-AERIAL VIEW` counts as a plate.

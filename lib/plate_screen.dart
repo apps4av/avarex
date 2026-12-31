@@ -627,6 +627,8 @@ class PlateScreenState extends State<PlateScreen> {
       Storage().currentPlate = AirportSatellite.plateName;
       if (mounted) {
         setState(() {
+          // Satellite view is a plate, so reload the list and drop the empty message.
+          _reloadPlatesFuture();
           _transformationController.value = Matrix4.identity();
         });
       }
@@ -646,6 +648,7 @@ class PlateScreenState extends State<PlateScreen> {
       }
       if (mounted) {
         setState(() {
+          _reloadPlatesFuture();
           _transformationController.value = Matrix4.identity();
         });
         Toast.showToast(context, "Deleted ${AirportSatellite.plateName}", null, 3);
@@ -704,7 +707,43 @@ class PlateScreenState extends State<PlateScreen> {
     );
   }
 
+  /// Centered message used when no airport is selected, and when the selected
+  /// airport has no downloaded plates. Satellite aerial view counts as a plate.
+  /// Display only.
+  Widget _makeNoPlatesAvailable() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.map_outlined, size: 64, color: Theme.of(context).colorScheme.outline),
+          const SizedBox(height: 16),
+          Text(
+            "No plates available",
+            style: TextStyle(fontSize: 18, color: Theme.of(context).colorScheme.outline),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            "Search for an airport to view its plates",
+            style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.outline),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget makePlateView(List<String> airports, List<String> plates, List<String> procedures, List<AirportBusiness> business, double height, ValueNotifier notifier, AirportDestination? airportDestination) {
+
+    // Empty state when no airport is selected. Same message is overlaid later
+    // when an airport is selected but has no downloaded plates.
+    if (airports.isEmpty) {
+      return Scaffold(
+        body: _makeNoPlatesAvailable(),
+      );
+    }
+
+    // Downloaded satellite view is a plate. Check before adding the Get
+    // placeholder, which is not a plate until the picture is downloaded.
+    final bool noDownloadedPlates = plates.isEmpty;
 
     bool notAd = !PathUtils.isAirportDiagram(Storage().currentPlate);
     if (notAd) {
@@ -717,37 +756,16 @@ class PlateScreenState extends State<PlateScreen> {
     final double opacity = layersOpacity[layers.indexOf("Elevation")];
     final Color overlayBg = Theme.of(context).colorScheme.surface.withAlpha(200);
 
-    // Always off er an APD-SATELLITE entry in the plate selector. It is a real
+    // Always offer an APD-SATELLITE entry in the plate selector. It is a real
     // plate once downloaded; otherwise it is a placeholder with a download
     // button shown next to the selector.
-    final bool satelliteDownloaded = plates.contains(AirportSatellite.plateName);
+    // Copy so a placeholder add on this build does not hide the empty message
+    // on the next rebuild of the same loaded list.
+    final List<String> plateItems = List<String>.from(plates);
+    final bool satelliteDownloaded = plateItems.contains(AirportSatellite.plateName);
     if (!satelliteDownloaded) {
-      plates.add(AirportSatellite.plateName);
-      plates.sort();
-    }
-
-    // Empty state when no airports/plates
-    if (airports.isEmpty) {
-      return Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.map_outlined, size: 64, color: Theme.of(context).colorScheme.outline),
-              const SizedBox(height: 16),
-              Text(
-                "No plates available",
-                style: TextStyle(fontSize: 18, color: Theme.of(context).colorScheme.outline),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                "Search for an airport to view its plates",
-                style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.outline),
-              ),
-            ],
-          ),
-        ),
-      );
+      plateItems.add(AirportSatellite.plateName);
+      plateItems.sort();
     }
 
     return Scaffold(
@@ -769,6 +787,13 @@ class PlateScreenState extends State<PlateScreen> {
               )),
             ),
           ),
+
+          // Same message as the no-airport empty state. Controls stay usable.
+          // A downloaded satellite view counts as a plate, so this stays off.
+          if (noDownloadedPlates)
+            Positioned.fill(
+              child: IgnorePointer(child: _makeNoPlatesAvailable()),
+            ),
 
           // Instruments overlay (full screen, free-floating draggable instruments)
           if(Storage().settings.isInstrumentsVisiblePlate())
@@ -807,7 +832,7 @@ class PlateScreenState extends State<PlateScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-              if (plates.isNotEmpty && plates[0].isNotEmpty)
+              if (plateItems.isNotEmpty && plateItems[0].isNotEmpty)
               DropdownButtonHideUnderline(
                   child: DropdownButton2<String>(
                     isDense: true,
@@ -836,8 +861,8 @@ class PlateScreenState extends State<PlateScreen> {
                       maxHeight: Constants.screenHeight(context) * 0.6,
                     ),
                     isExpanded: false,
-                    valueListenable: ValueNotifier(plates.contains(Storage().currentPlate) ? Storage().currentPlate : plates[0]),
-                    items: plates.map((String item) {
+                    valueListenable: ValueNotifier(plateItems.contains(Storage().currentPlate) ? Storage().currentPlate : plateItems[0]),
+                    items: plateItems.map((String item) {
                       final bool isSelected = item == Storage().currentPlate;
                       final bool isSatellitePlaceholder = item == AirportSatellite.plateName && !satelliteDownloaded;
                       final bool isSatelliteDownloaded = item == AirportSatellite.plateName && satelliteDownloaded;
@@ -885,7 +910,7 @@ class PlateScreenState extends State<PlateScreen> {
                       );
                     }).toList(),
                     onChanged: (value) {
-                      final String selected = value ?? plates[0];
+                      final String selected = value ?? plateItems[0];
                       // selecting the not-yet-downloaded satellite entry downloads it
                       if (selected == AirportSatellite.plateName && !satelliteDownloaded) {
                         if (airportDestination != null) {
