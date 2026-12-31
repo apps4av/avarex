@@ -69,6 +69,7 @@ class AiTools {
       "Do not search the web for airport facts, weather, NOTAMs, PIREPs, TFRs, or procedures. "
       "Do not ask the pilot to paste information the app already has. "
       "If a tool reports missing or empty data, say so. Prefer tool results over guesses. "
+      "Refer to yourself only as Flight Intelligence. Do not name the model, vendor, or product that generates your answers. "
       "Responses may be inaccurate. Do not present them as a substitute for official briefings, charts, or regulations.";
 
   static final GenerativeModel _searchModel = FirebaseAI.agentPlatform(

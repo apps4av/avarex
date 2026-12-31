@@ -99,7 +99,7 @@ class AppSettings {
   // Default instruments, in order. New instruments must be added here so they
   // become available to everyone (see getInstruments merge below).
   static const String _instrumentsDefault =
-      "GS,ALT,MT,PRV,NXT,DIS,BRG,GEL,ETA,ETE,VSR,UPT,DNT,UTC,SRC,FLT,ADSB,RES";
+      "GS,ALT,MT,PRV,NXT,DIS,BRG,GEL,ETA,ETE,VSR,UPT,DNT,UTC,SRC,FLT,ADSB,RES,DTL";
 
   void setInstruments(String instruments) {
     provider.setString("key-instruments-v16", instruments);

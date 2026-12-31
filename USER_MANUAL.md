@@ -177,7 +177,7 @@ Tap bottom tab **MAP**.
 
 ![MAP tab with sectional chart, ownship, instruments, and bottom controls](assets/docs/screenshots/01_map_tab.png)
 
-The **instruments** float as a movable overlay over the map (GS, ALT, MT, PRV, NXT, DIS, BRG, GEL, ETA, ETE, VSR, UPT…); each instrument can be dragged anywhere and its position is remembered. All map controls sit on a single bottom row: **Menu** (drawer) and **Map Settings** at the left, **Center** in the middle, and **Chart Type, Layers** at the right, plus the warning icon top-right.
+The **instruments** float as a movable overlay over the map (GS, ALT, MT, PRV, NXT, DIS, BRG, GEL, ETA, ETE, VSR, UPT, DTL…); each instrument can be dragged anywhere and its position is remembered. All map controls sit on a single bottom row: **Menu** (drawer) and **Map Settings** at the left, **Center** in the middle, and **Chart Type, Layers** at the right, plus the warning icon top-right.
 
 When **DatabasesX** is missing, a line above `Menu` downloads it. After the first GPS fix, that line downloads the **Sectional**, **Plates**, **CSUP**, and **Elevation** for the region you are in, one at a time, and names the item (for example `Northeast sectional`). Tap it to open `Download`. The map stays usable. The line stays hidden once that region has been downloaded.
 
@@ -188,6 +188,8 @@ When **DatabasesX** is missing, a line above `Menu` downloads it. After the firs
 - Long-press behavior:
   - If ruler mode OFF: opens destination popup near pressed location
   - If ruler mode ON: drops ruler points for distance/bearing measurement
+  - Two-finger zoom or pan does not count as a long-press
+- Two-finger zoom or pan on the map shows the `DTL` instrument with the distance between the fingers. Lift either finger and `DTL` shows `---`
 - Single tap dismisses pop-up toasts
 
 ### 4.3 Map controls (buttons and menus)
@@ -323,6 +325,7 @@ Instruments float as a full-screen overlay on top of the map. Each instrument ca
 | **FLT** | Total flight time in hours | Reset timer |
 | **ADSB** | ADS-B receiver status (from GDL90 heartbeat + FIS-B uplinks). Shows your own tail number when the receiver reports it; otherwise a status circle — green filled circle ● = connected with GPS, yellow filled circle ● = connected without GPS (partial), empty circle ○ = disconnected. Only the text/circle is colored; the instrument background is unchanged. Enable from `Layers` → `Instruments`. | Open the **ADS-B Status** screen |
 | **RES** | App memory use (resident set size) in MB. First line is current, second line is the maximum since the app started. Enable from `Layers` → `Instruments`. | — |
+| **DTL** | Distance tool. Two-finger zoom or pan on the map shows the distance between the fingers (NM/mi). Lift either finger and the readout is `---`. That gesture does not open the destination popup. | — |
 
 Interactions:
 
@@ -394,8 +397,9 @@ Alerts share the global **Audible Alerts** control (`MAP → Map Settings`) with
 
 - Activate via `Measure Distance Off` in the `Map Settings` popup (the row reads `Measure Distance On` and is highlighted when active)
 - Long-press map to add measurement points
-- Shows distance (NM) and bearing (degrees) between points
+- Shows distance (NM) and bearing (degrees) between points in a large label on the chart
 - Multiple segments supported
+- For a quick span, zoom or pan the map with two fingers. The `DTL` instrument shows the distance between the fingers until either finger lifts, then `DTL` shows `---`. Two-finger zoom or pan does not add ruler points
 
 ### 4.10 Rubber banding
 
@@ -1361,21 +1365,21 @@ Screen title: **Flight Intelligence**
 
 **Access**: `MAP → Menu → Internet → Flight Intelligence`, or `MAP top-right account icon` (opens `Flight Intelligence` when signed in, or `Account` sign-in if not)
 
-Powered by Gemini 3.8 Flash with function calls into AvareX data and Google Search grounding.
+Flight Intelligence reads AvareX data when a question needs it and can search the public web for information AvareX does not store.
 
 Capabilities:
 
 - Ask free-form aviation/trip questions (internet required)
 - Question must be 2048 characters or less
-- Each signed-in user has a $4 monthly Flight Intelligence limit. The screen shows monthly use. When the limit is reached, Ask stops until the next month. The app also checks remaining use before each Gemini turn.
+- Each signed-in user has a $4 monthly Flight Intelligence limit. The screen shows monthly use. When the limit is reached, Ask stops until the next month. The app also checks remaining use before each Flight Intelligence turn.
 
-Flight Intelligence lets Gemini request AvareX data when a question needs it. Tools can read GPS, destination, the active flight plan, saved aircraft and performance, logbook entries, METAR/TAF/NOTAM and winds, PIREPs stored in AvareX, nearby airports, airport details, checklists, weight and balance, TFRs, and AIRMET/SIGMET products. Ask for PIREPs near an airport or within a radius, such as 100 miles of KBOS, and Gemini reads the reports already downloaded in AvareX. Ask about an airport, such as everything about KBVY, and Gemini reads the aviation database, weather, NOTAMs, procedures, and nearby PIREPs stored in AvareX. Gemini can read the user database, weather database, and main database, including logbook, aircraft, plans, settings, METARs, TAFs, NOTAMs, TFRs, airports, navaids, fixes, airways, and procedures. Weather, TFR, and NOTAM records stay read-only; AvareX downloads update them. Ask Gemini to create a plan as entered, create an IFR or IFR LA route, show IFR ATC routes, or load and save a plan. The first change asks once for permission to modify AvareX internal data. After you allow it, a created or loaded plan becomes the active plan on `MAP` and `PLAN`. Ask Gemini to create a GeoJSON shape file of points, polygons, or circles. After permission is granted, the file is saved in `Documents`. Open `MAP → Menu → Documents`, tap the file, and turn on the `GeoJSON` map layer. Ask Gemini to show plates for an airport, and it opens that airport on the `PLATE` tab. Ask it to show Chart Supplement or CSUP, and it opens that airport on the `CSUP` tab. Ask how to use AvareX, and Gemini reads the Help manual as text. Pictures in the manual are omitted. Ask Gemini to turn on the `Weather` layer, turn on `Radar`, or add the `VSR` instrument, and it changes the map. Gemini can search the public web with Google Search grounding only for current information the app does not have. Gemini uses that data to recommend altitudes, alternates, fuel, weather, and procedures. When a search is used, sources are listed under the answer. Database records change only when you ask Gemini to add, update, or delete something, and only after you allow Flight Intelligence to modify AvareX internal data.
+Flight Intelligence requests AvareX data when a question needs it. Tools can read GPS, destination, the active flight plan, saved aircraft and performance, logbook entries, METAR/TAF/NOTAM and winds, PIREPs stored in AvareX, nearby airports, airport details, checklists, weight and balance, TFRs, and AIRMET/SIGMET products. Ask for PIREPs near an airport or within a radius, such as 100 miles of KBOS, and Flight Intelligence reads the reports already downloaded in AvareX. Ask about an airport, such as everything about KBVY, and Flight Intelligence reads the aviation database, weather, NOTAMs, procedures, and nearby PIREPs stored in AvareX. Flight Intelligence can read the user database, weather database, and main database, including logbook, aircraft, plans, settings, METARs, TAFs, NOTAMs, TFRs, airports, navaids, fixes, airways, and procedures. Weather, TFR, and NOTAM records stay read-only; AvareX downloads update them. Ask Flight Intelligence to create a plan as entered, create an IFR or IFR LA route, show IFR ATC routes, or load and save a plan. The first change asks once for permission to modify AvareX internal data. After you allow it, a created or loaded plan becomes the active plan on `MAP` and `PLAN`. Ask Flight Intelligence to create a GeoJSON shape file of points, polygons, or circles. After permission is granted, the file is saved in `Documents`. Open `MAP → Menu → Documents`, tap the file, and turn on the `GeoJSON` map layer. Ask Flight Intelligence to show plates for an airport, and it opens that airport on the `PLATE` tab. Ask it to show Chart Supplement or CSUP, and it opens that airport on the `CSUP` tab. Ask how to use AvareX, and Flight Intelligence reads the Help manual as text. Pictures in the manual are omitted. Ask Flight Intelligence to turn on the `Weather` layer, turn on `Radar`, or add the `VSR` instrument, and it changes the map. Flight Intelligence can search the public web with Google Search grounding only for current information the app does not have. Flight Intelligence uses that data to recommend altitudes, alternates, fuel, weather, and procedures. When a search is used, sources are listed under the answer. Database records change only when you ask Flight Intelligence to add, update, or delete something, and only after you allow Flight Intelligence to modify AvareX internal data.
 
 **Query/answer workflow**:
 - Type question in text box
 - Tap **Ask** to submit
 - Response appears in text box with disclaimer
-- Monthly use is shown under the disclaimer. Ask is blocked after $4 of use in the current month. Remaining use is also checked before each Gemini turn.
+- Monthly use is shown under the disclaimer. Ask is blocked after $4 of use in the current month. Remaining use is also checked before each Flight Intelligence turn.
 - The first change to saved data, the active plan, or a shape file shows: `Flight Intelligence will need permission to modify AvareX's internal data.` Tap **Allow** or **Deny**. After **Allow**, later changes in that Flight Intelligence visit do not ask again.
 - History drawer (clock icon): view previous questions/answers, choose question, show answer, delete history item
 - **Clear (X)** button clears text box
@@ -1660,9 +1664,9 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Show recent ATC routes | `PLAN → Create → Show IFR ATC Routes` |
 | Create, load, or save a plan with AI | `MAP → Menu → Internet → Flight Intelligence` (iOS/Android) |
 | Create a GeoJSON shape file with AI | `MAP → Menu → Internet → Flight Intelligence` (iOS/Android). The file is in `MAP → Menu → Documents`. |
-| Show plates or CSUP with AI | `MAP → Menu → Internet → Flight Intelligence` (iOS/Android). Gemini opens the `PLATE` or `CSUP` tab. |
-| Ask how to use AvareX with AI | `MAP → Menu → Internet → Flight Intelligence` (iOS/Android). Gemini reads the Help manual as text. |
-| Turn on Weather, Radar, or VSR with AI | `MAP → Menu → Internet → Flight Intelligence` (iOS/Android). Gemini changes the map. |
+| Show plates or CSUP with AI | `MAP → Menu → Internet → Flight Intelligence` (iOS/Android). Flight Intelligence opens the `PLATE` or `CSUP` tab. |
+| Ask how to use AvareX with AI | `MAP → Menu → Internet → Flight Intelligence` (iOS/Android). Flight Intelligence reads the Help manual as text. |
+| Turn on Weather, Radar, or VSR with AI | `MAP → Menu → Internet → Flight Intelligence` (iOS/Android). Flight Intelligence changes the map. |
 | Send plan to / get plan from Avidyne IFD (Wi-Fi) | `PLAN → Transfer` |
 | Destination details | Long-press on map or tap the left icon on a FIND row |
 | Move the map viewport to a FIND result | `FIND` → long-press the list item |
@@ -1757,6 +1761,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Show traffic details | `MAP → tap a traffic circle or its label` |
 | Change GPS source mode | Tap `SRC` instrument |
 | Measure distances | `MAP → Map Settings → Measure Distance Off → long-press map to add points` |
+| Measure a span between two fingers | `MAP → two-finger zoom or pan on the chart` (`DTL` instrument) |
 | Rubber band waypoints | `MAP → Map Settings → Rubber Banding Off → long-press and drag waypoints` |
 | Mute audible alerts | `MAP → Map Settings → Audible Alerts On` (label flips to `Audible Alerts Off`) |
 | Night charts in red | `MAP → Map Settings → Night Charts Off` (label flips to `Night Charts On`) |
@@ -2122,6 +2127,7 @@ From `PLAN`:
 3. Long-press again to add additional points.
 4. Distance (NM) and bearing (degrees) are shown between points.
 5. Tap `Measure Distance On` to disable and clear measurements.
+6. For a quick span, zoom or pan the map with two fingers. `DTL` shows the distance between the fingers. Lift either finger and `DTL` shows `---`. That gesture does not open the destination popup or add ruler points.
 
 ### UC-20: Insert a waypoint at a specific position in your plan
 
@@ -2434,9 +2440,9 @@ If the IFD has an ADS-B receiver, AvareX also picks up its **Capstone** ADS-B tr
 
 - Current Pro AI workflows are targeted for iOS/Android only.
 - Access from `MAP → Menu → Internet → Flight Intelligence` or the map account icon (opens Flight Intelligence when signed in, or Account sign-in if not).
-- Uses Gemini 3.8 Flash with function calls into AvareX data and Google Search grounding.
-- Flight Intelligence lets Gemini request current app data (plan, aircraft, logbook, GPS, weather, NOTAMs, PIREPs, and related records) when a question needs it, create, load, and save flight plans, create GeoJSON shape files in Documents, open plates on the `PLATE` tab, open Chart Supplement on the `CSUP` tab, turn map layers, weather products, and instruments on or off, read the Help manual as text without pictures, read the user, weather, and main databases, and search the public web only for information AvareX does not store. The first change to saved data or the active plan asks once for permission to modify AvareX internal data. Weather records stay read-only.
-- Each signed-in user has a $4 monthly Flight Intelligence limit. Ask stops when that month's use reaches $4. Remaining use is checked before each Gemini turn.
+- Flight Intelligence reads AvareX data when a question needs it and can search the public web for information AvareX does not store.
+- Flight Intelligence can request current app data (plan, aircraft, logbook, GPS, weather, NOTAMs, PIREPs, and related records) when a question needs it, create, load, and save flight plans, create GeoJSON shape files in Documents, open plates on the `PLATE` tab, open Chart Supplement on the `CSUP` tab, turn map layers, weather products, and instruments on or off, read the Help manual as text without pictures, read the user, weather, and main databases, and search the public web only for information AvareX does not store. The first change to saved data or the active plan asks once for permission to modify AvareX internal data. Weather records stay read-only.
+- Each signed-in user has a $4 monthly Flight Intelligence limit. Ask stops when that month's use reaches $4. Remaining use is checked before each Flight Intelligence turn.
 - Source threads:
   - AI feature thread:  
     `https://groups.google.com/g/apps4av-forum/c/wWZUn6TNG1w`
@@ -2505,7 +2511,8 @@ Notes:
 
 - Ask once before `Flight Intelligence` modifies AvareX data or the active plan.
 - Keep weather, TFR, and NOTAM records read-only for `Flight Intelligence`.
-- Check remaining monthly `Flight Intelligence` use before each Gemini turn.
+- Check remaining monthly `Flight Intelligence` use before each answer.
+- Show `Flight Intelligence` in on-screen help.
 - Bug fixes.
 
 **1.0.161**

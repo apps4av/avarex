@@ -64,6 +64,8 @@ void main() {
     expect(AiTools.systemInstruction, contains('set_map_layer'));
     expect(AiTools.systemInstruction, contains('set_weather_product'));
     expect(AiTools.systemInstruction, contains('set_instrument'));
+    expect(AiTools.systemInstruction, contains('Flight Intelligence'));
+    expect(AiTools.systemInstruction, isNot(contains('Gemini')));
     expect(names.last, 'search_web');
   });
 

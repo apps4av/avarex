@@ -148,6 +148,9 @@ class Storage {
   final ValueNotifier<int> holdChange = ValueNotifier<int>(0);
   HoldPattern? hold;
 
+  /// Two-finger map measure for the DTL instrument. Null when idle, so DTL shows ---.
+  double? dtlDistance;
+
   void setHold(HoldPattern? pattern) {
     hold = pattern;
     holdChange.value++;

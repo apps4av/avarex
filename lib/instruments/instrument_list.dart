@@ -59,6 +59,7 @@ class InstrumentList extends StatefulWidget {
       case "FLT": return "Flight Time";
       case "RES": return "Memory Use";
       case "ADSB": return "ADS-B";
+      case "DTL": return "Distance Tool";
       default: return code;
     }
   }
@@ -108,6 +109,7 @@ class InstrumentListState extends State<InstrumentList> {
   String _gel = "DL";
   String _adsb = "\u25cb"; // ADSB instrument value: ownship tail number, else status circle
   String _res = "0\n0"; // RES instrument: current and maximum RSS memory
+  String _dtl = "---"; // DTL instrument: two-finger map distance, --- when idle
   Color? _adsbColor; // callsign/circle color: null=default/disconnected, yellow=partial, green=connected
 
   @override
@@ -314,6 +316,8 @@ class InstrumentListState extends State<InstrumentList> {
       _adsbColor = !connected ? null : (gpsValid ? Colors.green : Colors.yellow);
       _flightTime = _truncate((Storage().flightStatus.flightTime.toDouble() / 3600).toStringAsFixed(2));
       _res = _memoryString();
+      final double? dtlDistance = Storage().dtlDistance;
+      _dtl = dtlDistance == null ? "---" : _truncate(_distanceFormat(dtlDistance));
     });
   }
 
@@ -752,6 +756,10 @@ class InstrumentListState extends State<InstrumentList> {
         name = "ADS-B";
         valueColor = _adsbColor;
         cb = _showAdsbDetails;
+        break;
+      case "DTL":
+        value = _dtl;
+        name = "Distance Tool";
         break;
     }
 

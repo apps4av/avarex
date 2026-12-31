@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:avaremp/utils/elevation_tile_provider.dart';
 import 'package:avaremp/utils/image_utils.dart';
 import 'package:avaremp/utils/mbtiles_layer.dart';
@@ -80,6 +79,10 @@ class MapScreenState extends State<MapScreen> {
   DateTime _rubberBandQueriedAt = DateTime.fromMillisecondsSinceEpoch(0);
   LatLng? _rubberBandQueryPoint;
   final Ruler _ruler = Ruler();
+  // Finger positions from the map's two-finger zoom/pan, keyed by pointer id.
+  final Map<int, LatLng> _dtlPointers = <int, LatLng>{};
+  // True after a second finger goes down, until every finger lifts.
+  bool _blockMapLongPress = false;
   final MBTilesLayerManager _mbtilesManager = MBTilesLayerManager();
   // False while a database download is swapping nasr.mbtiles, so the tile
   // layer is gone before its on-disk cache is deleted.
@@ -214,6 +217,11 @@ class MapScreenState extends State<MapScreen> {
       // jump by the distance flown on Plate.
       _previousPosition = Gps.toLatLng(Storage().position);
     }
+    else {
+      _dtlPointers.clear();
+      _blockMapLongPress = false;
+      _endDtlMeasure();
+    }
     setState(() {});
   }
 
@@ -295,6 +303,9 @@ class MapScreenState extends State<MapScreen> {
     _previousPosition = null;
     _rubberBandQuery++;
     _rubberBandPlaces.dispose();
+    _dtlPointers.clear();
+    _blockMapLongPress = false;
+    _clearDtlMeasure();
     _mbtilesManager.close();
     super.dispose();
   }
@@ -347,6 +358,56 @@ class MapScreenState extends State<MapScreen> {
       return;
     }
     _rubberBandPlaces.value = const [];
+  }
+
+  void _clearDtlMeasure() {
+    Storage().dtlDistance = null;
+  }
+
+  void _syncDtlFromPointers() {
+    if (_dtlPointers.length != 2) {
+      _endDtlMeasure();
+      return;
+    }
+    final List<LatLng> points = _dtlPointers.values.toList(growable: false);
+    Storage().dtlDistance = _calculations.calculateDistance(points[0], points[1]);
+  }
+
+  void _endDtlMeasure() {
+    _clearDtlMeasure();
+  }
+
+  bool _shouldIgnoreMapLongPress() {
+    return _blockMapLongPress || _dtlPointers.length >= 2;
+  }
+
+  void _onDtlPointerDown(PointerDownEvent event, LatLng point) {
+    if (!_visible) {
+      return;
+    }
+    _dtlPointers[event.pointer] = point;
+    if (_dtlPointers.length >= 2) {
+      _blockMapLongPress = true;
+    }
+    _syncDtlFromPointers();
+  }
+
+  void _onDtlPointerMove(PointerMoveEvent event, LatLng point) {
+    if (!_dtlPointers.containsKey(event.pointer)) {
+      return;
+    }
+    _dtlPointers[event.pointer] = point;
+    if (_dtlPointers.length == 2) {
+      _syncDtlFromPointers();
+    }
+  }
+
+  void _onDtlPointerEnd(PointerEvent event, LatLng point) {
+    _dtlPointers.remove(event.pointer);
+    if (_dtlPointers.isEmpty) {
+      _blockMapLongPress = false;
+    }
+    _syncDtlFromPointers();
   }
 
   // for measuring tape
@@ -751,12 +812,22 @@ class MapScreenState extends State<MapScreen> {
       // no rotation in track up
       initialRotation: Storage().settings.getRotation(),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      onPointerDown: _onDtlPointerDown,
+      onPointerMove: _onDtlPointerMove,
+      onPointerUp: _onDtlPointerEnd,
+      onPointerCancel: _onDtlPointerEnd,
       onLongPress: (tap, point) async {
+        if (_shouldIgnoreMapLongPress()) {
+          return;
+        }
         if(_ruler.isMeasuring()) {
           _ruler.setPoint(point); // on long press when measuring, set ruler point
         }
         else { // otherwise show destination screen
           List<Destination> items = await MainDatabaseHelper.db.findNear(point);
+          if (_shouldIgnoreMapLongPress()) {
+            return;
+          }
           setState(() {
             showDestination(this.context, items);
           });
@@ -1658,12 +1729,38 @@ class MapScreenState extends State<MapScreen> {
         builder: (context, value, _) {
           List<(int, int)> calculations = _ruler.getDistanceBearing();
           List<LatLng> points = _ruler.getPoints();
+          Marker distanceLabel(int calculationN) {
+            final String label = "${calculations[calculationN].$1}/${calculations[calculationN].$2}\u00b0";
+            const TextStyle style = TextStyle(fontSize: 22, fontWeight: FontWeight.w600);
+            const double padH = 6;
+            const double padV = 3;
+            final TextPainter painter = TextPainter(
+              text: TextSpan(text: label, style: style),
+              textDirection: TextDirection.ltr,
+              maxLines: 1,
+            )..layout();
+            final double width = painter.width + padH * 2;
+            final double height = painter.height + padV * 2;
+            painter.dispose();
+            return Marker(
+              alignment: Alignment.bottomRight,
+              point: points[calculationN + 1],
+              width: width,
+              height: height,
+              child: Container(
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: padH, vertical: padV),
+                color: Theme.of(context).cardColor.withValues(alpha: 0.6),
+                child: Text(label, style: style),
+              ),
+            );
+          }
           return MarkerLayer(
             markers: [
               for(LatLng point in points)
                 Marker(point: point, child: const Icon(Icons.add, color: Colors.black,)),
               for(int calculationN = 0; calculationN < calculations.length; calculationN++)
-                Marker(alignment: Alignment.bottomRight, point: points[calculationN + 1], width: 128, child: Text("${calculations[calculationN].$1.toString()}/${calculations[calculationN].$2.toString()}\u00b0", style: TextStyle(backgroundColor: Theme.of(context).cardColor.withValues(alpha: 0.6)),))
+                distanceLabel(calculationN),
             ],
           );
         },
