@@ -91,6 +91,7 @@ AvareX displays an in-app Terms of Use in a popup on the `MAP` tab. A notice und
   - Flight Intelligence (AI)
   - FAA plan services / cloud backup
   - Street-address search on `FIND` (see UC-18b)
+  - Downloading the user manual from `Help`
 - GPS can come from:
   - Internal device GPS
   - External ADS-B / GPS streams over **UDP ports 4000, 43211, 49002**
@@ -1198,6 +1199,7 @@ Open: **Menu → Help**
 
 - Downloads this version's User Manual PDF from `https://avarex.apps4av.org/USER_MANUAL.pdf` into `Documents`, then opens it. A spinner shows while the download runs. The app bar says `User Manual`. The file is named with this version, and a copy from an older install is removed at that time.
 - If the download fails and this version's manual is already in `Documents`, Help opens that saved copy.
+- If the download fails and this version's manual is not saved, a message says `Could not download the user manual`.
 - The same PDF is published on the AvareX website.
 - Available on platforms that support PDF viewing (not Linux).
 - `Flight Intelligence` can read this manual as text when you ask how to use AvareX. Pictures in the manual are omitted.
@@ -2511,6 +2513,12 @@ Notes:
 
 ## AvareX Releases
 
+**1.0.164**
+
+- Download the user manual from the AvareX website when `Help` is opened.
+- Show a spinner while `Help` downloads the user manual.
+- If `Help` cannot download the user manual, open this version's saved copy when one is in `Documents`.
+
 **1.0.163**
 
 - Add a `DTL` instrument that shows the distance between two fingers on `MAP`.
@@ -2551,12 +2559,5 @@ Notes:
 - Show distance and bearing on the FIND type line. Long-press a FIND row to move the map viewport to that place.
 - Change Map Settings labels to `Track Up On` / `Track Up Off` and `Dark theme On` / `Dark theme Off`.
 - Change Plate Settings labels and show the landing and destination switches on every plate.
-
-**1.0.159**
-
-- Move `Map Settings` to the gear next to `Menu`. The list opens on the left.
-- Move plate instruments, landing diagram, and destination switch into `Plate Settings` next to the plate selector.
-- Fixed `Auto switch to destination airport` so `PLATE` and `CSUP` follow the new airport.
-- Match the height of `Menu`, `Center`, the plate selector, and the CSUP page selector.
 
 

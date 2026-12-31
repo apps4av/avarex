@@ -1,7 +1,4 @@
-Add a `DTL` instrument that shows the distance between two fingers on `MAP`.
-Keep a rubber-banded waypoint above the finger while you drag it.
-Enlarge the ruler distance and bearing labels.
-Make `FIND`, `PLAN`, and destination popup action buttons taller.
-Move the altitude icon to the top right of the `PLAN` header.
-Enlarge the `PLATE` airport selector text.
-Show `No plates available` when the selected airport has no downloaded plates. A downloaded `APS-AERIAL VIEW` counts as a plate.
+Download the user manual from the AvareX website when `Help` is opened.
+Show a spinner while `Help` downloads the user manual.
+If `Help` cannot download the user manual, open this version's saved copy when one is in `Documents`.
+Thank you for flying with AvareX. Send feedback to support@apps4av.com.
