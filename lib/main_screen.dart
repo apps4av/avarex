@@ -531,12 +531,45 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver { //
                           title: "Help",
                           subtitle: "User manual",
                           onTap: () async {
+                            final NavigatorState navigator = Navigator.of(context);
                             Navigator.pop(context);
-                            final String? pdfPath = await UserManual.install();
-                            if (pdfPath != null && context.mounted) {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(builder: (context) => PdfViewer(pdfPath, title: 'User Manual')),
+                            final BuildContext host = navigator.context;
+                            if (!host.mounted) {
+                              return;
+                            }
+                            showDialog<void>(
+                              context: host,
+                              barrierDismissible: false,
+                              useRootNavigator: true,
+                              builder: (BuildContext context) {
+                                return const PopScope(
+                                  canPop: false,
+                                  child: Center(
+                                    child: Card(
+                                      child: Padding(
+                                        padding: EdgeInsets.all(28),
+                                        child: CircularProgressIndicator(),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+                            String? pdfPath;
+                            try {
+                              pdfPath = await UserManual.install();
+                            } finally {
+                              if (host.mounted) {
+                                Navigator.of(host, rootNavigator: true).pop();
+                              }
+                            }
+                            if (pdfPath != null && host.mounted) {
+                              final String path = pdfPath;
+                              navigator.push(
+                                MaterialPageRoute(builder: (context) => PdfViewer(path, title: 'User Manual')),
                               );
+                            } else if (host.mounted) {
+                              Toast.showToast(host, "Could not download the user manual", null, 4);
                             }
                           },
                         ),

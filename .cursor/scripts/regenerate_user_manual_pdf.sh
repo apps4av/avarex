@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Regenerate assets/docs/USER_MANUAL.pdf from USER_MANUAL.md.
+# Regenerate assets/docs/USER_MANUAL.pdf from USER_MANUAL.md and publish copies
+# on the website under docs/.
 #
 # Requirements (macOS):
 #   brew install pandoc poppler
@@ -84,5 +85,10 @@ echo "[2/2] Chrome headless: HTML -> assets/docs/USER_MANUAL.pdf"
   --print-to-pdf-no-header \
   "file://$HTML_FILE" 2>/dev/null
 
-echo "Done. assets/docs/USER_MANUAL.pdf:"
-ls -la assets/docs/USER_MANUAL.pdf
+VERSION=$(sed -n 's/^version: //p' pubspec.yaml | cut -d+ -f1 | tr -d '[:space:]')
+mkdir -p docs
+cp assets/docs/USER_MANUAL.pdf docs/USER_MANUAL.pdf
+cp assets/docs/USER_MANUAL.pdf "docs/USER_MANUAL-${VERSION}.pdf"
+
+echo "Done. assets/docs/USER_MANUAL.pdf, docs/USER_MANUAL.pdf, docs/USER_MANUAL-${VERSION}.pdf:"
+ls -la assets/docs/USER_MANUAL.pdf docs/USER_MANUAL.pdf "docs/USER_MANUAL-${VERSION}.pdf"

@@ -157,7 +157,7 @@ Open from MAP with **Menu** button (bottom-left). Items are grouped by section h
 - **RECORDS**: `Log Book`
 - **INTERNET** (iOS/Android/Windows/macOS): `Account` (Sign in, profile, sign out), `Backup/Sync`, `Community` (unread notifications bell), `Scheduler`, and `Flight Intelligence` (iOS/Android only; Pro)
 - **CONNECTIVITY**: `Link` (share the active plan with other AvareX devices on the same Wi-Fi). `IO` (Android only; Bluetooth & connections)
-- **SUPPORT**: `Messages` (Notices from Apps4Av; iOS, Android, Windows, and macOS), `Help` (User manual PDF; not available on Linux), `Terms` (Terms of Use and privacy; the map popup also opens this until you sign)
+- **SUPPORT**: `Messages` (Notices from Apps4Av; iOS, Android, Windows, and macOS), `Help` (Downloads the user manual PDF from the AvareX website, then opens it; not available on Linux), `Terms` (Terms of Use and privacy; the map popup also opens this until you sign)
 
 The drawer header is blue. It shows the support email, `support@apps4av.com`, under the logo. Tap it to open an email to that address.
 
@@ -831,7 +831,7 @@ Includes:
   - Clouds Forecast charts (03-18HR)
   - Winds/Temperature at altitudes 5000-30000ft (06/12HR)
 - User documents (imported or generated)
-- This version's user manual, after `Help` has been opened (`User Manual`, named with the version). A copy from an older install is removed then
+- This version's user manual, after `Help` has downloaded it (`User Manual`, named with the version). A copy from an older install is removed then
 - User database file (`user.db`) entry, shown with a cover picture
 - Subfolders for organization. `notes/`, `tracks/`, and the FAA folders show a cover picture. A PDF shows its first page.
   - `tracks/` — saved flight tracks (KML files)
@@ -1196,7 +1196,9 @@ Also used for autopilot output of navigation data.
 
 Open: **Menu → Help**
 
-- Copies the User Manual PDF that shipped with this version into `Documents`, then opens it. The app bar says `User Manual`. The file is named with this version, and a copy from an older install is removed at that time.
+- Downloads this version's User Manual PDF from `https://avarex.apps4av.org/USER_MANUAL.pdf` into `Documents`, then opens it. A spinner shows while the download runs. The app bar says `User Manual`. The file is named with this version, and a copy from an older install is removed at that time.
+- If the download fails and this version's manual is already in `Documents`, Help opens that saved copy.
+- The same PDF is published on the AvareX website.
 - Available on platforms that support PDF viewing (not Linux).
 - `Flight Intelligence` can read this manual as text when you ask how to use AvareX. Pictures in the manual are omitted.
 
@@ -2331,6 +2333,7 @@ If that broadcast checkbox is missing and you can change the sim's settings, add
 ## 16) Resources and Support
 
 - Support: `support@apps4av.com`. Tap that address in the `MAP` menu header to open an email.
+- User manual PDF: `https://avarex.apps4av.org/USER_MANUAL.pdf`.
 - Store links and platform download details: see `README.md`.
 - For in-app issues, always check the MAP warning drawer first (red icon).
 
@@ -2517,6 +2520,7 @@ Notes:
 - Move the altitude icon to the top right of the `PLAN` header.
 - Enlarge the `PLATE` airport selector text.
 - Show `No plates available` when the selected airport has no downloaded plates. A downloaded `APS-AERIAL VIEW` counts as a plate.
+- Download the user manual from the AvareX website when `Help` is opened.
 - Bug fixes.
 
 **1.0.162**

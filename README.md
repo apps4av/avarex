@@ -11,6 +11,7 @@ By Apps4Av.
 A comprehensive, code-derived user manual is available at:
 
 - [USER_MANUAL.md](USER_MANUAL.md)
+- [https://avarex.apps4av.org/USER_MANUAL.pdf](https://avarex.apps4av.org/USER_MANUAL.pdf)
 
 ## Getting Started
 

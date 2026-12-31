@@ -19,9 +19,10 @@ Do this in the same turn as a version bump. Do not wait to be asked.
 
 - **Source**: `USER_MANUAL.md` (root directory)
 - **PDF output**: `assets/docs/` (converted from source)
+- **Website PDF**: `docs/USER_MANUAL.pdf` and `docs/USER_MANUAL-X.Y.Z.pdf` (copied by the regenerate script)
 - **Play / TestFlight notes**: `store/whatsnew/whatsnew-en-US`
 
-After updating `USER_MANUAL.md`, regenerate the PDF in `assets/docs/`.
+After updating `USER_MANUAL.md`, regenerate the PDF. The regenerate script writes `assets/docs/USER_MANUAL.pdf` and copies it to the website files in `docs/`.
 
 ## Workflow
 

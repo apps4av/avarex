@@ -28,6 +28,7 @@
 
 ## Links
 - Website: https://avarex.apps4av.org/
+- User Manual: https://avarex.apps4av.org/USER_MANUAL.pdf
 - Apple App Store / macOS: https://apps.apple.com/us/app/avarex/id6502421523
 - Google Play (Android): https://play.google.com/store/apps/details?id=com.apps4av.avaremp
 - Microsoft Store (Windows): https://apps.microsoft.com/detail/9mx4hkl30mww
