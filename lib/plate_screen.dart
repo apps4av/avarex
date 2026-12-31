@@ -1035,7 +1035,7 @@ class PlateScreenState extends State<PlateScreen> {
                               child: Text(
                                 item,
                                 style: TextStyle(
-                                  fontSize: Constants.dropDownButtonFontSize,
+                                  fontSize: 18,
                                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                                 ),
                               ),

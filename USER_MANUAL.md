@@ -567,13 +567,13 @@ After waypoints are added (e.g. `KBOS BOS CMK KHPN`), each row shows distance/gr
 - Long press (grab) a waypoint to move it up and down
 - Header row shows plan-wide calculated totals (Distance, Ground Speed, Course, Time, Fuel). Column labels are **Dist**, **GSpd**, **Crs**, **Time**, **Fuel**, **Alt**
 - Each waypoint row has an **Alt** field (feet): the altitude at that waypoint. It starts at the plan default (3000 ft). The first waypoint, when it is an airport, uses that airport's field elevation. Moving an airport into the first row sets Alt back to field elevation. After the altitude icon runs, Alt is the altitude the airplane has reached there while it is still climbing. Once it levels at a cruise altitude, Alt stays on that altitude, and the arrival descent does not replace it with an in-between number. Climb and descent follow best climb speed and rate, so a one-mile leg stays near the altitude it started at and the climb continues on the next leg. The last waypoint stays on the cruise altitude that leg leaves; the path still descends to the runway. Type a new altitude and leave the field to aim that leg at it (ground speed, time, and fuel update). The field shows the altitude reached there. Legs after that one keep the altitudes already chosen. Clear the field to go back to the plan default. Fixes inside an airway or procedure each have their own **Alt**.
-- **Delete entire plan** (trash icon, right of the navigation-log button): confirms, then removes all waypoints from the active plan (hidden when the plan is empty)
+- **Delete entire plan** (trash icon, right side of the tool row): confirms, then removes all waypoints from the active plan (hidden when the plan is empty)
 - Airways and procedures show as expandable items with nested waypoints
 
-Bottom controls are arranged in two rows. The **settings row** (on top) is only shown on the **Plan** tab and holds **+**, the forecast, the altitude icon, the navigation log, and delete:
+Bottom controls are arranged in two rows. The **settings row** (on top) is only shown on the **Plan** tab. **+** is on the left, the forecast and navigation log stay together in the center, and delete is on the right:
 
 - Opening PLAN reads cruise speed and fuel flow once from the selected aircraft. That aircraft is the **Performance** screen app-bar **dropdown** (latest selection). Cruise is interpolated at the plan default altitude using the **saved cruise power %** from the Performance **Cruise** tab (ISA deviation 0; custom *My Aircraft* cruise table when that tail is selected, otherwise built-in POH when a template is selected). If no power has been saved yet, **65%** is used. If you have never opened Performance, aircraft selection falls back to the map aircraft setting when set.
-- **Altitude icon** (next to the forecast dropdown, tooltip *"Calculate altitudes"*): chooses cruise altitudes for the shortest time from winds aloft and the selected aircraft, at the saved cruise power % and standard-day (ISA deviation 0). The route starts at the departure field elevation and ends with a descent to the arrival field elevation. A climb is the fastest altitude for the rest of the route, at least 1,000 ft above the highest terrain in the next 50 miles, and then it waits 50 miles. A descent can begin 20 miles after the airplane is at that altitude, when the lower altitude is faster over those miles. Climb and descent use **Best Climb Speed** and **Best Climb Rate** from the aircraft. When those fields are empty, the selected built-in aircraft supplies its handbook climb speed and rate. If they are still empty, climb uses three quarters of cruise speed and a rate that slows from about 700 ft/min near the surface to about 100 ft/min at the top of the cruise table. Time and fuel on each leg use climb speed while the altitude is changing and cruise speed while level. Alt at each waypoint is the altitude reached there while the airplane is still climbing, so a short leg stays low while the climb continues. After the airplane levels off, Alt stays on that cruise altitude through the arrival descent. That altitude is a multiple of 500 ft: an odd thousand when the course from the first waypoint to the last is east, and an even thousand when that course is west. Terrain is read every mile, the same spacing as the plan chart. The cruise altitude and the wind used for ground speed stay at least 1,000 ft above the terrain. The altitude line climbs to that clearance at best climb rate, so the first miles of a departure are only as high as that rate allows. The path still meets the runway at the departure and arrival airports. A waypoint **Alt** you type yourself changes that leg to that altitude, using the cruise speed and fuel flow read when PLAN opened. Legs after it keep the altitudes the icon chose. A toast says: Calculated altitudes for shortest flight time based on winds aloft and performance of the aircraft name. If winds aloft are not available, it still picks the fastest altitudes.
+- **Altitude icon** (top right of the plan header, stacked next to the **Alt** label, tooltip *"Calculate altitudes"*): chooses cruise altitudes for the shortest time from winds aloft and the selected aircraft, at the saved cruise power % and standard-day (ISA deviation 0). The route starts at the departure field elevation and ends with a descent to the arrival field elevation. A climb is the fastest altitude for the rest of the route, at least 1,000 ft above the highest terrain in the next 50 miles, and then it waits 50 miles. A descent can begin 20 miles after the airplane is at that altitude, when the lower altitude is faster over those miles. Climb and descent use **Best Climb Speed** and **Best Climb Rate** from the aircraft. When those fields are empty, the selected built-in aircraft supplies its handbook climb speed and rate. If they are still empty, climb uses three quarters of cruise speed and a rate that slows from about 700 ft/min near the surface to about 100 ft/min at the top of the cruise table. Time and fuel on each leg use climb speed while the altitude is changing and cruise speed while level. Alt at each waypoint is the altitude reached there while the airplane is still climbing, so a short leg stays low while the climb continues. After the airplane levels off, Alt stays on that cruise altitude through the arrival descent. That altitude is a multiple of 500 ft: an odd thousand when the course from the first waypoint to the last is east, and an even thousand when that course is west. Terrain is read every mile, the same spacing as the plan chart. The cruise altitude and the wind used for ground speed stay at least 1,000 ft above the terrain. The altitude line climbs to that clearance at best climb rate, so the first miles of a departure are only as high as that rate allows. The path still meets the runway at the departure and arrival airports. A waypoint **Alt** you type yourself changes that leg to that altitude, using the cruise speed and fuel flow read when PLAN opened. Legs after it keep the altitudes the icon chose. A toast says: Calculated altitudes for shortest flight time based on winds aloft and performance of the aircraft name. If winds aloft are not available, it still picks the fastest altitudes.
 - **Forecast horizon** selector: 06H / 12H / 24H (winds aloft forecast period)
 - **Analytics icon** (chart): opens full-screen Navigation Log
 
@@ -584,7 +584,7 @@ The **tab row** (below the settings row) switches what the PLAN tab shows; the a
 
 ### 7.3 Navigation Log dialog
 
-Open from the PLAN tab by tapping the **analytics** icon (graph, tooltip *"Navigation log and terrain"*) on the settings row, to the right of the altitude icon.
+Open from the PLAN tab by tapping the **analytics** icon (graph, tooltip *"Navigation log and terrain"*) on the settings row, to the right of the forecast dropdown.
 
 ![Navigation Log full-screen dialog — per-leg grid on top, Winds & Terrain En Route diagram on the bottom; back/save/copy icons in the app bar](assets/docs/screenshots/23_plan_navlog.png)
 
@@ -1656,7 +1656,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Create logbook from track | `Documents → tracks → tap KML → 2D Map → Log Flight` |
 | Create folder for documents | `MAP → Menu → Documents → folder icon in app bar` |
 | Build or modify plan | `PLAN tab` |
-| Delete entire plan | `PLAN tab` → trash icon (top-right of header) |
+| Delete entire plan | `PLAN tab` → trash icon (right side of the tool row) |
 | File FAA plan | `PLAN → Brief & File` |
 | Manage filed plans | `PLAN → Manage` |
 | Load reversed plan | `PLAN → Load & Save → 3-dot menu → Load Reversed` |
@@ -1689,7 +1689,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Configure aircraft | `MAP → Menu → Aircraft & Performance → My Aircraft tab` |
 | Set best glide / sink rate | `MAP → Menu → Aircraft & Performance → My Aircraft tab` (Best Glide Speed, Sink Rate) |
 | Set best climb speed and rate | `MAP → Menu → Aircraft & Performance → My Aircraft tab` (Best Climb Speed, Best Climb Rate) |
-| Best cruise altitude | `PLAN tab` → altitude icon (next to the forecast dropdown) |
+| Best cruise altitude | `PLAN tab` → altitude icon (top right, next to the **Alt** label) |
 | Change aircraft map icon | `MAP → Menu → Aircraft & Performance → My Aircraft tab → icon dropdown` |
 | Checklist operations | `MAP → Menu → Check Lists` |
 | Save map settings as a profile | `MAP → Map Settings → Profiles` |
@@ -1869,7 +1869,7 @@ There are three ways to add a waypoint to the plan; the fastest for a brand-new 
 7. Adjust the bottom controls as needed:
    - Cruise speed and fuel flow come from the selected aircraft, read once when PLAN opens
    - Each waypoint **Alt** column is the altitude reached at that waypoint while the airplane is still climbing. After it levels off, Alt stays on that cruise altitude. A short leg keeps climbing on the next leg. Clear it to use the plan default (3000 ft)
-   - **Altitude icon** — next to the forecast dropdown. Picks the fastest altitude for the rest of the route, at least 1,000 ft above the terrain in the next 50 miles. A climb waits 50 miles, and a descent can begin 20 miles after the airplane is at that altitude. Climb and descent use best climb speed and rate, and time and fuel use climb speed while the altitude is changing. A short leg shows the altitude reached there. Odd and even thousands follow the course from the first waypoint to the last
+   - **Altitude icon** — top right of the plan header, stacked next to the **Alt** label. Picks the fastest altitude for the rest of the route, at least 1,000 ft above the terrain in the next 50 miles. A climb waits 50 miles, and a descent can begin 20 miles after the airplane is at that altitude. Climb and descent use best climb speed and rate, and time and fuel use climb speed while the altitude is changing. A short leg shows the altitude reached there. Odd and even thousands follow the course from the first waypoint to the last
    - **Forecast horizon** — `06H / 12H / 24H` (winds aloft window for nav-log calculations)
 8. To **reorder** legs: long-press and drag rows. To **set a different leg active**, tap its row. To **delete** a leg, swipe right-to-left.
 9. To **save** the plan: tap **Load & Save** at the bottom → press **Save** and give it a name.
@@ -2145,12 +2145,12 @@ The navigation log gives you per-leg headings, magnetic variation, wind correcti
 1. Open the **PLAN** tab.
 2. Ensure your route has at least 2 waypoints (build one with **UC-04** if needed).
 
-![Step 3 — PLAN settings row; the **analytics** icon (graph) to the right of the altitude icon opens the Navigation Log](assets/docs/screenshots/22_plan_with_route.png)
+![Step 3 — PLAN settings row; the **analytics** icon (graph) to the right of the forecast dropdown opens the Navigation Log](assets/docs/screenshots/22_plan_with_route.png)
 
 3. Set each leg's altitude in the **Alt** column. An empty cell uses the plan default (3000 ft).
 4. Set the **Forecast horizon** dropdown (`06H / 12H / 24H`) so wind data matches your departure window.
 5. Cruise speed and fuel flow are read once from the selected aircraft when PLAN opens.
-6. Tap the **analytics icon** (graph, to the right of the altitude icon, tooltip *"Navigation log and terrain"*). The **Navigation Log** opens as a full-screen dialog.
+6. Tap the **analytics icon** (graph, to the right of the forecast dropdown, tooltip *"Navigation log and terrain"*). The **Navigation Log** opens as a full-screen dialog.
 
 ![Navigation Log — per-leg grid (top) and Winds & Terrain En Route diagram (bottom)](assets/docs/screenshots/23_plan_navlog.png)
 

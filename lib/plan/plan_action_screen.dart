@@ -3,6 +3,7 @@ import 'package:avaremp/plan/plan_file_widget.dart';
 import 'package:avaremp/plan/plan_load_save_widget.dart';
 import 'package:avaremp/plan/plan_manage_widget.dart';
 import 'package:avaremp/plan/plan_transfer_widget.dart';
+import 'package:avaremp/widgets/tall_button_style.dart';
 import 'package:flutter/material.dart';
 
 class PlanActionScreen extends StatefulWidget {
@@ -59,54 +60,43 @@ class PlanActionState extends State<PlanActionScreen> {
         child:
         Column(children: [
           Expanded(flex: 8, child: Padding(padding: const EdgeInsets.all(10), child: pages[_current])),
-          Expanded(flex: 1, child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(mainAxisAlignment: MainAxisAlignment.end, children:[
+          SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(mainAxisAlignment: MainAxisAlignment.end, children:[
             TextButton(
-                style: _current == 0 ? TextButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                ) : null,
+                style: TallButtonStyle.of(context, selected: _current == 0),
                 child: const Text("Load & Save"),
                 onPressed: () => setState(() {
                   _current = 0;
                 })
             ),
             TextButton(
-                style: _current == 1 ? TextButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                ) : null,
+                style: TallButtonStyle.of(context, selected: _current == 1),
                 child: const Text("Create"),
                 onPressed: () => setState(() {
                   _current = 1;
                 })
             ),
             TextButton(
-                style: _current == 2 ? TextButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                ) : null,
+                style: TallButtonStyle.of(context, selected: _current == 2),
                 child: const Text("Brief & File"),
                 onPressed: () => setState(() {
                   _current = 2;
                 })
             ),
             TextButton(
-                style: _current == 3 ? TextButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                ) : null,
+                style: TallButtonStyle.of(context, selected: _current == 3),
                 child: const Text("Manage"),
                 onPressed: () => setState(() {
                   _current = 3;
                 })
             ),
             TextButton(
-                style: _current == 4 ? TextButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                ) : null,
+                style: TallButtonStyle.of(context, selected: _current == 4),
                 child: const Text("Transfer"),
                 onPressed: () => setState(() {
                   _current = 4;
                 })
             ),
           ])),
-          ),
         ],
         )
     );

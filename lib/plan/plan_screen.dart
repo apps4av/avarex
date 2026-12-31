@@ -5,6 +5,7 @@ import 'package:auto_size_text/auto_size_text.dart';
 import 'package:avaremp/aircraft/aircraft.dart';
 import 'package:avaremp/aircraft/aircraft_performance.dart';
 import 'package:avaremp/constants.dart';
+import 'package:avaremp/widgets/tall_button_style.dart';
 import 'package:avaremp/data/user_database_helper.dart';
 import 'package:avaremp/destination/destination.dart';
 import 'package:avaremp/destination/destination_calculations.dart';
@@ -163,76 +164,91 @@ class PlanScreenState extends State<PlanScreen> {
           ),
           const SizedBox(height: 8),
           if (_actionTab == null)
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _planToolButton(
-                  icon: const Icon(Icons.add),
-                  tooltip: "Insert waypoint",
-                  onPressed: () {
-                    Storage().planSearch = true;
-                    MainScreenState.gotoFind();
-                  },
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: DropdownButtonHideUnderline(
-                  child: DropdownButton2<String>(
-                    buttonStyleData: ButtonStyleData(
-                      height: _planToolExtent,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(_planToolExtent / 2),
-                        border: Border.all(color: Theme.of(context).colorScheme.outline),
+          Row(
+            children: [
+              _planToolButton(
+                icon: const Icon(Icons.add),
+                tooltip: "Insert waypoint",
+                extent: _planEdgeToolExtent,
+                iconSize: 28,
+                onPressed: () {
+                  Storage().planSearch = true;
+                  MainScreenState.gotoFind();
+                },
+              ),
+              Expanded(
+                child: Center(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(right: 4),
+                        child: DropdownButtonHideUnderline(
+                        child: DropdownButton2<String>(
+                          buttonStyleData: ButtonStyleData(
+                            height: _planToolExtent,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(_planToolExtent / 2),
+                              border: Border.all(color: Theme.of(context).colorScheme.outline),
+                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                          ),
+                          iconStyleData: IconStyleData(
+                            iconSize: 20,
+                            iconEnabledColor: Theme.of(context).colorScheme.onSurface,
+                          ),
+                          dropdownStyleData: DropdownStyleData(
+                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
+                          ),
+                          style: Theme.of(context).textTheme.bodyLarge,
+                          isExpanded: false,
+                          valueListenable: ValueNotifier("${Storage().route.fore.toString().padLeft(2, "0")}H"),
+                          items: ["06H", "12H", "24H"].map((String item) {
+                            return DropdownItem<String>(
+                              value: item,
+                              height: 44,
+                              child: Text(item),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            value ??= ["06H", "12H", "24H"][0];
+                            setState(() {
+                              Storage().route.fore = int.parse(value!.substring(0, 2));
+                            });
+                          },
+                        ),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                    ),
-                    iconStyleData: IconStyleData(
-                      iconSize: 20,
-                      iconEnabledColor: Theme.of(context).colorScheme.onSurface,
-                    ),
-                    dropdownStyleData: DropdownStyleData(
-                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
-                    ),
-                    style: Theme.of(context).textTheme.bodyLarge,
-                    isExpanded: false,
-                    valueListenable: ValueNotifier("${Storage().route.fore.toString().padLeft(2, "0")}H"),
-                    items: ["06H", "12H", "24H"].map((String item) {
-                      return DropdownItem<String>(
-                        value: item,
-                        height: 44,
-                        child: Text(item),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      value ??= ["06H", "12H", "24H"][0];
-                      setState(() {
-                        Storage().route.fore = int.parse(value!.substring(0, 2));
-                      });
-                    },
+                      ),
+                      _planToolButton(
+                        icon: const Icon(Icons.analytics_outlined),
+                        tooltip: "Navigation log and terrain",
+                        onPressed: () {
+                          PlanLineWidgetState.endEditing();
+                          showDialog(
+                            context: context,
+                            builder: (BuildContext context) => Dialog.fullscreen(child: _makeNavLog()),
+                          );
+                        },
+                      ),
+                    ],
                   ),
                 ),
-                ),
-                _calcButton(),
-                _planToolButton(
-                  icon: const Icon(Icons.analytics_outlined),
-                  tooltip: "Navigation log and terrain",
-                  onPressed: () {
-                    PlanLineWidgetState.endEditing();
-                    showDialog(
-                      context: context,
-                      builder: (BuildContext context) => Dialog.fullscreen(child: _makeNavLog()),
-                    );
-                  },
-                ),
-                if (route.length > 0)
-                  _planToolButton(
-                    icon: const Icon(Icons.delete_outline),
-                    tooltip: "Delete entire plan",
-                    onPressed: _confirmDeleteEntirePlan,
-                  ),
-              ],
-            ),
+              ),
+              // Keep the right slot the same width so the middle two stay centered
+              // when the plan is empty and the delete button is hidden.
+              SizedBox(
+                width: _planEdgeToolExtent + 4,
+                child: route.length > 0
+                    ? _planToolButton(
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: "Delete entire plan",
+                        extent: _planEdgeToolExtent,
+                        iconSize: 28,
+                        onPressed: _confirmDeleteEntirePlan,
+                      )
+                    : null,
+              ),
+            ],
           ),
           if (_actionTab == null) const SizedBox(height: 4),
           SingleChildScrollView(
@@ -495,9 +511,7 @@ class PlanScreenState extends State<PlanScreen> {
     return Padding(
       padding: const EdgeInsets.only(right: 4),
       child: TextButton(
-        style: active
-            ? TextButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primaryContainer)
-            : null,
+        style: TallButtonStyle.of(context, selected: active),
         onPressed: () => setState(() => _actionTab = null),
         child: const Text("Plan"),
       ),
@@ -509,9 +523,7 @@ class PlanScreenState extends State<PlanScreen> {
     return Padding(
       padding: const EdgeInsets.only(right: 4),
       child: TextButton(
-        style: active
-            ? TextButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primaryContainer)
-            : null,
+        style: TallButtonStyle.of(context, selected: active),
         onPressed: () => setState(() => _actionTab = tab),
         child: Text(label),
       ),
@@ -566,13 +578,14 @@ class PlanScreenState extends State<PlanScreen> {
   }
 
   static const double _planToolExtent = 40;
+  static const double _planEdgeToolExtent = 52;
 
-  ButtonStyle get _planToolStyle {
+  ButtonStyle _planToolStyle({double extent = _planToolExtent, double iconSize = 22}) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     return IconButton.styleFrom(
-      iconSize: 22,
-      minimumSize: const Size(_planToolExtent, _planToolExtent),
-      fixedSize: const Size(_planToolExtent, _planToolExtent),
+      iconSize: iconSize,
+      minimumSize: Size(extent, extent),
+      fixedSize: Size(extent, extent),
       padding: EdgeInsets.zero,
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       foregroundColor: scheme.onSurface,
@@ -586,11 +599,13 @@ class PlanScreenState extends State<PlanScreen> {
     required Widget icon,
     required String tooltip,
     required VoidCallback? onPressed,
+    double extent = _planToolExtent,
+    double iconSize = 22,
   }) {
     return Padding(
       padding: const EdgeInsets.only(right: 4),
       child: IconButton(
-        style: _planToolStyle,
+        style: _planToolStyle(extent: extent, iconSize: iconSize),
         tooltip: tooltip,
         onPressed: onPressed,
         icon: icon,
@@ -599,39 +614,48 @@ class PlanScreenState extends State<PlanScreen> {
   }
 
   Widget _calcButton() {
-    return Padding(
-      padding: const EdgeInsets.only(right: 4),
-      child: IconButton(
-        style: _planToolStyle,
-        tooltip: "Calculate altitudes",
-        onPressed: _findingBestAltitude ? null : _applyBestCruiseAltitude,
-        icon: _findingBestAltitude
-            ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : const Icon(Icons.height),
-      ),
+    return IconButton(
+      style: _planToolStyle(),
+      tooltip: "Calculate altitudes",
+      onPressed: _findingBestAltitude ? null : _applyBestCruiseAltitude,
+      icon: _findingBestAltitude
+          ? const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.height),
     );
   }
 
   Widget _buildPlanEditor(PlanRoute route) {
     return Column(
       children: [
-        Expanded(
-          flex: 1,
-            child: _whileVisible(route.change, (context) {
-              return ListTile(
+        _whileVisible(route.change, (context) {
+          return Stack(
+            alignment: Alignment.topRight,
+            children: [
+              ListTile(
                 title: PlanLineWidgetState.getHeading(),
                 subtitle: PlanLineWidgetState.getFieldsFromCalculations(
                   Storage().route.totalCalculations,
                 ),
-              );
-            }),
-        ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 4, right: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text("Alt"),
+                    const SizedBox(width: 4),
+                    _calcButton(),
+                  ],
+                ),
+              ),
+            ],
+          );
+        }),
         Expanded(
-          flex: 5,
           child: route.length == 0
               ? Center(
                   child: Column(

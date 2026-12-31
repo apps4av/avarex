@@ -24,6 +24,7 @@ import 'package:latlong2/latlong.dart';
 
 import 'destination/airport.dart';
 import 'constants.dart';
+import 'widgets/tall_button_style.dart';
 import 'package:avaremp/destination/destination.dart';
 import 'weather/metar.dart';
 
@@ -568,9 +569,7 @@ class LongPressScreenState extends State<LongPressScreen> {
                   for (int i = 0; i < labels.length; i++)
                     if (pages[i] != null)
                       TextButton(
-                        style: _index == i
-                            ? TextButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primaryContainer)
-                            : null,
+                        style: TallButtonStyle.of(context, selected: _index == i),
                         child: Text(labels[i]),
                         onPressed: () => setState(() => _index = i),
                       ),

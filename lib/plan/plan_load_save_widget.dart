@@ -1,4 +1,5 @@
 import 'package:avaremp/data/user_database_helper.dart';
+import 'package:avaremp/widgets/tall_button_style.dart';
 
 import 'plan_route.dart';
 import 'package:avaremp/storage.dart';
@@ -57,6 +58,7 @@ class PlanLoadSaveWidgetState extends State<PlanLoadSaveWidget> {
                 ),
                 const SizedBox(width: 12),
                 TextButton.icon(
+                  style: TallButtonStyle.of(context),
                   onPressed: () {
                     _saveRoute(Storage().route);
                   },

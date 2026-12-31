@@ -174,7 +174,9 @@ class PlanLineWidgetState extends State<PlanLineWidget> {
       Expanded(flex: 1, child: Text("Crs")),
       Expanded(flex: 1, child: Text("Time")),
       Expanded(flex: 1, child: Text("Fuel")),
-      Expanded(flex: 1, child: Text("Alt")),
+      // Leave the last column for the Alt label and the altitude button,
+      // which sit in a stack at the top right of the header.
+      Expanded(flex: 1, child: SizedBox.shrink()),
     ]);
   }
 

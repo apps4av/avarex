@@ -7,6 +7,7 @@ import 'package:avaremp/utils/toast.dart';
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'constants.dart';
+import 'widgets/tall_button_style.dart';
 import 'package:avaremp/destination/destination.dart';
 import 'io/gps.dart';
 import 'data/main_database_helper.dart';
@@ -350,9 +351,7 @@ class FindScreenState extends State<FindScreen> {
                 child: Row(
                   children: [
                     TextButton(
-                      style: _recent && _searchText.isEmpty
-                          ? TextButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primaryContainer)
-                          : null,
+                      style: TallButtonStyle.of(context, selected: _recent && _searchText.isEmpty),
                       onPressed: () {
                         setState(() {
                           _recent = true;
@@ -363,9 +362,7 @@ class FindScreenState extends State<FindScreen> {
                     ),
                     const SizedBox(width: 4),
                     TextButton(
-                      style: !_recent && _runwayLength == 0 && _searchText.isEmpty
-                          ? TextButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primaryContainer)
-                          : null,
+                      style: TallButtonStyle.of(context, selected: !_recent && _runwayLength == 0 && _searchText.isEmpty),
                       onPressed: () {
                         setState(() {
                           _recent = false;
@@ -377,9 +374,7 @@ class FindScreenState extends State<FindScreen> {
                     ),
                     const SizedBox(width: 4),
                     TextButton(
-                      style: !_recent && _runwayLength == 2000 && _searchText.isEmpty
-                          ? TextButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primaryContainer)
-                          : null,
+                      style: TallButtonStyle.of(context, selected: !_recent && _runwayLength == 2000 && _searchText.isEmpty),
                       onPressed: () {
                         setState(() {
                           _runwayLength = 2000;
@@ -391,9 +386,7 @@ class FindScreenState extends State<FindScreen> {
                     ),
                     const SizedBox(width: 4),
                     TextButton(
-                      style: !_recent && _runwayLength == 4000 && _searchText.isEmpty
-                          ? TextButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primaryContainer)
-                          : null,
+                      style: TallButtonStyle.of(context, selected: !_recent && _runwayLength == 4000 && _searchText.isEmpty),
                       onPressed: () {
                         setState(() {
                           _runwayLength = 4000;
