@@ -404,8 +404,8 @@ Alerts share the global **Audible Alerts** control (`MAP → Map Settings`) with
 ### 4.10 Rubber banding
 
 - Activate via `Rubber Banding Off` in the `Map Settings` popup (the row reads `Rubber Banding On` and is highlighted when active)
-- Long-press a waypoint marker or its label and drag to reposition it. Airway and procedure waypoints do not move
-- While you drag, black crosses with a white outline mark nearby airports, seaplane bases, navaids, and fixes within about 10 NM of your finger. In track-up they turn with the map
+- Long-press a waypoint marker or its label and drag to reposition it. The waypoint stays above your finger while you drag. Airway and procedure waypoints do not move
+- While you drag, black crosses with a white outline mark nearby airports, seaplane bases, navaids, and fixes within about 10 NM of the waypoint. In track-up they turn with the map
 - On release, snaps to the nearest chart place when one is close, otherwise the waypoint stays where you let go, and the route is rebuilt
 - Must be explicitly enabled to prevent accidental edits
 
@@ -1841,7 +1841,7 @@ Use this to adjust waypoints graphically.
 1. Ensure your route has waypoints (`PLAN` tab or destination popup `+Plan`).
 2. Go to `MAP`.
 3. Tap the **gear** icon to the right of `Menu`, then tap `Rubber Banding Off` to enable it (the row changes to `Rubber Banding On` and is highlighted).
-4. Long-press a waypoint marker or label and drag to a new position. Crosses mark nearby airports, navaids, and fixes as you drag.
+4. Long-press a waypoint marker or label and drag to a new position. The waypoint stays above your finger. Crosses mark nearby airports, navaids, and fixes as you drag.
 5. Release to snap to a nearby chart place, or keep the point you released, and rebuild the route.
 6. Turn rubber banding off when done to avoid accidental edits.
 

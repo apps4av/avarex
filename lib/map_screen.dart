@@ -74,10 +74,9 @@ class MapScreenState extends State<MapScreen> {
   bool _interacting = false;
   bool _rubberBanding = false;
   // Crosses for the nearest chart places while a waypoint is being dragged.
+  // Loaded once when the drag starts and left unchanged until the drag ends.
   final ValueNotifier<List<Destination>> _rubberBandPlaces = ValueNotifier(const []);
   int _rubberBandQuery = 0;
-  DateTime _rubberBandQueriedAt = DateTime.fromMillisecondsSinceEpoch(0);
-  LatLng? _rubberBandQueryPoint;
   final Ruler _ruler = Ruler();
   // Finger positions from the map's two-finger zoom/pan, keyed by pointer id.
   final Map<int, LatLng> _dtlPointers = <int, LatLng>{};
@@ -91,6 +90,9 @@ class MapScreenState extends State<MapScreen> {
   String _type = Storage().settings.getChartType();
   int _maxZoom = ChartCategory.chartTypeToZoom(Storage().settings.getChartType());
   final MapController _controller = MapController();
+  final GlobalKey _mapKey = GlobalKey();
+  // Keep the dragged waypoint above the finger so the touch point stays visible.
+  static const double _rubberBandAboveFinger = 64;
   // get layers and states from settings
   final List<String> _layers = Storage().settings.getLayers();
   final List<double> _layersOpacity = Storage().settings.getLayersOpacity();
@@ -310,50 +312,31 @@ class MapScreenState extends State<MapScreen> {
     super.dispose();
   }
 
-  /// Nearest chart places around the finger, drawn while rubber banding.
+  /// Map coordinate for a rubber-band touch, placed above the finger.
+  LatLng _rubberBandLatLng(Offset globalPosition) {
+    final RenderBox? box = _mapKey.currentContext?.findRenderObject() as RenderBox?;
+    final Offset local = box == null ? globalPosition : box.globalToLocal(globalPosition);
+    return _controller.camera.screenOffsetToLatLng(
+      Offset(local.dx, local.dy - _rubberBandAboveFinger),
+    );
+  }
+
+  /// Query nearby chart places once at the start of a rubber-band drag.
   void _queryRubberBandPlaces(LatLng point) {
-    final DateTime now = DateTime.now();
-    final LatLng? previous = _rubberBandQueryPoint;
-    final bool recent = now.difference(_rubberBandQueriedAt).inMilliseconds < 150;
-    if (recent && previous != null) {
-      final double moved = (point.latitude - previous.latitude).abs() +
-          (point.longitude - previous.longitude).abs();
-      if (moved < 0.02) {
-        return;
-      }
-    }
-    _rubberBandQueriedAt = now;
-    _rubberBandQueryPoint = point;
     final int query = ++_rubberBandQuery;
     MainDatabaseHelper.db.findNear(point, largeArea: true).then((List<Destination> places) {
       if (!mounted || query != _rubberBandQuery || !_rubberBanding) {
         return;
       }
-      final List<Destination> next = [
+      _rubberBandPlaces.value = [
         for (final Destination place in places)
           if (place.type != Destination.typeGps) place,
       ];
-      final List<Destination> shown = _rubberBandPlaces.value;
-      if (shown.length == next.length) {
-        bool same = true;
-        for (int i = 0; i < shown.length; i++) {
-          if (shown[i].locationID != next[i].locationID || shown[i].type != next[i].type) {
-            same = false;
-            break;
-          }
-        }
-        if (same) {
-          return;
-        }
-      }
-      _rubberBandPlaces.value = next;
     });
   }
 
   void _clearRubberBandPlaces() {
     _rubberBandQuery++;
-    _rubberBandQueryPoint = null;
-    _rubberBandQueriedAt = DateTime.fromMillisecondsSinceEpoch(0);
     if (_rubberBandPlaces.value.isEmpty) {
       return;
     }
@@ -1528,9 +1511,8 @@ class MapScreenState extends State<MapScreen> {
                                   return;
                                 }
                                 if(_rubberBanding) { // start rubber banding
-                                  LatLng l = _controller.camera.screenOffsetToLatLng(Offset(details.globalPosition.dx, details.globalPosition.dy));
+                                  LatLng l = _rubberBandLatLng(details.globalPosition);
                                   Storage().route.replaceDestination(index, l);
-                                  _queryRubberBandPlaces(l);
                                 }
                              },
                               onLongPressCancel: () {
@@ -1542,14 +1524,14 @@ class MapScreenState extends State<MapScreen> {
                                   return;
                                 }
                                 _rubberBanding = true;
-                                _queryRubberBandPlaces(_controller.camera.screenOffsetToLatLng(Offset(details.globalPosition.dx, details.globalPosition.dy)));
+                                _queryRubberBandPlaces(_rubberBandLatLng(details.globalPosition));
                               },
                               onLongPressEnd: (details) {
                                 if(!Storage().settings.isRubberBanding()) {
                                   return;
                                 }
                                 _rubberBanding = false;
-                                LatLng l = _controller.camera.screenOffsetToLatLng(Offset(details.globalPosition.dx, details.globalPosition.dy));
+                                LatLng l = _rubberBandLatLng(details.globalPosition);
                                 Storage().route.replaceDestinationFromDb(index, l);
                                 Storage().rubberBandChange.value++;
                                 _clearRubberBandPlaces();
@@ -1575,9 +1557,8 @@ class MapScreenState extends State<MapScreen> {
                                   return;
                                 }
                                 if(_rubberBanding) { // start rubber banding
-                                  LatLng l = _controller.camera.screenOffsetToLatLng(Offset(details.globalPosition.dx, details.globalPosition.dy));
+                                  LatLng l = _rubberBandLatLng(details.globalPosition);
                                   Storage().route.replaceDestination(index, l);
-                                  _queryRubberBandPlaces(l);
                                 }
                               },
                               onLongPressCancel: () {
@@ -1592,14 +1573,14 @@ class MapScreenState extends State<MapScreen> {
                                   return;
                                 }
                                 _rubberBanding = true;
-                                _queryRubberBandPlaces(_controller.camera.screenOffsetToLatLng(Offset(details.globalPosition.dx, details.globalPosition.dy)));
+                                _queryRubberBandPlaces(_rubberBandLatLng(details.globalPosition));
                               },
                               onLongPressEnd: (details) {
                                 if(!Storage().settings.isRubberBanding()) {
                                   return;
                                 }
                                 _rubberBanding = false;
-                                LatLng l = _controller.camera.screenOffsetToLatLng(Offset(details.globalPosition.dx, details.globalPosition.dy));
+                                LatLng l = _rubberBandLatLng(details.globalPosition);
                                 Storage().route.replaceDestinationFromDb(index, l);
                                 Storage().rubberBandChange.value++;
                                 _clearRubberBandPlaces();
@@ -1768,6 +1749,7 @@ class MapScreenState extends State<MapScreen> {
     );
 
     final FlutterMap map = FlutterMap(
+      key: _mapKey,
       mapController: _controller,
       options: opts,
       children: layers,
