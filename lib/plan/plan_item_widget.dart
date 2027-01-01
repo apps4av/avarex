@@ -30,6 +30,42 @@ class PlanItemWidget extends StatefulWidget {
 
 class PlanItemWidgetState extends State<PlanItemWidget> {
   /// Name plus the ACTIVE badge, kept inside the tile width. A plain [Row] lets a long procedure name paint past the edge.
+  int _routeIndex() {
+    final route = Storage().route;
+    for (int index = 0; index < route.length; index++) {
+      if (route.getWaypointAt(index) == widget.waypoint) {
+        return index;
+      }
+    }
+    return -1;
+  }
+
+  Color _planLegColor({int? fixIndex}) {
+    final int currentIndex = Storage().route.currentWaypointIndex;
+    final int index = _routeIndex();
+    if (currentIndex < 0 || index < 0) {
+      return Constants.planNextColor;
+    }
+    if (index < currentIndex) {
+      return Constants.planPassedColor;
+    }
+    if (index > currentIndex) {
+      return Constants.planNextColor;
+    }
+    if (fixIndex == null) {
+      return Constants.planCurrentColor;
+    }
+    final int currentFix = widget.waypoint.currentDestinationIndex;
+    if (fixIndex < currentFix) {
+      return Constants.planPassedColor;
+    }
+    if (fixIndex > currentFix) {
+      return Constants.planNextColor;
+    }
+    return Constants.planCurrentColor;
+  }
+
+  /// Name plus the ACTIVE badge, kept inside the tile width. A plain [Row] lets a long procedure name paint past the edge.
   Widget _waypointTitle(
     String name, {
     bool current = false,
@@ -125,6 +161,7 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
         _showEditDialog(
           name: name,
           fixIndex: fixIndex,
+          inSequence: fixIndex != null,
         );
       },
     );
@@ -133,6 +170,7 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
   Future<void> _showEditDialog({
     required String name,
     required int? fixIndex,
+    required bool inSequence,
   }) async {
     final _PlanWaypointEdit? result = await showDialog<_PlanWaypointEdit>(
       context: context,
@@ -140,6 +178,12 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
         return _PlanWaypointDialog(
           name: name,
           altitude: Storage().route.rowAltitude(widget.waypoint, fixIndex),
+          inSequence: inSequence,
+          onAltitude: (int value) {
+            Storage()
+                .route
+                .setLegAltitude(widget.waypoint, fixIndex, value);
+          },
         );
       },
     );
@@ -156,16 +200,6 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
     }
     if (result.insertAfter) {
       widget.onInsertAfter();
-      return;
-    }
-    if (result.clearAltitude) {
-      Storage().route.clearLegAltitude(widget.waypoint, fixIndex);
-      return;
-    }
-    if (result.altitude != null) {
-      Storage()
-          .route
-          .setLegAltitude(widget.waypoint, fixIndex, result.altitude!);
     }
   }
 
@@ -235,7 +269,16 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
 
       columnContent.add(
         Container(
-          color: isCurrentInAirway ? currentColor.withAlpha(20) : null,
+          decoration: BoxDecoration(
+            color: isCurrentInAirway ? currentColor.withAlpha(20) : null,
+            border: isCurrentInAirway
+                ? null
+                : Border.all(
+                    color: _planLegColor(fixIndex: index),
+                    width: 2,
+                  ),
+            borderRadius: BorderRadius.circular(8),
+          ),
           child: ListTile(
             title: _waypointTitle(name,
                 current: isCurrentInAirway, emphasize: false),
@@ -258,43 +301,22 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
 }
 
 class _PlanWaypointEdit {
-  final int? altitude;
-  final bool clearAltitude;
   final bool delete;
   final bool insertBefore;
   final bool insertAfter;
 
-  const _PlanWaypointEdit.altitude(this.altitude)
-      : clearAltitude = false,
-        delete = false,
-        insertBefore = false,
-        insertAfter = false;
-
-  const _PlanWaypointEdit.clear()
-      : altitude = null,
-        clearAltitude = true,
-        delete = false,
-        insertBefore = false,
-        insertAfter = false;
-
   const _PlanWaypointEdit.delete()
-      : altitude = null,
-        clearAltitude = false,
-        delete = true,
+      : delete = true,
         insertBefore = false,
         insertAfter = false;
 
   const _PlanWaypointEdit.insertBefore()
-      : altitude = null,
-        clearAltitude = false,
-        delete = false,
+      : delete = false,
         insertBefore = true,
         insertAfter = false;
 
   const _PlanWaypointEdit.insertAfter()
-      : altitude = null,
-        clearAltitude = false,
-        delete = false,
+      : delete = false,
         insertBefore = false,
         insertAfter = true;
 }
@@ -302,10 +324,14 @@ class _PlanWaypointEdit {
 class _PlanWaypointDialog extends StatefulWidget {
   final String name;
   final int altitude;
+  final bool inSequence;
+  final ValueChanged<int> onAltitude;
 
   const _PlanWaypointDialog({
     required this.name,
     required this.altitude,
+    required this.inSequence,
+    required this.onAltitude,
   });
 
   @override
@@ -314,11 +340,13 @@ class _PlanWaypointDialog extends StatefulWidget {
 
 class _PlanWaypointDialogState extends State<_PlanWaypointDialog> {
   late final TextEditingController _controller;
+  late int _altitude;
 
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController(text: widget.altitude.toString());
+    _altitude = widget.altitude;
+    _controller = TextEditingController(text: _altitude.toString());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       FocusManager.instance.primaryFocus?.unfocus();
     });
@@ -333,14 +361,75 @@ class _PlanWaypointDialogState extends State<_PlanWaypointDialog> {
   void _save() {
     final String text = _controller.text.trim();
     if (text.isEmpty) {
-      Navigator.pop(context, const _PlanWaypointEdit.clear());
+      _controller.text = _altitude.toString();
+      FocusManager.instance.primaryFocus?.unfocus();
       return;
     }
     final int? value = int.tryParse(text);
     if (value == null || value > 60000) {
       return;
     }
-    Navigator.pop(context, _PlanWaypointEdit.altitude(value));
+    _altitude = value;
+    widget.onAltitude(value);
+    FocusManager.instance.primaryFocus?.unfocus();
+  }
+
+  Widget _actionLabel(String text, double rowHeight) {
+    return Expanded(
+      child: SizedBox(
+        height: rowHeight,
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            text,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _slideDelete(double rowHeight) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final Widget slide = Dismissible(
+      key: const ValueKey<String>("plan-waypoint-delete"),
+      direction: widget.inSequence
+          ? DismissDirection.none
+          : DismissDirection.endToStart,
+      background: Align(
+        alignment: Alignment.centerRight,
+        child: Icon(Icons.delete_forever, size: 28, color: scheme.error),
+      ),
+      confirmDismiss: (DismissDirection direction) async {
+        Navigator.pop(context, const _PlanWaypointEdit.delete());
+        return false;
+      },
+      child: Container(
+        width: double.infinity,
+        height: rowHeight,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: const Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.swipe_left, size: 28),
+            Text("Delete", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+          ],
+        ),
+      ),
+    );
+    return Expanded(
+      child: SizedBox(
+        height: rowHeight,
+        width: double.infinity,
+        child: widget.inSequence ? Opacity(opacity: 0.38, child: slide) : slide,
+      ),
+    );
   }
 
   @override
@@ -351,13 +440,9 @@ class _PlanWaypointDialogState extends State<_PlanWaypointDialog> {
               fontWeight: FontWeight.w700,
             );
     const double rowHeight = 48;
-    final ButtonStyle deleteStyle = FilledButton.styleFrom(
-      minimumSize: const Size(0, rowHeight),
-      maximumSize: const Size(double.infinity, rowHeight),
-      backgroundColor: scheme.error,
-      foregroundColor: scheme.onError,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    const TextStyle actionButtonTextStyle = TextStyle(
+      fontSize: 20,
+      fontWeight: FontWeight.w700,
     );
     final ButtonStyle changeStyle = FilledButton.styleFrom(
       minimumSize: const Size(0, rowHeight),
@@ -407,12 +492,17 @@ class _PlanWaypointDialogState extends State<_PlanWaypointDialog> {
                     children: [
                       Row(
                         children: [
+                          _actionLabel("Change altitude", rowHeight),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: SizedBox(
                               height: rowHeight,
                               child: TextField(
                                 controller: _controller,
                                 autofocus: false,
+                                onTap: () {
+                                  _controller.clear();
+                                },
                                 textAlign: TextAlign.center,
                                 style: Theme.of(context)
                                     .textTheme
@@ -421,6 +511,7 @@ class _PlanWaypointDialogState extends State<_PlanWaypointDialog> {
                                       fontWeight: FontWeight.w600,
                                     ),
                                 keyboardType: TextInputType.number,
+                                textInputAction: TextInputAction.done,
                                 inputFormatters: [
                                   FilteringTextInputFormatter.digitsOnly
                                 ],
@@ -441,6 +532,20 @@ class _PlanWaypointDialogState extends State<_PlanWaypointDialog> {
                               ),
                             ),
                           ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          _actionLabel("Delete this waypoint", rowHeight),
+                          const SizedBox(width: 12),
+                          _slideDelete(rowHeight),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          _actionLabel("Insert a new waypoint", rowHeight),
                           const SizedBox(width: 12),
                           Expanded(
                             child: SizedBox(
@@ -448,75 +553,21 @@ class _PlanWaypointDialogState extends State<_PlanWaypointDialog> {
                               width: double.infinity,
                               child: FilledButton(
                                 style: changeStyle,
-                                onPressed: _save,
-                                child: const Text("Change Altitude"),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: SizedBox(
-                              height: rowHeight,
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: IconButton(
-                                  tooltip: "Delete Waypoint",
-                                  icon: const Icon(Icons.delete_outline),
-                                  color: scheme.error,
-                                  onPressed: () => Navigator.pop(context,
-                                      const _PlanWaypointEdit.delete()),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: SizedBox(
-                              height: rowHeight,
-                              width: double.infinity,
-                              child: FilledButton(
-                                style: deleteStyle,
-                                onPressed: () => Navigator.pop(
-                                    context, const _PlanWaypointEdit.delete()),
-                                child: const Text("Delete Waypoint"),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: SizedBox(
-                              height: rowHeight,
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: IconButton(
-                                  tooltip: "Insert Waypoint Before",
-                                  icon: const Icon(Icons.arrow_upward),
-                                  onPressed: () => Navigator.pop(context,
-                                      const _PlanWaypointEdit.insertBefore()),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: SizedBox(
-                              height: rowHeight,
-                              width: double.infinity,
-                              child: FilledButton(
-                                style: changeStyle,
-                                onPressed: () => Navigator.pop(context,
-                                    const _PlanWaypointEdit.insertBefore()),
-                                child: const FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text("Insert Waypoint Before"),
+                                onPressed: widget.inSequence
+                                    ? null
+                                    : () => Navigator.pop(context,
+                                        const _PlanWaypointEdit.insertBefore()),
+                                child: const Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.add, size: 22),
+                                    SizedBox(width: 4),
+                                    Text(
+                                      "Before",
+                                      style: actionButtonTextStyle,
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
@@ -526,20 +577,7 @@ class _PlanWaypointDialogState extends State<_PlanWaypointDialog> {
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          Expanded(
-                            child: SizedBox(
-                              height: rowHeight,
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: IconButton(
-                                  tooltip: "Insert Waypoint After",
-                                  icon: const Icon(Icons.arrow_downward),
-                                  onPressed: () => Navigator.pop(context,
-                                      const _PlanWaypointEdit.insertAfter()),
-                                ),
-                              ),
-                            ),
-                          ),
+                          _actionLabel("Insert a new waypoint", rowHeight),
                           const SizedBox(width: 12),
                           Expanded(
                             child: SizedBox(
@@ -547,11 +585,21 @@ class _PlanWaypointDialogState extends State<_PlanWaypointDialog> {
                               width: double.infinity,
                               child: FilledButton(
                                 style: changeStyle,
-                                onPressed: () => Navigator.pop(context,
-                                    const _PlanWaypointEdit.insertAfter()),
-                                child: const FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text("Insert Waypoint After"),
+                                onPressed: widget.inSequence
+                                    ? null
+                                    : () => Navigator.pop(context,
+                                        const _PlanWaypointEdit.insertAfter()),
+                                child: const Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.add, size: 22),
+                                    SizedBox(width: 4),
+                                    Text(
+                                      "After",
+                                      style: actionButtonTextStyle,
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),

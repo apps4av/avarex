@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../constants.dart';
 import '../utils/toast.dart';
+import '../widgets/tab_empty_message.dart';
 import 'data/community_repository.dart';
 import 'models/notification_prefs.dart';
 import 'models/pilot_group.dart';
@@ -75,12 +76,9 @@ class NotificationSettingsScreen extends StatelessWidget {
                 builder: (context, snap) {
                   final groups = snap.data ?? const <PilotGroup>[];
                   if (groups.isEmpty) {
-                    return Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Text(
-                        "You're not in any groups yet.",
-                        style: TextStyle(color: scheme.outline),
-                      ),
+                    return const TabEmptyMessage(
+                      icon: Icons.groups_2_outlined,
+                      title: "You're not in any groups yet.",
                     );
                   }
                   return Column(

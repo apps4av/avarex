@@ -3,6 +3,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../utils/firestore_write.dart';
 import '../utils/toast.dart';
+import '../widgets/tab_empty_message.dart';
 import 'data/airport_business_repository.dart';
 import 'models/airport_business.dart';
 import 'models/business_review.dart';
@@ -113,7 +114,18 @@ class AirportBusinessesView extends StatelessWidget {
             ),
             if (data.isFromCache) const _OfflineBanner(),
             if (items.isEmpty)
-              _EmptyView(airport: _airport, offline: data.isFromCache)
+              data.isFromCache
+                  ? TabEmptyMessage(
+                      icon: Icons.cloud_off,
+                      title: "You're offline",
+                      subtitle:
+                          "$_airport's businesses aren't saved on this device yet — reconnect to load them.",
+                    )
+                  : TabEmptyMessage(
+                      icon: Icons.storefront_outlined,
+                      title: "No businesses listed for $_airport yet.",
+                      subtitle: "Tap “Add” to be the first to contribute.",
+                    )
             else
               for (final b in items) _BusinessTile(business: b),
           ],
@@ -488,10 +500,10 @@ class _BusinessTileState extends State<_BusinessTile> {
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (reviews.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Text("No reviews yet. Be the first!",
-                    style: TextStyle(color: scheme.outline)),
+              const TabEmptyMessage(
+                icon: Icons.rate_review_outlined,
+                title: "No reviews yet",
+                subtitle: "Be the first!",
               )
             else
               for (final r in reviews) _reviewCard(r),
@@ -547,40 +559,6 @@ class _BusinessTileState extends State<_BusinessTile> {
   }
 }
 
-class _EmptyView extends StatelessWidget {
-  final String airport;
-  final bool offline;
-  const _EmptyView({required this.airport, this.offline = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        children: [
-          Icon(offline ? Icons.cloud_off : Icons.storefront_outlined,
-              size: 48, color: scheme.outline),
-          const SizedBox(height: 12),
-          Text(
-              offline
-                  ? "You're offline. $airport's businesses aren't saved on "
-                      "this device yet — reconnect to load them."
-                  : "No businesses listed for $airport yet.",
-              textAlign: TextAlign.center,
-              style: TextStyle(color: scheme.outline)),
-          if (!offline) ...[
-            const SizedBox(height: 4),
-            Text("Tap “Add” to be the first to contribute.",
-                textAlign: TextAlign.center,
-                style: TextStyle(color: scheme.outline, fontSize: 12)),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
 /// Shown above the list when the businesses came only from the local cache
 /// (i.e. the device is offline).
 class _OfflineBanner extends StatelessWidget {
@@ -623,25 +601,12 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.cloud_off, size: 48, color: scheme.error),
-            const SizedBox(height: 12),
-            Text(
-              _isPermissionDenied
-                  ? "You need to be signed in to view airport businesses."
-                  : "Could not load businesses.\n$error",
-              textAlign: TextAlign.center,
-              style: TextStyle(color: scheme.outline),
-            ),
-          ],
-        ),
-      ),
+    return TabEmptyMessage(
+      icon: Icons.cloud_off,
+      title: _isPermissionDenied
+          ? "You need to be signed in to view airport businesses."
+          : "Could not load businesses.",
+      subtitle: _isPermissionDenied ? null : error,
     );
   }
 }

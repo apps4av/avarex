@@ -440,7 +440,7 @@ Possible tabs:
 - **3D**: Class B, C, and D shelves, plus restricted, warning, prohibited, and MOA areas, within 25 NM of this place, from the Vector Map database. Drag to rotate, pinch to zoom, and drag with two fingers to pan. Class colors match the Vector Map (B blue, C magenta, D light blue). Restricted areas are red, warning areas are brown, prohibited areas are purple, and MOAs are olive. Each shelf is labeled with its altitude range, for example `25-43`. An airport with surface airspace is named on the ground, such as `KMHT`. Each airport inside 25 NM is also drawn as its runway diagram on the ground at the field. The pavement follows the runway ends. A field with one runway and no ends uses that runway's length and heading. Pavement matches the AD tab, with the runway numbers at the ends. Areas without an airport, such as `R-4101A SF-25`, keep the name on the shelf. Altitudes are hundreds of feet MSL (`25-43` is 2500–4300; `05` is 500; `SF` is the surface; `UNL` is unlimited). Anything above 10,000 ft is cut there so a tall area does not cover the airport. The cut is an open dashed top with a fading outline and upward marks, and the label still shows the real ceiling (`R-5203 SF-500`). Obstacles from the main database are red lines from the ground to the obstacle top. A yellow line marks the long-press point. Downloaded Elevation tiles are drawn as terrain, brown and red within 500 ft of altitude. A shelf floor that is below that terrain, including surface Class D, is drawn from the ground up so the volume does not continue under the surface. The ownship is a larger white dot with a black ring that pulses once a second, so it is not a traffic dot, and it moves with the aircraft while it is inside this 25 NM area. A red-to-white arrow on the dot points along the track and lines up with the north crosshair. With a live attitude heading, the arrow follows that heading. The label beside the dot shows the magnetic direction and heading, such as `E 090°`. The active plan is drawn at each leg's altitude: cyan for the part already flown, purple for the current leg, and grey ahead, matching the map. The line leaves a departure airport at field elevation and arrives at a destination airport at field elevation. The glide ring is a white circle with an orange halo on the surface, and an orange cone from the aircraft down to that circle. When the `TFR` layer is on, areas in effect are red volumes and later ones are brown. A TFR whose floor is above the picture is a dashed outline at the top of the scale with arrows pointing up. When `Game TFR` is on, each venue is an orange cylinder 3 NM across, from the surface to 3000 ft above the ground. Chips along the bottom show or hide Class `B`, `C`, and `D`, `SUA` (restricted, warning, prohibited, and MOA), terrain, `TFR`, `Game TFR`, the plan, and obstacles. **Reset** restores the view. If Vector Map is not downloaded, the page says so.
 - **3DW**: the same 3D box as 3D Weather, for weather instead of airspace, centered on this place, with the yellow long-press mark. It shows the terrain, the runway diagrams, the aircraft with the same track arrow and heading label as `3D`, and the winds aloft. Use the build buttons for 3D radar, lightning, icing, and turbulence. See Section 9.8.1.
 - **ST**: sounding chart/image for the area (Skew-T diagram)
-- **Business**: for airports, lists the crowd-sourced businesses/FBOs for that airport inline (free; sign-in required) with details and reviews shown in place — see Section 11.7
+- **Business**: for airports, lists the crowd-sourced businesses/FBOs for that airport inline (free; sign-in required) with details and reviews shown in place — see Section 11.7. When none are listed, the tab shows `No businesses listed` for that airport, using the same empty-message layout as `No plates available`.
 
 If nearby alternatives exist, a horizontal "Nearby" selector appears.
 
@@ -562,15 +562,15 @@ After waypoints are added (e.g. `KBOS BOS CMK KHPN`), each row shows distance, c
 ### 7.2 Main plan editor
 
 - Reorderable waypoint list (long-press and drag to reorder)
-- Edit button on the right of each waypoint: opens a dialog with the waypoint name at the top, a close cross at the top right, then a divider, then two columns. The left column shows the altitude field, a delete icon, an up arrow, then a down arrow. The right column shows **Change Altitude**, **Delete Waypoint**, **Insert Waypoint Before**, then **Insert Waypoint After**. The dialog opens without focusing the altitude field. **Change Altitude** keeps a new altitude, **Delete Waypoint** removes that waypoint, **Insert Waypoint Before** opens `FIND` and the next selection is inserted before that waypoint, **Insert Waypoint After** opens `FIND` and the next selection is inserted after that waypoint, the close cross leaves the row unchanged
-- Tap row to set current waypoint (highlighted in purple with "ACTIVE" badge)
+- Edit button on the right of each waypoint: opens a dialog with the waypoint name at the top, a close cross at the top right, then a divider, then two columns. The left column shows **Change altitude**, then **Delete this waypoint**, **Insert a new waypoint**, and **Insert a new waypoint**. The right column shows the altitude field, a slide **Delete** like the one in `Documents`, **Before** with a plus icon, then **After** with a plus icon. The dialog opens without focusing the altitude field. Tap the altitude field to clear it. Type a new altitude and tap Done on the keyboard to keep it. The dialog stays open. If the field is empty, Done leaves the current altitude unchanged. Slide **Delete** left to remove that waypoint. **Before** opens `FIND` and the next selection is inserted before that waypoint. **After** opens `FIND` and the next selection is inserted after that waypoint. The close cross leaves the row unchanged. For a fix inside an airway or procedure, the slide **Delete**, **Before**, and **After** controls are grayed out
+- Tap row to set current waypoint (highlighted in purple with "ACTIVE" badge). Passed waypoint tiles have a cyan border, and tiles still ahead have a gray border, matching the plan lines on `MAP`. The active tile keeps its purple highlight
 - When this device is a **Slave** in `Link`, the plan and the active waypoint follow the master. Edits made on the slave are replaced by the master's next update.
-- **Insert waypoint**: tap the edit button on a waypoint row, then **Insert Waypoint Before** or **Insert Waypoint After**. That opens `FIND`; the next selection is inserted before or after that waypoint, even when a different waypoint is ACTIVE
+- **Insert waypoint**: tap the edit button on a waypoint row, then **Before** or **After**. That opens `FIND`; the next selection is inserted before or after that waypoint, even when a different waypoint is ACTIVE
 - Long press (grab) a waypoint to move it up and down
 - Header row shows plan-wide calculated totals (Distance, Course, Time). Column labels are **Dist**, **Crs**, **Time**, **Alt**, and those columns line up with the waypoint rows. Ground speed and fuel stay on the Navigation Log.
-- Each waypoint row shows **Alt** (feet): the altitude at that waypoint. It starts at the plan default (3000 ft). The first waypoint, when it is an airport, uses that airport's field elevation. Moving an airport into the first row sets Alt back to field elevation. After the altitude icon runs, Alt is the altitude the airplane has reached there while it is still climbing. Once it levels at a cruise altitude, Alt stays on that altitude, and the arrival descent does not replace it with an in-between number. Climb and descent follow best climb speed and rate, so a one-mile leg stays near the altitude it started at and the climb continues on the next leg. The last waypoint stays on the cruise altitude that leg leaves; the path still descends to the runway. Tap the edit button on the right of the row to open a dialog prefilled with that altitude. Type a new altitude and tap **Change Altitude** to aim that leg at it (ground speed, time, and fuel update). The row shows the altitude reached there. Legs after that one keep the altitudes already chosen. Clear the altitude in the dialog and tap **Change Altitude** to go back to the plan default. The waypoint name is at the top of the dialog, with a divider under it. **Change Altitude** is the first action, **Delete Waypoint** is under it, then **Insert Waypoint Before** and **Insert Waypoint After** open `FIND` and insert the next selection before or after that waypoint. The close cross at the top right closes the dialog. Fixes inside an airway or procedure each have their own **Alt** and edit button.
+- Each waypoint row shows **Alt** (feet): the altitude at that waypoint. It starts at the plan default (3000 ft). The first waypoint, when it is an airport, uses that airport's field elevation. Moving an airport into the first row sets Alt back to field elevation. After the altitude icon runs, Alt is the altitude the airplane has reached there while it is still climbing. Once it levels at a cruise altitude, Alt stays on that altitude, and the arrival descent does not replace it with an in-between number. Climb and descent follow best climb speed and rate, so a one-mile leg stays near the altitude it started at and the climb continues on the next leg. The last waypoint stays on the cruise altitude that leg leaves; the path still descends to the runway. Tap the edit button on the right of the row to open a dialog prefilled with that altitude. Tap the altitude field to clear it, type a new altitude, and tap Done on the keyboard to aim that leg at it (ground speed, time, and fuel update). The dialog stays open. The row shows the altitude reached there. Legs after that one keep the altitudes already chosen. If the altitude field is empty, Done leaves the current altitude unchanged. The waypoint name is at the top of the dialog, with a divider under it. **Change altitude** is the first action, with the altitude field on the right. Under it, **Delete this waypoint** is on the left and a slide **Delete** is on the right. Slide **Delete** left to remove the waypoint. The next two rows say **Insert a new waypoint** on the left, with **Before** and **After** on the right. Those open `FIND` and insert the next selection before or after that waypoint. The close cross at the top right closes the dialog. Fixes inside an airway or procedure each have their own **Alt** and edit button. On those nested fixes, the slide **Delete**, **Before**, and **After** controls are grayed out.
 - **Delete entire plan** (trash icon in the heading, above the edit-button column): confirms, then removes all waypoints from the active plan (hidden when the plan is empty)
-- Airways and procedures show as expandable items with nested waypoints
+- Airways and procedures show as expandable items with nested waypoints. Passed nested fixes have a cyan border, and nested fixes still ahead have a gray border. The current nested fix keeps its existing highlight
 
 The **tab row** at the bottom switches what the PLAN tab shows; the active tab is highlighted. Opening PLAN reads cruise speed and fuel flow once from the selected aircraft. That aircraft is the **Performance** screen app-bar **dropdown** (latest selection). Cruise is interpolated at the plan default altitude using the **saved cruise power %** from the Performance **Cruise** tab (ISA deviation 0; custom *My Aircraft* cruise table when that tail is selected, otherwise built-in POH when a template is selected). If no power has been saved yet, **65%** is used. If you have never opened Performance, aircraft selection falls back to the map aircraft setting when set.
 
@@ -590,7 +590,7 @@ Open from the PLAN tab by tapping the floating **analytics** button (graph, tool
 Includes:
 
 - **Wind Forecast** label, then the forecast selector and **altitude icon**, under the per-leg table and above the altitude profile. The selector is 06H / 12H / 24H for the winds aloft forecast period. The altitude icon (tooltip *"Calculate altitudes"*) chooses cruise altitudes for the shortest time from winds aloft and the selected aircraft, at the saved cruise power % and standard-day (ISA deviation 0). The route starts at the departure field elevation and ends with a descent to the arrival field elevation. A climb is the fastest altitude for the rest of the route, at least 1,000 ft above the highest terrain in the next 50 miles, and then it waits 50 miles. A descent can begin 20 miles after the airplane is at that altitude, when the lower altitude is faster over those miles. Climb and descent use **Best Climb Speed** and **Best Climb Rate** from the aircraft. When those fields are empty, the selected built-in aircraft supplies its handbook climb speed and rate. If they are still empty, climb uses three quarters of cruise speed and a rate that slows from about 700 ft/min near the surface to about 100 ft/min at the top of the cruise table. Time and fuel on each leg use climb speed while the altitude is changing and cruise speed while level. Alt at each waypoint is the altitude reached there while the airplane is still climbing, so a short leg stays low while the climb continues. After the airplane levels off, Alt stays on that cruise altitude through the arrival descent. That altitude is a multiple of 500 ft: an odd thousand when the course from the first waypoint to the last is east, and an even thousand when that course is west. Terrain is read every mile, the same spacing as the plan chart. The cruise altitude and the wind used for ground speed stay at least 1,000 ft above the terrain. The altitude line climbs to that clearance at best climb rate, so the first miles of a departure are only as high as that rate allows. The path still meets the runway at the departure and arrival airports. A waypoint **Alt** you type yourself changes that leg to that altitude, using the cruise speed and fuel flow read when PLAN opened. Legs after it keep the altitudes the icon chose. A toast says: Calculated altitudes for shortest flight time based on winds aloft and performance of the aircraft name. If winds aloft are not available, it still picks the fastest altitudes.
-- **Per-leg log grid** with columns: FM (from), TO (to), AL (altitude), TC (true course), VR (variation), MC (magnetic course), WD (wind direction@speed), CA (wind correction angle), MH (magnetic heading), DT (distance), GS (ground speed), TM (time), FC (fuel consumption). AL is the altitude at the waypoint you are flying to. On a short leg that is only as high as the climb has reached, and the cyan line keeps climbing after that waypoint. After the airplane levels off, AL stays on that cruise altitude, and the line still descends to the runway. The last row stays on the cruise altitude its leg leaves. The bottom row of the grid totals DT/TM/FC for the whole plan.
+- **Per-leg log grid** with columns: FM (from), TO (to), AL (altitude), TC (true course), VR (variation), MC (magnetic course), WD (wind direction@speed), CA (wind correction angle), MH (magnetic heading), DT (distance), GS (ground speed), TM (time), FC (fuel consumption). AL is the altitude at the waypoint you are flying to. On a short leg that is only as high as the climb has reached, and the cyan line keeps climbing after that waypoint. After the airplane levels off, AL stays on that cruise altitude, and the line still descends to the runway. The last row stays on the cruise altitude its leg leaves. The bottom row of the grid totals DT/TM/FC for the whole plan. The row for the current waypoint has a magenta background. When the plan has no waypoints, the grid shows `No route created` with `Add waypoints to see navigation log`, and the altitude profile shows `No route for winds aloft`. Both use the same empty-message layout as `No plates available`.
   - Grid is zoomable/pannable; **double-tap** to reset zoom
 - **Winds & Terrain En Route diagram**: combined visualization showing wind components and terrain profile:
   - **Wind heat map**: color-coded cells at altitudes 0-18000 ft along route (green = tailwind, red = headwind, darker = lighter winds, brighter = stronger winds up to 50 kt scale). The last forecast stays on the chart while a newer one downloads
@@ -618,12 +618,13 @@ The action sub-pages are shown inline in the PLAN tab by tapping one of the tab 
 - Load reversed (loads plan in reverse order)
 - Delete saved plan
 - Tap any plan to load immediately
+- When no plans are saved, the list shows `No saved plans` with `Save your current plan above`, using the same empty-message layout as `No plates available`
 
 #### B) Create
 - **Create As Entered**: parse typed route string (space-separated waypoints/airways, e.g., `KBOS V123 KHPN`)
 - **Create IFR Route**: build a plan between two airports (enter `DEPART DEST`) using the built-in offline route generator, which produces a waypoint route over all airways — joining near the departure, following the airway network, and leaving near the destination
 - **Create IFR LA Route**: same as above but restricted to low altitude airways
-- **Show IFR ATC Routes**: show recent ATC routes between departure/destination from 1800wxbrief with last departure times
+- **Show IFR ATC Routes**: show recent ATC routes between departure/destination from 1800wxbrief with last departure times. When none are found, the list shows `No routes found`, using the same empty-message layout as `No plates available`
 - Flight Intelligence can run the same Create actions when you ask it to make a plan. The first change asks once: `Flight Intelligence will need permission to modify AvareX's internal data.` Tap **Allow** or **Deny**. After **Allow**, a created or loaded plan becomes the active plan on `MAP` and `PLAN`. You can also ask it to load or save a plan.
 
 ![Plan Actions → Create — type a route string and use one of the create buttons](assets/docs/screenshots/25_plan_actions_create.png)
@@ -653,6 +654,7 @@ Until a 1800wxbrief.com email is saved, this page is a **Register** form. Use th
 
 #### D) Manage (FAA)
 - Retrieve filed plans
+- When none are on file, the list shows `No flight plans on file` with `File a plan in Brief & File`, using the same empty-message layout as `No plates available`
 - State-aware actions with color coding:
   - **PROPOSED** (blue): **Cancel** or **Depart** (activate with chosen time - opens time picker with sunrise/sunset)
   - **ACTIVE** (green): **Close**
@@ -729,7 +731,7 @@ Type into the **Search** box to find airports, navaids, fixes, or procedures by 
 ### 8.3 Row actions
 
 - Tap row: **Direct-To** the destination (same as the `→D` button on the destination popup) — sets it as your active target, shows it on the map, and switches to MAP
-- When Find was opened from **Insert Waypoint Before** or **Insert Waypoint After** in a waypoint edit dialog, tapping a row **inserts** it into the plan instead and returns to `PLAN`
+- When Find was opened from **Before** or **After** in a waypoint edit dialog, tapping a row **inserts** it into the plan instead and returns to `PLAN`
 - Tap left icon (the airport or place icon): opens destination popup/details
 - Each of these actions shows a toast with an icon, such as `KBVY inserted in the plan`, `KBVY appended to the plan`, or `Destination set to KBVY`
 - The type line shows the type on the left and distance with bearing on the right, such as `AIRPORT` and `2 NM 80°`. Distance is `NM` or `miles` from `MAP` → `Map Settings`
@@ -739,7 +741,7 @@ Type into the **Search** box to find airports, navaids, fixes, or procedures by 
 
 ### 8.4 Address, GPS coordinate, and bearing/distance
 
-The `Search` box takes three exact codes in addition to an identifier. The row that comes back is a `GPS` point: the bold text is the coordinate, and the address or code is the name beside it. Tap the row for Direct-To. Long-press the row to move the map viewport to that point and open `MAP`. Tap the left icon for the destination popup, then `+Plan` or `↓Plan` to put it in the plan. If `FIND` was opened from **Insert Waypoint Before** or **Insert Waypoint After**, tapping the row inserts it and returns to `PLAN`.
+The `Search` box takes three exact codes in addition to an identifier. The row that comes back is a `GPS` point: the bold text is the coordinate, and the address or code is the name beside it. Tap the row for Direct-To. Long-press the row to move the map viewport to that point and open `MAP`. Tap the left icon for the destination popup, then `+Plan` or `↓Plan` to put it in the plan. If `FIND` was opened from **Before** or **After**, tapping the row inserts it and returns to `PLAN`.
 
 **Street address** (internet required):
 
@@ -1131,6 +1133,8 @@ Open: **Menu → Log Book**
 
 ![Log Book — empty state with summary card (Total Hours, Landings, Approaches), Details (chart) button, Import/Export icons in the app bar, and FAB to add a new entry](assets/docs/screenshots/15_logbook_screen.png)
 
+When there are no entries, the list shows `No log entries yet` with **Add your first entry**, using the same empty-message layout as `No plates available`.
+
 Features:
 
 - **Summary Card**:
@@ -1407,8 +1411,8 @@ A pilot-only social network backed by Firebase. Pilots can build a public profil
 
 **Tabs**:
 
-- **My Groups**: groups you own or have been approved to join.
-- **Discover**: searchable list of public groups, sorted by member count.
+- **My Groups**: groups you own or have been approved to join. When you have none, the tab shows `No groups yet`, using the same empty-message layout as `No plates available`.
+- **Discover**: searchable list of public groups, sorted by member count. When none match, the tab shows `No public groups yet` or `No groups match` that search, using the same empty-message layout.
 - **Profile**: your shared pilot profile (display name, home airport, ratings, aircraft, bio).
 
 **Top action**:
@@ -1461,8 +1465,8 @@ A shared booking calendar and club dispatch board for flying clubs, partnerships
 
 **Tabs**:
 
-- **My Schedulers**: schedulers you own or have been approved to join.
-- **Discover**: type a name to find a scheduler to request to join. There is no public browse list because all schedulers are private.
+- **My Schedulers**: schedulers you own or have been approved to join. When you have none, the tab shows `No schedulers yet`, using the same empty-message layout as `No plates available`.
+- **Discover**: type a name to find a scheduler to request to join. There is no public browse list because all schedulers are private. When none match, the tab shows `Search for a scheduler` or `No schedulers match` that search, using the same empty-message layout.
 
 **Top action**:
 
@@ -1547,7 +1551,9 @@ airport's businesses are listed **directly inside the tab** — there is no
 separate screen to open. If you are not signed in, the tab shows a sign-in
 prompt; tapping it takes you to the sign-in screen (the only time this feature
 navigates away), and no subscription or paywall is involved. Once signed in the
-tab refreshes to show the businesses in place.
+tab refreshes to show the businesses in place. When the airport has no listings,
+the tab shows `No businesses listed` for that airport, using the same empty-message
+layout as `No plates available`.
 
 **What you can do** (all in place, without leaving the tab):
 
@@ -1598,7 +1604,7 @@ diagram using its business selector — see Section 6.6.
 
 On iOS, Android, Windows, and macOS, AvareX checks for a message from Apps4Av when you open the app and again when you bring it back to the foreground. If one is waiting, a popup shows its title and text. No account is required. These messages are separate from the Community reply notifications in Section 11.4.
 
-Each current message is also kept on this device. Open `MAP → Menu → Messages`. The list stays until you delete a message. Swipe a row left to delete it on this device. Deleting does not change the message Apps4Av published.
+Each current message is also kept on this device. Open `MAP → Menu → Messages`. The list stays until you delete a message. Swipe a row left to delete it on this device. Deleting does not change the message Apps4Av published. When there are no saved messages, the list shows `No messages` with an icon, using the same empty-message layout as `No plates available`.
 
 - **OK**: closes the popup. The message stays in `Messages`.
 - Select the title, the text, or the web address to copy. A web address, when the message includes one, appears under the text.
@@ -1661,7 +1667,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Build or modify plan | `PLAN tab` |
 | Delete entire plan | `PLAN tab` → trash icon in the heading, above the edit buttons |
 | Change waypoint altitude or delete a waypoint | `PLAN tab` → edit button on the right of the waypoint |
-| Insert waypoint before or after a specific row | `PLAN tab` → edit button → **Insert Waypoint Before** or **Insert Waypoint After** → `FIND` → select destination |
+| Insert waypoint before or after a specific row | `PLAN tab` → edit button → **Before** or **After** → `FIND` → select destination |
 | File FAA plan | `PLAN → Brief & File` |
 | Manage filed plans | `PLAN → Manage` |
 | Load reversed plan | `PLAN → Load & Save → 3-dot menu → Load Reversed` |
@@ -1775,7 +1781,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Terms of Use and privacy | `MAP → Menu → Terms` (also a popup on `MAP` until you sign) |
 | Line up instruments | `MAP → Layers → Instruments → Rearrange` |
 | North-up / track-up orientation | Tap the `MT` instrument, or `MAP → Map Settings → Track Up Off` (label flips to `Track Up On`; olive instrument = track up) |
-| Insert waypoint at position | `PLAN → edit button → Insert Waypoint Before or Insert Waypoint After → FIND → select destination` |
+| Insert waypoint at position | `PLAN → edit button → Before or After → FIND → select destination` |
 | View winds & terrain analysis | `PLAN → floating analytics button → tap diagram for details` |
 
 ---
@@ -1873,7 +1879,7 @@ There are three ways to add a waypoint to the plan; the fastest for a brand-new 
 6. Verify the totals header (Dist 148, Crs 0, Time 01:15 in the example).
 7. Adjust the bottom controls as needed:
    - Cruise speed and fuel flow come from the selected aircraft, read once when PLAN opens
-   - Each waypoint **Alt** column is the altitude reached at that waypoint while the airplane is still climbing. After it levels off, Alt stays on that cruise altitude. A short leg keeps climbing on the next leg. Tap the edit button, clear the altitude, and tap **Change Altitude** to use the plan default (3000 ft)
+   - Each waypoint **Alt** column is the altitude reached at that waypoint while the airplane is still climbing. After it levels off, Alt stays on that cruise altitude. A short leg keeps climbing on the next leg. Tap the edit button, tap the altitude field to clear it, type a new altitude, and tap Done on the keyboard. The dialog stays open. If the field is empty, Done leaves the current altitude unchanged
    - Open the floating **analytics** button at the bottom right for the Navigation Log. Under the table, the **altitude icon** picks the fastest altitude for the rest of the route, at least 1,000 ft above the terrain in the next 50 miles. A climb waits 50 miles, and a descent can begin 20 miles after the airplane is at that altitude. Climb and descent use best climb speed and rate, and time and fuel use climb speed while the altitude is changing. A short leg shows the altitude reached there. Odd and even thousands follow the course from the first waypoint to the last
    - In that same Navigation Log row, set **Wind Forecast** to `06H / 12H / 24H` (winds aloft window for nav-log calculations)
 8. To **reorder** legs: long-press and drag rows. To **set a different leg active**, tap its row. To **change altitude**, **delete**, or **insert a waypoint before or after** a leg, tap the edit button on the right of the row.
@@ -1883,7 +1889,7 @@ Alternative add methods (used after the plan exists):
 
 - From **MAP**: long-press near a destination → tap a row in the popup → `+Plan` (insert at current waypoint) or `↓Plan` (append to end).
 - From **FIND**: search/select an item → on the destination popup tap `+Plan` or `↓Plan`.
-- Tap the edit button on a waypoint row, then **Insert Waypoint Before** or **Insert Waypoint After**, to insert *before* or *after* that row (opens FIND; the next selection inserts there, even if another waypoint is ACTIVE).
+- Tap the edit button on a waypoint row, then **Before** or **After**, to insert *before* or *after* that row (opens FIND; the next selection inserts there, even if another waypoint is ACTIVE).
 
 > See **UC-21** below for using the **navigation log** (floating analytics button) to review leg calculations, winds, and terrain along the route.
 
@@ -2103,7 +2109,7 @@ The **FIND** tab is the fastest way to locate any airport, navaid, fix, or proce
 3. Type the address with `!` at the start and the end. Keep spaces and commas inside the marks. Example: `!123 Main Street, Beverly, MA!`
 4. When the row appears, the bold text is the coordinate and the address is the name beside it. The type line starts with `GPS`.
 5. **Tap the row** to Direct-To that point and switch to MAP. **Long-press the row** to move the map viewport to that point and open `MAP`.
-6. To put it in the plan, tap the left icon, then `+Plan` or `↓Plan`. If you opened `FIND` from **Insert Waypoint Before** or **Insert Waypoint After**, tapping the row inserts the point and returns to `PLAN`.
+6. To put it in the plan, tap the left icon, then `+Plan` or `↓Plan`. If you opened `FIND` from **Before** or **After**, tapping the row inserts the point and returns to `PLAN`.
 7. Tap the pencil on the row to rename it.
 
 ### UC-18c: Set a waypoint at a bearing and distance
@@ -2115,7 +2121,7 @@ From `FIND`:
 1. Tap the **FIND** bottom tab.
 2. In **Search**, type the code, for example `BOS270015`.
 3. The row is a `GPS` point named with that code.
-4. **Tap the row** for Direct-To, **long-press the row** to move the map viewport to that point and open `MAP`, or tap the left icon and use `+Plan` or `↓Plan`. From **Insert Waypoint Before** or **Insert Waypoint After**, tapping the row inserts it.
+4. **Tap the row** for Direct-To, **long-press the row** to move the map viewport to that point and open `MAP`, or tap the left icon and use `+Plan` or `↓Plan`. From **Before** or **After**, tapping the row inserts it.
 
 From `PLAN`:
 
@@ -2139,7 +2145,7 @@ From `PLAN`:
 1. Open `PLAN` tab with an existing route.
 2. Find the waypoint you want to insert after.
 3. Tap the **edit** button on that waypoint row.
-4. Tap **Insert Waypoint Before** or **Insert Waypoint After**. The app switches to `FIND` tab.
+4. Tap **Before** or **After**. The app switches to `FIND` tab.
 5. Search for or select the waypoint you want to insert.
 6. Tap the row. The new waypoint inserts before or after the edited waypoint, even if another waypoint is ACTIVE.
 
@@ -2409,7 +2415,7 @@ If the IFD has an ADS-B receiver, AvareX also picks up its **Capstone** ADS-B tr
 ### FAQ-07: My waypoints appear in wrong order. Can I reorder or insert quickly?
 
 - **Reorder**: In `PLAN`, long-press and drag rows to reorder legs.
-- **Insert at specific position**: Tap the edit button on a waypoint row, then **Insert Waypoint Before** or **Insert Waypoint After** (opens FIND; next selection inserts before or after that waypoint).
+- **Insert at specific position**: Tap the edit button on a waypoint row, then **Before** or **After** (opens FIND; next selection inserts before or after that waypoint).
 - **Set current leg**: Tap a waypoint row.
 - Source thread:  
   `https://groups.google.com/g/apps4av-forum/c/T-m4BWZynMg`
@@ -2513,6 +2519,15 @@ Notes:
 
 ## AvareX Releases
 
+**1.0.167**
+
+- Restyle the waypoint edit dialog with **Change altitude**, a slide **Delete**, and **Before** and **After** buttons with a plus icon.
+- Clear the altitude field when it is tapped, leave the current altitude unchanged if Done is used on an empty field, and keep the dialog open after setting altitude.
+- Gray out delete and insert on the edit dialog for a fix inside an airway or procedure.
+- Draw cyan borders on passed `PLAN` tiles and gray borders on tiles still ahead, matching the plan lines on `MAP`.
+- Highlight the current waypoint row in the Navigation Log with a magenta background.
+- Use the same empty-message layout as `No plates available` for `No saved plans`, the Navigation Log with no waypoints, the altitude profile with no route, IFR ATC routes when none are found, `PLAN → Manage` with no filed plans, Log Book with no entries, Support Messages with no saved notices, Scheduler Discover and My Schedulers, Community screens with no content, and the long-press `Business` tab with no listings.
+
 **1.0.166**
 
 - Show Dist, Crs, Time, and Alt on `PLAN`. Ground speed and fuel stay on the Navigation Log.
@@ -2548,13 +2563,4 @@ Notes:
 - Show `No plates available` when the selected airport has no downloaded plates. A downloaded `APS-AERIAL VIEW` counts as a plate.
 - Download the user manual from the AvareX website when `Help` is opened.
 - Bug fixes.
-
-**1.0.162**
-
-- Ask once before `Flight Intelligence` modifies AvareX data or the active plan.
-- Keep weather, TFR, and NOTAM records read-only for `Flight Intelligence`.
-- Check remaining monthly `Flight Intelligence` use before each answer.
-- Show `Flight Intelligence` in on-screen help.
-- Bug fixes.
-
 

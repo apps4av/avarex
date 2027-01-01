@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../constants.dart';
 import '../utils/toast.dart';
+import '../widgets/tab_empty_message.dart';
 import 'data/community_repository.dart';
 import 'models/group_member.dart';
 
@@ -32,17 +33,21 @@ class GroupMembersScreen extends StatelessWidget {
         if (allSnap.hasError) {
           final err = allSnap.error.toString().toLowerCase();
           final isPrivate = err.contains("permission");
-          return Padding(
-            padding: const EdgeInsets.all(24),
-            child: Center(
-              child: Text(
-                isPrivate
-                    ? "Member list is private. Join this group to see who else is here."
-                    : "Couldn't load members: ${allSnap.error}",
-                textAlign: TextAlign.center,
-              ),
-            ),
-          );
+          return isPrivate
+              ? const TabEmptyMessage(
+                  icon: Icons.lock_outline,
+                  title: "Member list is private",
+                  subtitle: "Join this group to see who else is here.",
+                )
+              : Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Center(
+                    child: Text(
+                      "Couldn't load members: ${allSnap.error}",
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                );
         }
         final all = allSnap.data ?? const [];
         final active = all.where((m) => m.isActive).toList();
@@ -73,9 +78,9 @@ class GroupMembersScreen extends StatelessWidget {
             ],
             _header(context, "Members (${active.length})"),
             if (active.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(child: Text("No members yet")),
+              const TabEmptyMessage(
+                icon: Icons.people_outline,
+                title: "No members yet",
               )
             else
               ...active.map(

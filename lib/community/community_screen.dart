@@ -3,6 +3,7 @@ import 'package:flutter_material_design_icons/flutter_material_design_icons.dart
 
 import '../constants.dart';
 import '../utils/toast.dart';
+import '../widgets/tab_empty_message.dart';
 import 'data/community_repository.dart';
 import 'group_create_screen.dart';
 import 'group_detail_screen.dart';
@@ -307,7 +308,7 @@ class _MyGroupsTab extends StatelessWidget {
         }
         final groups = snap.data ?? const [];
         if (groups.isEmpty) {
-          return const _EmptyState(
+          return const TabEmptyMessage(
             icon: Icons.groups_2_outlined,
             title: "No groups yet",
             subtitle:
@@ -387,7 +388,7 @@ class _DiscoverTabState extends State<_DiscoverTab> {
               }
               final groups = snap.data ?? const [];
               if (groups.isEmpty) {
-                return _EmptyState(
+                return TabEmptyMessage(
                   icon: Icons.search_off,
                   title: _query.isEmpty
                       ? "No public groups yet"
@@ -427,7 +428,10 @@ class _ProfileTab extends StatelessWidget {
         }
         final profile = snap.data;
         if (profile == null) {
-          return const Center(child: Text("Profile unavailable"));
+          return const TabEmptyMessage(
+            icon: Icons.person_off_outlined,
+            title: "Profile unavailable",
+          );
         }
         return ListView(
           padding: const EdgeInsets.all(16),
@@ -560,41 +564,6 @@ void _openGroup(BuildContext context, String groupId) {
       builder: (_) => GroupDetailScreen(groupId: groupId),
     ),
   );
-}
-
-class _EmptyState extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  const _EmptyState({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-  });
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 48, color: scheme.outline),
-            const SizedBox(height: 12),
-            Text(title,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 6),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: scheme.outline, fontSize: 13),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _ErrorView extends StatelessWidget {

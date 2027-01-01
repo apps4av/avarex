@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:avaremp/storage.dart';
 import 'package:avaremp/utils/twilight_calculator.dart';
+import 'package:avaremp/widgets/tab_empty_message.dart';
 import 'package:day_night_time_picker/lib/daynight_timepicker.dart';
 import 'package:day_night_time_picker/lib/state/time.dart';
 
@@ -73,26 +74,17 @@ class PlanManageWidgetState extends State<PlanManageWidget> {
     (sunrise, sunset) = TwilightCalculator.calculateTwilight(Storage().position.latitude, Storage().position.longitude);
 
     if (plans.error.isNotEmpty && items.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(plans.error, textAlign: TextAlign.center),
-        ),
+      return TabEmptyMessage(
+        icon: Icons.flight_outlined,
+        title: plans.error,
       );
     }
 
     if (items.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.flight_outlined, size: 48, color: Theme.of(context).colorScheme.outline),
-            const SizedBox(height: 8),
-            Text("No flight plans on file", style: TextStyle(color: Theme.of(context).colorScheme.outline)),
-            const SizedBox(height: 4),
-            Text("File a plan in Brief & File", style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
-          ],
-        ),
+      return const TabEmptyMessage(
+        icon: Icons.flight_outlined,
+        title: "No flight plans on file",
+        subtitle: "File a plan in Brief & File",
       );
     }
 

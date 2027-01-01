@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('PLAN, PLATE, CSUP, and FIND empty messages share icon and font sizes', (WidgetTester tester) async {
+  testWidgets('PLAN, PLATE, CSUP, FIND, saved plans, Navigation Log, altitude profile, IFR ATC routes, Log Book, and Messages empty messages share icon and font sizes', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -37,6 +37,44 @@ void main() {
                   subtitle: 'Search for a destination above',
                 ),
               ),
+              Expanded(
+                child: TabEmptyMessage(
+                  icon: Icons.folder_open,
+                  title: 'No saved plans',
+                  subtitle: 'Save your current plan above',
+                ),
+              ),
+              Expanded(
+                child: TabEmptyMessage(
+                  icon: Icons.route,
+                  title: 'No route created',
+                  subtitle: 'Add waypoints to see navigation log',
+                ),
+              ),
+              Expanded(
+                child: TabEmptyMessage(
+                  icon: Icons.show_chart,
+                  title: 'No route for winds aloft',
+                ),
+              ),
+              Expanded(
+                child: TabEmptyMessage(
+                  icon: Icons.search_off,
+                  title: 'No routes found',
+                ),
+              ),
+              Expanded(
+                child: TabEmptyMessage(
+                  icon: Icons.book_outlined,
+                  title: 'No log entries yet',
+                ),
+              ),
+              Expanded(
+                child: TabEmptyMessage(
+                  icon: Icons.campaign_outlined,
+                  title: 'No messages',
+                ),
+              ),
             ],
           ),
         ),
@@ -44,7 +82,7 @@ void main() {
     );
 
     final List<Icon> icons = tester.widgetList<Icon>(find.byType(Icon)).toList();
-    expect(icons, hasLength(4));
+    expect(icons, hasLength(10));
     for (final Icon icon in icons) {
       expect(icon.size, TabEmptyMessage.iconSize);
     }
@@ -54,6 +92,12 @@ void main() {
       'No plates available',
       'No CSUP available',
       'No recent destinations',
+      'No saved plans',
+      'No route created',
+      'No route for winds aloft',
+      'No routes found',
+      'No log entries yet',
+      'No messages',
     ]) {
       final Text text = tester.widget<Text>(find.text(title));
       expect(text.style?.fontSize, TabEmptyMessage.titleFontSize);
@@ -64,6 +108,8 @@ void main() {
       'Search for an airport to view its plates',
       'Search for an airport to view its CSUP',
       'Search for a destination above',
+      'Save your current plan above',
+      'Add waypoints to see navigation log',
     ]) {
       final Text text = tester.widget<Text>(find.text(subtitle));
       expect(text.style?.fontSize, TabEmptyMessage.subtitleFontSize);

@@ -1,4 +1,5 @@
 import 'package:avaremp/data/user_database_helper.dart';
+import 'package:avaremp/widgets/tab_empty_message.dart';
 import 'package:avaremp/widgets/tall_button_style.dart';
 
 import 'plan_route.dart';
@@ -91,17 +92,10 @@ class PlanLoadSaveWidgetState extends State<PlanLoadSaveWidget> {
         ),
         Expanded(
           child: _currentItems.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.folder_open, size: 48, color: Theme.of(context).colorScheme.outline),
-                      const SizedBox(height: 8),
-                      Text("No saved plans", style: TextStyle(color: Theme.of(context).colorScheme.outline)),
-                      const SizedBox(height: 4),
-                      Text("Save your current plan above", style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
-                    ],
-                  ),
+              ? const TabEmptyMessage(
+                  icon: Icons.folder_open,
+                  title: "No saved plans",
+                  subtitle: "Save your current plan above",
                 )
               : ListView.builder(
                   itemCount: _currentItems.length,

@@ -1,5 +1,6 @@
 import 'package:avaremp/services/app_notice.dart';
 import 'package:avaremp/services/app_notice_service.dart';
+import 'package:avaremp/widgets/tab_empty_message.dart';
 import 'package:flutter/material.dart';
 
 import '../constants.dart';
@@ -37,7 +38,10 @@ class _AppNoticesScreenState extends State<AppNoticesScreen> {
         title: const Text("Messages"),
       ),
       body: _notices.isEmpty
-          ? const Center(child: Text("No messages"))
+          ? const TabEmptyMessage(
+              icon: Icons.campaign_outlined,
+              title: "No messages",
+            )
           : ListView.separated(
               itemCount: _notices.length,
               separatorBuilder: (_, __) => const Divider(height: 1),

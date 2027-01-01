@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 
-/// Centered empty-state message for PLAN, PLATE, CSUP, and FIND.
-/// Icon and font sizes are shared so those tabs match when content is missing.
+/// Centered empty-state message for PLAN, PLATE, CSUP, FIND, saved plans,
+/// the Navigation Log, the altitude profile, IFR ATC routes, Log Book,
+/// Apps4Av Messages, Aircraft Scheduler, Community, airport Business, and PLAN Manage.
+/// Icon and font sizes are shared so those screens match when content is missing.
 class TabEmptyMessage extends StatelessWidget {
   const TabEmptyMessage({
     super.key,
     required this.icon,
     required this.title,
     this.subtitle,
+    this.action,
   });
 
   final IconData icon;
   final String title;
   final String? subtitle;
+  final Widget? action;
 
   static const double iconSize = 64;
   static const double titleFontSize = 18;
@@ -24,6 +28,7 @@ class TabEmptyMessage extends StatelessWidget {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: iconSize, color: color),
           const SizedBox(height: 16),
@@ -39,6 +44,10 @@ class TabEmptyMessage extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: subtitleFontSize, color: color),
             ),
+          ],
+          if (action != null) ...[
+            const SizedBox(height: 8),
+            action!,
           ],
         ],
       ),

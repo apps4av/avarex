@@ -3,6 +3,7 @@ import 'plan_lmfs.dart';
 import 'plan_route.dart';
 import 'package:flutter/material.dart';
 import 'package:avaremp/storage.dart';
+import 'package:avaremp/widgets/tab_empty_message.dart';
 
 class PlanCreateWidget extends StatefulWidget {
   final VoidCallback? onDone;
@@ -168,15 +169,9 @@ class PlanCreateWidgetState extends State<PlanCreateWidget> {
                                 ),
                               ),
                               body: value.isEmpty
-                                  ? Center(
-                                      child: Column(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Icon(Icons.search_off, size: 48, color: Theme.of(context).colorScheme.outline),
-                                          const SizedBox(height: 8),
-                                          const Text("No routes found"),
-                                        ],
-                                      ),
+                                  ? const TabEmptyMessage(
+                                      icon: Icons.search_off,
+                                      title: "No routes found",
                                     )
                                   : ListView.builder(
                                       padding: const EdgeInsets.all(12),

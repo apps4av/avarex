@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../constants.dart';
 import '../utils/toast.dart';
+import '../widgets/tab_empty_message.dart';
 import 'data/community_repository.dart';
 import 'models/community_notification.dart';
 import 'models/notification_prefs.dart';
@@ -253,8 +254,15 @@ class NotificationsScreen extends StatelessWidget {
                     ),
                   Expanded(
                     child: visible.isEmpty
-                        ? _EmptyNotifications(
-                            globalEnabled: prefs.globalEnabled)
+                        ? TabEmptyMessage(
+                            icon: Icons.notifications_none,
+                            title: prefs.globalEnabled
+                                ? "You're all caught up"
+                                : "Notifications are off",
+                            subtitle: prefs.globalEnabled
+                                ? "You'll be notified when someone replies to your topics, or to any post in a group you own."
+                                : "Turn notifications on in settings to see replies to your topics and your groups.",
+                          )
                         : ListView.separated(
                             itemCount: visible.length,
                             separatorBuilder: (_, __) =>
@@ -383,37 +391,3 @@ class _OffBanner extends StatelessWidget {
   }
 }
 
-class _EmptyNotifications extends StatelessWidget {
-  final bool globalEnabled;
-  const _EmptyNotifications({required this.globalEnabled});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.notifications_none, size: 48, color: scheme.outline),
-            const SizedBox(height: 12),
-            Text(
-              globalEnabled ? "You're all caught up" : "Notifications are off",
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              globalEnabled
-                  ? "You'll be notified when someone replies to your topics, or to any post in a group you own."
-                  : "Turn notifications on in settings to see replies to your topics and your groups.",
-              textAlign: TextAlign.center,
-              style: TextStyle(color: scheme.outline, fontSize: 13),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

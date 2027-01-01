@@ -4,6 +4,7 @@ import 'package:flutter_material_design_icons/flutter_material_design_icons.dart
 
 import '../constants.dart';
 import '../main_screen.dart';
+import '../widgets/tab_empty_message.dart';
 import '../plan/plan_route.dart';
 import '../storage.dart';
 import '../utils/toast.dart';
@@ -42,8 +43,10 @@ class GroupDetailScreen extends StatelessWidget {
                   backgroundColor: Constants.appBarBackgroundColor,
                   title: const Text("Group"),
                 ),
-                body: const Center(
-                    child: Text("This group has been deleted.")),
+                body: const TabEmptyMessage(
+                  icon: Icons.group_off_outlined,
+                  title: "This group has been deleted.",
+                ),
               );
             }
             return _GroupDetailBody(group: group, membership: membership);
@@ -315,14 +318,9 @@ class _FeedTabState extends State<_FeedTab> {
   @override
   Widget build(BuildContext context) {
     if (group.isPrivate && !canPost && !isOwner) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
-        child: Center(
-          child: Text(
-            "Posts in this private group are hidden until your membership is approved.",
-            textAlign: TextAlign.center,
-          ),
-        ),
+      return const TabEmptyMessage(
+        icon: Icons.lock_outline,
+        title: "Posts in this private group are hidden until your membership is approved.",
       );
     }
     return StreamBuilder<List<GroupPost>>(
@@ -336,14 +334,10 @@ class _FeedTabState extends State<_FeedTab> {
         }
         final posts = snap.data ?? const [];
         if (posts.isEmpty) {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Text(
-                "No posts yet. Be the first to say hi.",
-                textAlign: TextAlign.center,
-              ),
-            ),
+          return const TabEmptyMessage(
+            icon: Icons.forum_outlined,
+            title: "No posts yet",
+            subtitle: "Be the first to say hi.",
           );
         }
         final myUid = FirebaseAuth.instance.currentUser?.uid;

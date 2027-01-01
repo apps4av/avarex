@@ -343,10 +343,24 @@ class PlanScreenState extends State<PlanScreen> {
                         index: index,
                         key: ObjectKey(route.getWaypointAt(index)),
                         child: _whileVisible(route.change, (context) {
+                          final int currentIndex = route.currentWaypointIndex;
+                          final bool passed = currentIndex >= 0 && index < currentIndex;
+                          final bool upcoming = currentIndex < 0 || index > currentIndex;
                           return Card(
                             margin: const EdgeInsets.symmetric(vertical: 2),
                             color: route.isCurrent(index)
                                 ? Theme.of(context).colorScheme.primaryContainer.withAlpha(100)
+                                : null,
+                            shape: passed || upcoming
+                                ? RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    side: BorderSide(
+                                      color: passed
+                                          ? Constants.planPassedColor
+                                          : Constants.planNextColor,
+                                      width: 2,
+                                    ),
+                                  )
                                 : null,
                             child: PlanItemWidget(
                               waypoint: route.getWaypointAt(index),
@@ -820,17 +834,32 @@ class _NavLogContentState extends State<_NavLogContent> {
     )));
 
     bool isEvenRow = true;
+    final Destination? currentDestination =
+        Storage().route.getCurrentWaypoint()?.destination;
     for (Destination d in destinations) {
       if (d.calculations == null) {
         continue;
       }
-      final bgColor = isEvenRow
-          ? Theme.of(context).colorScheme.surface
-          : Theme.of(context).colorScheme.surfaceContainerHighest;
+      final bool currentLine =
+          currentDestination != null && d == currentDestination;
+      final bgColor = currentLine
+          ? Constants.planCurrentColor
+          : isEvenRow
+              ? Theme.of(context).colorScheme.surface
+              : Theme.of(context).colorScheme.surfaceContainerHighest;
       values.addAll(d.calculations!.getLog().map((String s) => Container(
         padding: const EdgeInsets.all(4),
         color: bgColor,
-        child: AutoSizeText(s, minFontSize: 4),
+        child: AutoSizeText(
+          s,
+          minFontSize: 4,
+          style: currentLine
+              ? const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                )
+              : null,
+        ),
       )));
       isEvenRow = !isEvenRow;
     }
@@ -887,17 +916,10 @@ class _NavLogContentState extends State<_NavLogContent> {
               ),
             ),
           )
-        : Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.route, size: 48, color: Theme.of(context).colorScheme.outline),
-                const SizedBox(height: 8),
-                Text("No route created", style: TextStyle(color: Theme.of(context).colorScheme.outline)),
-                const SizedBox(height: 4),
-                Text("Add waypoints to see navigation log", style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
-              ],
-            ),
+        : const TabEmptyMessage(
+            icon: Icons.route,
+            title: "No route created",
+            subtitle: "Add waypoints to see navigation log",
           );
 
     // Cache the elevation future to avoid re-fetching on each rebuild
@@ -1064,7 +1086,10 @@ class _NavLogContentState extends State<_NavLogContent> {
   Widget _makeWindFieldDiagram({List<double?>? elevationData}) {
     final List<LatLng> path = Storage().route.getPathNextHighResolution();
     if(path.length < 2) {
-      return const Center(child: Text("No route for winds aloft"));
+      return const TabEmptyMessage(
+        icon: Icons.show_chart,
+        title: "No route for winds aloft",
+      );
     }
 
     final List<int> altitudes = _windFieldAltitudes();

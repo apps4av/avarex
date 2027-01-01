@@ -4,6 +4,7 @@ import 'package:flutter_material_design_icons/flutter_material_design_icons.dart
 
 import '../constants.dart';
 import '../main_screen.dart';
+import '../widgets/tab_empty_message.dart';
 import '../plan/plan_route.dart';
 import '../storage.dart';
 import '../utils/toast.dart';
@@ -113,14 +114,9 @@ class PostThreadScreen extends StatelessWidget {
           }
           final topic = topicSnap.data;
           if (topic == null) {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  "This topic has been deleted.",
-                  textAlign: TextAlign.center,
-                ),
-              ),
+            return const TabEmptyMessage(
+              icon: Icons.forum_outlined,
+              title: "This topic has been deleted.",
             );
           }
           final canDeleteTopic =
@@ -192,14 +188,10 @@ class PostThreadScreen extends StatelessWidget {
                       ),
                     ),
                   if (canPost && replies.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                      child: Text(
-                        "Be the first to reply to this topic.",
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
-                      ),
+                    const TabEmptyMessage(
+                      icon: Icons.reply_outlined,
+                      title: "No replies yet",
+                      subtitle: "Be the first to reply to this topic.",
                     ),
                 ],
               );

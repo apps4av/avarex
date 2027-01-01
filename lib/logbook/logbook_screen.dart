@@ -10,6 +10,7 @@ import 'package:csv/csv.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../data/user_database_helper.dart';
+import '../widgets/tab_empty_message.dart';
 import 'log_entry.dart';
 
 class LogbookScreen extends StatefulWidget {
@@ -248,20 +249,13 @@ class _LogbookScreenState extends State<LogbookScreen> {
           const SizedBox(height: 8),
           Expanded(
             child: entries.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.book_outlined, size: 64, color: Theme.of(context).colorScheme.outline),
-                      const SizedBox(height: 16),
-                      Text("No log entries yet", style: TextStyle(color: Theme.of(context).colorScheme.outline)),
-                      const SizedBox(height: 8),
-                      TextButton.icon(
-                        onPressed: () => _openForm(),
-                        icon: const Icon(Icons.add),
-                        label: const Text("Add your first entry"),
-                      ),
-                    ],
+              ? TabEmptyMessage(
+                  icon: Icons.book_outlined,
+                  title: "No log entries yet",
+                  action: TextButton.icon(
+                    onPressed: () => _openForm(),
+                    icon: const Icon(Icons.add),
+                    label: const Text("Add your first entry"),
                   ),
                 )
               : ListView.builder(
