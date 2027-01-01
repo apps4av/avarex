@@ -35,10 +35,13 @@ void main() {
           body: Column(
             children: [
               ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                 title: PlanLineWidgetState.getHeading(),
                 subtitle: PlanLineWidgetState.getFieldsFromCalculations(null),
+                trailing: const SizedBox(width: 40, height: 40),
               ),
               ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                 title: const Text('BOS'),
                 subtitle: const Row(
                   children: [
@@ -48,6 +51,7 @@ void main() {
                     Expanded(child: Text('3000')),
                   ],
                 ),
+                trailing: const SizedBox(width: 40, height: 40),
               ),
             ],
           ),

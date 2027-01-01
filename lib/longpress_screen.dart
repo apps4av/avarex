@@ -429,14 +429,20 @@ class LongPressScreenState extends State<LongPressScreen> {
       ),
       body: Column(
         children: [
-          Expanded(
-            flex: 2,
+          SizedBox(
+            height: MediaQuery.textScalerOf(context).scale(40) + 16,
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   TextButton(
-                    child: const Text("\u2192D", style: TextStyle(fontSize: 40),),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: const Text("\u2192D", style: TextStyle(fontSize: 40, height: 1),),
                     onPressed: () {
                       Storage().setDestination(showDestination);
                       MapScreenState.showOnMap(showDestination.coordinate);
@@ -545,7 +551,6 @@ class LongPressScreenState extends State<LongPressScreen> {
               ),
             ),
           Expanded(
-            flex: 10,
             child: pages[_index] == null
                 ? Center(
                     child: Column(

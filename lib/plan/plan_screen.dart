@@ -63,7 +63,7 @@ class PlanScreenState extends State<PlanScreen> {
     }
     _visible = visible;
     if (!visible) {
-      PlanLineWidgetState.endEditing();
+      FocusManager.instance.primaryFocus?.unfocus();
     }
     if (!mounted) {
       return;
@@ -226,7 +226,7 @@ class PlanScreenState extends State<PlanScreen> {
                         icon: const Icon(Icons.analytics_outlined),
                         tooltip: "Navigation log and terrain",
                         onPressed: () {
-                          PlanLineWidgetState.endEditing();
+                          FocusManager.instance.primaryFocus?.unfocus();
                           showDialog(
                             context: context,
                             builder: (BuildContext context) => Dialog.fullscreen(child: _makeNavLog()),
@@ -237,20 +237,8 @@ class PlanScreenState extends State<PlanScreen> {
                   ),
                 ),
               ),
-              // Keep the right slot the same width so the middle two stay centered
-              // when the plan is empty and the delete button is hidden.
-              SizedBox(
-                width: _planEdgeToolExtent + 4,
-                child: route.length > 0
-                    ? _planToolButton(
-                        icon: const Icon(Icons.delete_outline),
-                        tooltip: "Delete entire plan",
-                        extent: _planEdgeToolExtent,
-                        iconSize: 28,
-                        onPressed: _confirmDeleteEntirePlan,
-                      )
-                    : null,
-              ),
+              // Keep the right slot the same width as + so the middle two stay centered.
+              SizedBox(width: _planEdgeToolExtent + 4),
             ],
           ),
           if (_actionTab == null) const SizedBox(height: 4),
@@ -645,19 +633,35 @@ class PlanScreenState extends State<PlanScreen> {
   Widget _buildPlanEditor(PlanRoute route) {
     return Column(
           children: [
+            _whileVisible(route.change, (context) {
+              return ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                tileColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                title: PlanLineWidgetState.getHeading(),
+                subtitle: PlanLineWidgetState.getFieldsFromCalculations(
+                  Storage().route.totalCalculations,
+                ),
+                trailing: route.length > 0
+                    ? IconButton(
+                        tooltip: "Delete entire plan",
+                        icon: const Icon(Icons.delete_outline),
+                        style: IconButton.styleFrom(
+                          iconSize: 20,
+                          minimumSize: const Size(40, 40),
+                          fixedSize: const Size(40, 40),
+                          padding: EdgeInsets.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          foregroundColor: Theme.of(context).colorScheme.onSurface,
+                          backgroundColor: Theme.of(context).colorScheme.surface,
+                          side: BorderSide(color: Theme.of(context).colorScheme.outline),
+                          shape: const CircleBorder(),
+                        ),
+                        onPressed: _confirmDeleteEntirePlan,
+                      )
+                    : null,
+              );
+            }),
             Expanded(
-              flex: 1,
-              child: _whileVisible(route.change, (context) {
-                return ListTile(
-                  title: PlanLineWidgetState.getHeading(),
-                  subtitle: PlanLineWidgetState.getFieldsFromCalculations(
-                    Storage().route.totalCalculations,
-                  ),
-                );
-              }),
-            ),
-            Expanded(
-              flex: 5,
           child: route.length == 0
               ? const TabEmptyMessage(
                   icon: Icons.add_location_alt,
@@ -673,41 +677,28 @@ class PlanScreenState extends State<PlanScreen> {
                       ReorderableDelayedDragStartListener(
                         index: index,
                         key: ObjectKey(route.getWaypointAt(index)),
-                        child: Dismissible(
-                          background: Container(
-                            alignment: Alignment.centerRight,
-                            padding: const EdgeInsets.only(right: 16),
-                            decoration: BoxDecoration(
-                              color: Colors.red.withAlpha(30),
-                              borderRadius: BorderRadius.circular(8),
+                        child: _whileVisible(route.change, (context) {
+                          return Card(
+                            margin: const EdgeInsets.symmetric(vertical: 2),
+                            color: route.isCurrent(index)
+                                ? Theme.of(context).colorScheme.primaryContainer.withAlpha(100)
+                                : null,
+                            child: PlanItemWidget(
+                              waypoint: route.getWaypointAt(index),
+                              current: route.isCurrent(index),
+                              onTap: () {
+                                setState(() {
+                                  Storage().route.setCurrentWaypoint(index);
+                                });
+                              },
+                              onDelete: () {
+                                setState(() {
+                                  route.removeWaypointAt(index);
+                                });
+                              },
                             ),
-                            child: const Icon(Icons.delete, color: Colors.red),
-                          ),
-                          key: ObjectKey(route.getWaypointAt(index)),
-                          direction: DismissDirection.endToStart,
-                          onDismissed: (direction) {
-                            setState(() {
-                              route.removeWaypointAt(index);
-                            });
-                          },
-                          child: _whileVisible(route.change, (context) {
-                              return Card(
-                                margin: const EdgeInsets.symmetric(vertical: 2),
-                                color: route.isCurrent(index)
-                                    ? Theme.of(context).colorScheme.primaryContainer.withAlpha(100)
-                                    : null,
-                                child: PlanItemWidget(
-                                  waypoint: route.getWaypointAt(index),
-                                  current: route.isCurrent(index),
-                                  onTap: () {
-                                    setState(() {
-                                      Storage().route.setCurrentWaypoint(index);
-                                    });
-                                  },
-                                ),
-                              );
-                            }),
-                        ),
+                          );
+                        }),
                       ),
                   ],
                   onReorderItem : (int oldIndex, int newIndex) {
@@ -772,8 +763,7 @@ class _LiveWhileVisibleState extends State<_LiveWhileVisible> {
   }
 
   void _onTick() {
-    // Rebuilding the row drops the mobile keyboard that is editing altitude.
-    if (widget.visible && mounted && !PlanLineWidgetState.isEditing) {
+    if (widget.visible && mounted) {
       setState(() {});
     }
   }
