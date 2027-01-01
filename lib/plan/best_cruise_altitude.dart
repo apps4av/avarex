@@ -1637,6 +1637,12 @@ class PlanAltitudes {
     );
   }
 
+  /// Speed, fuel burn and altitude for flying to [to] with no planned leg.
+  FlownLeg directLeg(Destination to) {
+    final ({double tas, double gph, double altitude}) numbers = _legNumbers(to);
+    return FlownLeg(tas: numbers.tas, gph: numbers.gph, altitude: numbers.altitude);
+  }
+
   FlownLeg flownLeg(int index, Destination to, bool active) {
     final ({double tas, double gph, double altitude}) numbers = _legNumbers(to);
     final ProfileFlight? flight = route.flight;

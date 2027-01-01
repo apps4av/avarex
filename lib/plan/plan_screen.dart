@@ -815,7 +815,8 @@ class _NavLogContentState extends State<_NavLogContent> {
   /// Existing plan calculation for this destination. The active inbound leg is
   /// the planned previous-to-current segment, not the GPS remaining leg.
   DestinationCalculations? _navLogCalculation(List<Destination> destinations, int index) {
-    if (index < 0 || index >= destinations.length) {
+    // the first point starts the log, it has no leg
+    if (index <= 0 || index >= destinations.length) {
       return null;
     }
     final DestinationCalculations? existing = destinations[index].calculations;
@@ -823,7 +824,7 @@ class _NavLogContentState extends State<_NavLogContent> {
       return null;
     }
     final Destination? current = Storage().route.getCurrentWaypoint()?.destination;
-    if (index == 0 || current == null || destinations[index] != current) {
+    if (current == null || destinations[index] != current) {
       return existing;
     }
     final FlownLeg flown = PlanAltitudes(Storage().route).flownLeg(
