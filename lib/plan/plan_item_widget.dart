@@ -29,7 +29,6 @@ class PlanItemWidget extends StatefulWidget {
 }
 
 class PlanItemWidgetState extends State<PlanItemWidget> {
-  /// Name plus the ACTIVE badge, kept inside the tile width. A plain [Row] lets a long procedure name paint past the edge.
   int _routeIndex() {
     final route = Storage().route;
     for (int index = 0; index < route.length; index++) {
@@ -40,7 +39,7 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
     return -1;
   }
 
-  Color _planLegColor({int? fixIndex}) {
+  Color _legColor({int? fixIndex}) {
     final int currentIndex = Storage().route.currentWaypointIndex;
     final int index = _routeIndex();
     if (currentIndex < 0 || index < 0) {
@@ -143,6 +142,7 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
     required int? fixIndex,
   }) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
+    final Color background = _legColor(fixIndex: fixIndex);
     return IconButton(
       tooltip: "Edit waypoint",
       icon: const Icon(Icons.edit_outlined),
@@ -152,9 +152,10 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
         fixedSize: const Size(40, 40),
         padding: EdgeInsets.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        foregroundColor: scheme.onSurface,
-        backgroundColor: scheme.surfaceContainerHighest,
-        side: BorderSide(color: scheme.outline),
+        foregroundColor: background.computeLuminance() > 0.5
+            ? Colors.black
+            : scheme.onSurface,
+        backgroundColor: background,
         shape: const CircleBorder(),
       ),
       onPressed: () {
@@ -230,7 +231,22 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
             const Icon(Icons.expand_more),
           ],
         ),
-        children: <Widget>[Column(children: _buildExpandableContent())],
+        children: <Widget>[
+          Stack(
+            children: [
+              Column(children: _buildExpandableContent()),
+              Positioned(
+                left: 8,
+                top: 0,
+                bottom: 0,
+                child: Container(
+                  width: 2,
+                  color: Theme.of(context).colorScheme.outline,
+                ),
+              ),
+            ],
+          ),
+        ],
       );
     }
 
@@ -257,7 +273,6 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
   List<Widget> _buildExpandableContent() {
     List<Widget> columnContent = [];
     List<Destination> destinations = widget.waypoint.destinationsOnRoute;
-    final currentColor = Constants.planCurrentColor;
 
     for (int index = 0; index < destinations.length; index++) {
       final Destination destination = destinations[index];
@@ -268,31 +283,19 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
       final String name = destination.secondaryName ?? destination.locationID;
 
       columnContent.add(
-        Container(
-          decoration: BoxDecoration(
-            color: isCurrentInAirway ? currentColor.withAlpha(20) : null,
-            border: isCurrentInAirway
-                ? null
-                : Border.all(
-                    color: _planLegColor(fixIndex: index),
-                    width: 2,
-                  ),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: ListTile(
-            title: _waypointTitle(name,
-                current: isCurrentInAirway, emphasize: false),
-            subtitle: _altitudeLine(destination, index),
-            trailing: _editButton(name: name, fixIndex: index),
-            dense: true,
-            onTap: () {
-              setState(() {
-                widget.waypoint.currentDestinationIndex =
-                    widget.waypoint.destinationsOnRoute.indexOf(destination);
-                widget.onTap();
-              });
-            },
-          ),
+        ListTile(
+          title: _waypointTitle(name,
+              current: isCurrentInAirway, emphasize: false),
+          subtitle: _altitudeLine(destination, index),
+          trailing: _editButton(name: name, fixIndex: index),
+          dense: true,
+          onTap: () {
+            setState(() {
+              widget.waypoint.currentDestinationIndex =
+                  widget.waypoint.destinationsOnRoute.indexOf(destination);
+              widget.onTap();
+            });
+          },
         ),
       );
     }

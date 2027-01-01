@@ -343,25 +343,8 @@ class PlanScreenState extends State<PlanScreen> {
                         index: index,
                         key: ObjectKey(route.getWaypointAt(index)),
                         child: _whileVisible(route.change, (context) {
-                          final int currentIndex = route.currentWaypointIndex;
-                          final bool passed = currentIndex >= 0 && index < currentIndex;
-                          final bool upcoming = currentIndex < 0 || index > currentIndex;
                           return Card(
                             margin: const EdgeInsets.symmetric(vertical: 2),
-                            color: route.isCurrent(index)
-                                ? Theme.of(context).colorScheme.primaryContainer.withAlpha(100)
-                                : null,
-                            shape: passed || upcoming
-                                ? RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    side: BorderSide(
-                                      color: passed
-                                          ? Constants.planPassedColor
-                                          : Constants.planNextColor,
-                                      width: 2,
-                                    ),
-                                  )
-                                : null,
                             child: PlanItemWidget(
                               waypoint: route.getWaypointAt(index),
                               current: route.isCurrent(index),
