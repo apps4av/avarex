@@ -1,5 +1,6 @@
-Align the `PLAN` totals Dist, GSpd, Crs, Time, Fuel, and Alt with the waypoint rows.
-Move the altitude icon to the right center of `PLAN`.
-Match the empty-tab messages on `PLAN`, `FIND`, `PLATE`, and `CSUP`.
-Show the `FIND` type on the left and distance with bearing on the right of each row.
-Thank you for flying with AvareX. Send feedback to support@apps4av.com.
+Show Dist, Crs, Time, and Alt on `PLAN`. Ground speed and fuel stay on the Navigation Log.
+Change altitude, delete a waypoint, and insert a waypoint before or after a row from the waypoint edit dialog.
+Insert the next `FIND` selection before or after the edited waypoint.
+Remove the insert button from `PLAN`.
+Open the Navigation Log from a floating button at the bottom right of `PLAN`.
+Move `Wind Forecast` and the altitude icon to the Navigation Log, under the table.

@@ -553,11 +553,11 @@ Bottom tab **CSUP** (right of `PLATE`) shows the Chart Supplement for the airpor
 
 Tap bottom tab **PLAN**.
 
-![PLAN tab — empty state with Dist, Crs, Time, Alt totals and the navigation log icon](assets/docs/screenshots/19_plan_tab_empty.png)
+![PLAN tab — empty state with Dist, Crs, Time, Alt totals and the floating analytics button](assets/docs/screenshots/19_plan_tab_empty.png)
 
 After waypoints are added (e.g. `KBOS BOS CMK KHPN`), each row shows distance, course, time, and altitude:
 
-![PLAN tab populated with a route — Dist, Crs, Time, Alt columns, ACTIVE leg highlighted in purple](assets/docs/screenshots/22_plan_with_route.png)
+![PLAN tab populated with a route — Dist, Crs, Time, Alt columns, ACTIVE leg highlighted in purple, floating analytics button at the bottom right](assets/docs/screenshots/22_plan_with_route.png)
 
 ### 7.2 Main plan editor
 
@@ -585,7 +585,7 @@ The tab row:
 
 Open from the PLAN tab by tapping the floating **analytics** button (graph, tooltip *"Navigation log and terrain"*) at the bottom right, above the tab row.
 
-![Navigation Log full-screen dialog — per-leg grid on top, Winds & Terrain En Route diagram on the bottom; back/save/copy icons in the app bar](assets/docs/screenshots/23_plan_navlog.png)
+![Navigation Log full-screen dialog — per-leg grid on top, Wind Forecast and the altitude icon under the table, Winds & Terrain En Route diagram on the bottom; back/save/copy icons in the app bar](assets/docs/screenshots/23_plan_navlog.png)
 
 Includes:
 
@@ -1706,7 +1706,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Landing performance | `MAP → Menu → Aircraft & Performance → Landing tab` (fixed-wing icon only; hidden for helicopter) |
 | Cruise performance | `MAP → Menu → Aircraft & Performance → Cruise tab` (fixed-wing icon only; hidden for helicopter) |
 | Runway crossing alert | Automatic when `Audible Alerts` is on; uses closest-airport runways |
-| Fuel burn in plan | `PLAN tab` — set **GPH** manually or use the aircraft icon to load from performance data |
+| Fuel burn in plan | Opening `PLAN` reads fuel flow once from the selected aircraft |
 | Logbook + dashboard | `MAP → Menu → Log Book` |
 | Logbook statistics | `MAP → Menu → Log Book → Details` |
 | Currency status | `MAP → Menu → Log Book → Details` (currency card) |
@@ -2513,6 +2513,17 @@ Notes:
 
 ## AvareX Releases
 
+**1.0.166**
+
+- Show Dist, Crs, Time, and Alt on `PLAN`. Ground speed and fuel stay on the Navigation Log.
+- Change altitude, delete a waypoint, and insert a waypoint before or after a row from the waypoint edit dialog.
+- Insert the next `FIND` selection before or after the edited waypoint.
+- Remove the insert button from `PLAN`.
+- Open the Navigation Log from a floating button at the bottom right of `PLAN`.
+- Move `Wind Forecast` and the altitude icon to the Navigation Log, under the table.
+- Tighten the destination popup action row.
+- Keep the waypoint edit dialog usable when the keyboard opens on `PLAN` in landscape.
+
 **1.0.165**
 
 - Align the `PLAN` totals Dist, GSpd, Crs, Time, Fuel, and Alt with the waypoint rows.
@@ -2545,12 +2556,5 @@ Notes:
 - Check remaining monthly `Flight Intelligence` use before each answer.
 - Show `Flight Intelligence` in on-screen help.
 - Bug fixes.
-
-**1.0.161**
-
-- Let `Flight Intelligence` read AvareX data when a question needs it, including GPS, plan, aircraft, logbook, weather, PIREPs, and airports.
-- Ask `Flight Intelligence` to create, load, or save a plan, create a GeoJSON shape file, show plates or CSUP, turn on `Weather`, `Radar`, or `VSR`, and read Help as text.
-- Add a $4 monthly `Flight Intelligence` limit. The screen shows monthly use.
-- Fixed `Center` and `Menu` so the labels stay on one line on `MAP` and `PLATE`.
 
 

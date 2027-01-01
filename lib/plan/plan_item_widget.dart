@@ -37,7 +37,8 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
   }) {
     final Color primaryColor = Theme.of(context).colorScheme.primary;
     final Color currentColor = Constants.planCurrentColor;
-    final double fontSize = PlanLineWidgetState.cellStyle(context).fontSize ?? 16;
+    final double fontSize =
+        PlanLineWidgetState.cellStyle(context).fontSize ?? 16;
     final bool highlight = current || widget.current && emphasize;
     final Text label = Text(
       name,
@@ -45,7 +46,8 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
       softWrap: false,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
-        fontWeight: emphasize || highlight ? FontWeight.bold : FontWeight.normal,
+        fontWeight:
+            emphasize || highlight ? FontWeight.bold : FontWeight.normal,
         fontSize: fontSize,
         color: highlight ? currentColor : primaryColor,
       ),
@@ -57,7 +59,9 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
       builder: (context, constraints) {
         const double badgeSlot = 72;
         final double nameWidth = constraints.maxWidth.isFinite
-            ? (constraints.maxWidth - badgeSlot).clamp(0, constraints.maxWidth).toDouble()
+            ? (constraints.maxWidth - badgeSlot)
+                .clamp(0, constraints.maxWidth)
+                .toDouble()
             : 0;
         return Row(
           children: [
@@ -69,14 +73,18 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: currentColor.withAlpha(30),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     "ACTIVE",
-                    style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: currentColor),
+                    style: TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                        color: currentColor),
                   ),
                 ),
               ),
@@ -155,22 +163,28 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
       return;
     }
     if (result.altitude != null) {
-      Storage().route.setLegAltitude(widget.waypoint, fixIndex, result.altitude!);
+      Storage()
+          .route
+          .setLegAltitude(widget.waypoint, fixIndex, result.altitude!);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final bool expandable = Destination.isAirway(widget.waypoint.destination.type) ||
-        Destination.isProcedure(widget.waypoint.destination.type);
+    final bool expandable =
+        Destination.isAirway(widget.waypoint.destination.type) ||
+            Destination.isProcedure(widget.waypoint.destination.type);
     if (expandable) {
       return ExpansionTile(
         title: _waypointTitle(widget.waypoint.destination.locationID),
         subtitle: Text(
-          widget.waypoint.destination.secondaryName ?? widget.waypoint.destination.locationID,
+          widget.waypoint.destination.secondaryName ??
+              widget.waypoint.destination.locationID,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -182,13 +196,12 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
             const Icon(Icons.expand_more),
           ],
         ),
-        children: <Widget>[
-          Column(children: _buildExpandableContent())
-        ],
+        children: <Widget>[Column(children: _buildExpandableContent())],
       );
     }
 
-    final String name = _rowName(widget.waypoint.destination, gpsUsesFacility: true);
+    final String name =
+        _rowName(widget.waypoint.destination, gpsUsesFacility: true);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       title: _waypointTitle(name),
@@ -214,20 +227,25 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
 
     for (int index = 0; index < destinations.length; index++) {
       final Destination destination = destinations[index];
-      final isCurrentInAirway = destination == widget.waypoint.destinationsOnRoute[widget.waypoint.currentDestinationIndex] && widget.current;
+      final isCurrentInAirway = destination ==
+              widget.waypoint.destinationsOnRoute[
+                  widget.waypoint.currentDestinationIndex] &&
+          widget.current;
       final String name = destination.secondaryName ?? destination.locationID;
 
       columnContent.add(
         Container(
           color: isCurrentInAirway ? currentColor.withAlpha(20) : null,
           child: ListTile(
-            title: _waypointTitle(name, current: isCurrentInAirway, emphasize: false),
+            title: _waypointTitle(name,
+                current: isCurrentInAirway, emphasize: false),
             subtitle: _altitudeLine(destination, index),
             trailing: _editButton(name: name, fixIndex: index),
             dense: true,
             onTap: () {
               setState(() {
-                widget.waypoint.currentDestinationIndex = widget.waypoint.destinationsOnRoute.indexOf(destination);
+                widget.waypoint.currentDestinationIndex =
+                    widget.waypoint.destinationsOnRoute.indexOf(destination);
                 widget.onTap();
               });
             },
@@ -328,9 +346,10 @@ class _PlanWaypointDialogState extends State<_PlanWaypointDialog> {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final TextStyle titleStyle = Theme.of(context).textTheme.headlineSmall!.copyWith(
-      fontWeight: FontWeight.w700,
-    );
+    final TextStyle titleStyle =
+        Theme.of(context).textTheme.headlineSmall!.copyWith(
+              fontWeight: FontWeight.w700,
+            );
     const double rowHeight = 48;
     final ButtonStyle deleteStyle = FilledButton.styleFrom(
       minimumSize: const Size(0, rowHeight),
@@ -352,182 +371,198 @@ class _PlanWaypointDialogState extends State<_PlanWaypointDialog> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 320, maxWidth: 420),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 8, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      widget.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: titleStyle,
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: "Cancel",
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: Divider(height: 1, thickness: 1, color: scheme.outline),
-              ),
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: Column(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 8, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
                   children: [
-                  Row(
+                    Expanded(
+                      child: Text(
+                        widget.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: titleStyle,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: "Cancel",
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child:
+                      Divider(height: 1, thickness: 1, color: scheme.outline),
+                ),
+                const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Column(
                     children: [
-                      Expanded(
-                        child: SizedBox(
-                          height: rowHeight,
-                          child: TextField(
-                            controller: _controller,
-                            autofocus: false,
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                            keyboardType: TextInputType.number,
-                            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                            enableInteractiveSelection: false,
-                            showCursor: true,
-                            magnifierConfiguration: TextMagnifierConfiguration.disabled,
-                            decoration: InputDecoration(
-                              isDense: true,
-                              suffixText: "ft",
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SizedBox(
+                              height: rowHeight,
+                              child: TextField(
+                                controller: _controller,
+                                autofocus: false,
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleLarge
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                keyboardType: TextInputType.number,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly
+                                ],
+                                enableInteractiveSelection: false,
+                                showCursor: true,
+                                magnifierConfiguration:
+                                    TextMagnifierConfiguration.disabled,
+                                decoration: InputDecoration(
+                                  isDense: true,
+                                  suffixText: "ft",
+                                  contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 12),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                onSubmitted: (_) => _save(),
                               ),
                             ),
-                            onSubmitted: (_) => _save(),
                           ),
-                        ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: SizedBox(
+                              height: rowHeight,
+                              width: double.infinity,
+                              child: FilledButton(
+                                style: changeStyle,
+                                onPressed: _save,
+                                child: const Text("Change Altitude"),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: SizedBox(
-                          height: rowHeight,
-                          width: double.infinity,
-                          child: FilledButton(
-                            style: changeStyle,
-                            onPressed: _save,
-                            child: const Text("Change Altitude"),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SizedBox(
+                              height: rowHeight,
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: IconButton(
+                                  tooltip: "Delete Waypoint",
+                                  icon: const Icon(Icons.delete_outline),
+                                  color: scheme.error,
+                                  onPressed: () => Navigator.pop(context,
+                                      const _PlanWaypointEdit.delete()),
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: SizedBox(
+                              height: rowHeight,
+                              width: double.infinity,
+                              child: FilledButton(
+                                style: deleteStyle,
+                                onPressed: () => Navigator.pop(
+                                    context, const _PlanWaypointEdit.delete()),
+                                child: const Text("Delete Waypoint"),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SizedBox(
+                              height: rowHeight,
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: IconButton(
+                                  tooltip: "Insert Waypoint Before",
+                                  icon: const Icon(Icons.arrow_upward),
+                                  onPressed: () => Navigator.pop(context,
+                                      const _PlanWaypointEdit.insertBefore()),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: SizedBox(
+                              height: rowHeight,
+                              width: double.infinity,
+                              child: FilledButton(
+                                style: changeStyle,
+                                onPressed: () => Navigator.pop(context,
+                                    const _PlanWaypointEdit.insertBefore()),
+                                child: const FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text("Insert Waypoint Before"),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SizedBox(
+                              height: rowHeight,
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: IconButton(
+                                  tooltip: "Insert Waypoint After",
+                                  icon: const Icon(Icons.arrow_downward),
+                                  onPressed: () => Navigator.pop(context,
+                                      const _PlanWaypointEdit.insertAfter()),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: SizedBox(
+                              height: rowHeight,
+                              width: double.infinity,
+                              child: FilledButton(
+                                style: changeStyle,
+                                onPressed: () => Navigator.pop(context,
+                                    const _PlanWaypointEdit.insertAfter()),
+                                child: const FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text("Insert Waypoint After"),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: SizedBox(
-                          height: rowHeight,
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: IconButton(
-                              tooltip: "Delete Waypoint",
-                              icon: const Icon(Icons.delete_outline),
-                              color: scheme.error,
-                              onPressed: () => Navigator.pop(context, const _PlanWaypointEdit.delete()),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: SizedBox(
-                          height: rowHeight,
-                          width: double.infinity,
-                          child: FilledButton(
-                            style: deleteStyle,
-                            onPressed: () => Navigator.pop(context, const _PlanWaypointEdit.delete()),
-                            child: const Text("Delete Waypoint"),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: SizedBox(
-                          height: rowHeight,
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: IconButton(
-                              tooltip: "Insert Waypoint Before",
-                              icon: const Icon(Icons.arrow_upward),
-                              onPressed: () => Navigator.pop(context, const _PlanWaypointEdit.insertBefore()),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: SizedBox(
-                          height: rowHeight,
-                          width: double.infinity,
-                          child: FilledButton(
-                            style: changeStyle,
-                            onPressed: () => Navigator.pop(context, const _PlanWaypointEdit.insertBefore()),
-                            child: const FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text("Insert Waypoint Before"),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: SizedBox(
-                          height: rowHeight,
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: IconButton(
-                              tooltip: "Insert Waypoint After",
-                              icon: const Icon(Icons.arrow_downward),
-                              onPressed: () => Navigator.pop(context, const _PlanWaypointEdit.insertAfter()),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: SizedBox(
-                          height: rowHeight,
-                          width: double.infinity,
-                          child: FilledButton(
-                            style: changeStyle,
-                            onPressed: () => Navigator.pop(context, const _PlanWaypointEdit.insertAfter()),
-                            child: const FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text("Insert Waypoint After"),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
