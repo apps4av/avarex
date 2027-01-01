@@ -469,6 +469,7 @@ class LongPressScreenState extends State<LongPressScreen> {
                       Navigator.of(context).pop();
                       if(Storage().planSearch) {
                         Storage().planSearch = false;
+                        Storage().planInsertIndex = null;
                         MainScreenState.gotoPlan();
                       }
                     },

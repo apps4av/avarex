@@ -11,6 +11,8 @@ class PlanItemWidget extends StatefulWidget {
   final bool current;
   final VoidCallback onTap;
   final VoidCallback onDelete;
+  final VoidCallback onInsertBefore;
+  final VoidCallback onInsertAfter;
 
   const PlanItemWidget({
     super.key,
@@ -18,6 +20,8 @@ class PlanItemWidget extends StatefulWidget {
     required this.current,
     required this.onTap,
     required this.onDelete,
+    required this.onInsertBefore,
+    required this.onInsertAfter,
   });
 
   @override
@@ -138,6 +142,14 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
       widget.onDelete();
       return;
     }
+    if (result.insertBefore) {
+      widget.onInsertBefore();
+      return;
+    }
+    if (result.insertAfter) {
+      widget.onInsertAfter();
+      return;
+    }
     if (result.clearAltitude) {
       Storage().route.clearLegAltitude(widget.waypoint, fixIndex);
       return;
@@ -231,20 +243,42 @@ class _PlanWaypointEdit {
   final int? altitude;
   final bool clearAltitude;
   final bool delete;
+  final bool insertBefore;
+  final bool insertAfter;
 
   const _PlanWaypointEdit.altitude(this.altitude)
       : clearAltitude = false,
-        delete = false;
+        delete = false,
+        insertBefore = false,
+        insertAfter = false;
 
   const _PlanWaypointEdit.clear()
       : altitude = null,
         clearAltitude = true,
-        delete = false;
+        delete = false,
+        insertBefore = false,
+        insertAfter = false;
 
   const _PlanWaypointEdit.delete()
       : altitude = null,
         clearAltitude = false,
-        delete = true;
+        delete = true,
+        insertBefore = false,
+        insertAfter = false;
+
+  const _PlanWaypointEdit.insertBefore()
+      : altitude = null,
+        clearAltitude = false,
+        delete = false,
+        insertBefore = true,
+        insertAfter = false;
+
+  const _PlanWaypointEdit.insertAfter()
+      : altitude = null,
+        clearAltitude = false,
+        delete = false,
+        insertBefore = false,
+        insertAfter = true;
 }
 
 class _PlanWaypointDialog extends StatefulWidget {
@@ -355,37 +389,6 @@ class _PlanWaypointDialogState extends State<_PlanWaypointDialog> {
                       Expanded(
                         child: SizedBox(
                           height: rowHeight,
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: IconButton(
-                              tooltip: "Delete Waypoint",
-                              icon: const Icon(Icons.delete_outline),
-                              color: scheme.error,
-                              onPressed: () => Navigator.pop(context, const _PlanWaypointEdit.delete()),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: SizedBox(
-                          height: rowHeight,
-                          width: double.infinity,
-                          child: FilledButton(
-                            style: deleteStyle,
-                            onPressed: () => Navigator.pop(context, const _PlanWaypointEdit.delete()),
-                            child: const Text("Delete Waypoint"),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: SizedBox(
-                          height: rowHeight,
                           child: TextField(
                             controller: _controller,
                             autofocus: false,
@@ -419,6 +422,103 @@ class _PlanWaypointDialogState extends State<_PlanWaypointDialog> {
                             style: changeStyle,
                             onPressed: _save,
                             child: const Text("Change Altitude"),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: rowHeight,
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: IconButton(
+                              tooltip: "Delete Waypoint",
+                              icon: const Icon(Icons.delete_outline),
+                              color: scheme.error,
+                              onPressed: () => Navigator.pop(context, const _PlanWaypointEdit.delete()),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: SizedBox(
+                          height: rowHeight,
+                          width: double.infinity,
+                          child: FilledButton(
+                            style: deleteStyle,
+                            onPressed: () => Navigator.pop(context, const _PlanWaypointEdit.delete()),
+                            child: const Text("Delete Waypoint"),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: rowHeight,
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: IconButton(
+                              tooltip: "Insert Waypoint Before",
+                              icon: const Icon(Icons.arrow_upward),
+                              onPressed: () => Navigator.pop(context, const _PlanWaypointEdit.insertBefore()),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: SizedBox(
+                          height: rowHeight,
+                          width: double.infinity,
+                          child: FilledButton(
+                            style: changeStyle,
+                            onPressed: () => Navigator.pop(context, const _PlanWaypointEdit.insertBefore()),
+                            child: const FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text("Insert Waypoint Before"),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: rowHeight,
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: IconButton(
+                              tooltip: "Insert Waypoint After",
+                              icon: const Icon(Icons.arrow_downward),
+                              onPressed: () => Navigator.pop(context, const _PlanWaypointEdit.insertAfter()),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: SizedBox(
+                          height: rowHeight,
+                          width: double.infinity,
+                          child: FilledButton(
+                            style: changeStyle,
+                            onPressed: () => Navigator.pop(context, const _PlanWaypointEdit.insertAfter()),
+                            child: const FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text("Insert Waypoint After"),
+                            ),
                           ),
                         ),
                       ),

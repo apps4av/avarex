@@ -152,6 +152,7 @@ class PlanScreenState extends State<PlanScreen> {
     // then leaves for Find; a rebuild on the way out must not clear it.
     if (_visible) {
       Storage().planSearch = false;
+      Storage().planInsertIndex = null;
     }
 
     double bottom = Constants.bottomPaddingSize(context);
@@ -167,79 +168,61 @@ class PlanScreenState extends State<PlanScreen> {
           ),
           const SizedBox(height: 8),
           if (_actionTab == null)
-          Row(
-            children: [
-              _planToolButton(
-                icon: const Icon(Icons.add),
-                tooltip: "Insert waypoint",
-                extent: _planEdgeToolExtent,
-                iconSize: 28,
-                onPressed: () {
-                  Storage().planSearch = true;
-                  MainScreenState.gotoFind();
-                },
-              ),
-              Expanded(
-                child: Center(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(right: 4),
-                        child: DropdownButtonHideUnderline(
-                        child: DropdownButton2<String>(
-                          buttonStyleData: ButtonStyleData(
-                            height: _planToolExtent,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(_planToolExtent / 2),
-                              border: Border.all(color: Theme.of(context).colorScheme.outline),
-                            ),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                          ),
-                          iconStyleData: IconStyleData(
-                            iconSize: 20,
-                            iconEnabledColor: Theme.of(context).colorScheme.onSurface,
-                          ),
-                          dropdownStyleData: DropdownStyleData(
-                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
-                          ),
-                          style: Theme.of(context).textTheme.bodyLarge,
-                          isExpanded: false,
-                          valueListenable: ValueNotifier("${Storage().route.fore.toString().padLeft(2, "0")}H"),
-                          items: ["06H", "12H", "24H"].map((String item) {
-                            return DropdownItem<String>(
-                              value: item,
-                              height: 44,
-                              child: Text(item),
-                            );
-                          }).toList(),
-                          onChanged: (value) {
-                            value ??= ["06H", "12H", "24H"][0];
-                            setState(() {
-                              Storage().route.fore = int.parse(value!.substring(0, 2));
-                            });
-                          },
-                        ),
+          Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: DropdownButtonHideUnderline(
+                  child: DropdownButton2<String>(
+                    buttonStyleData: ButtonStyleData(
+                      height: _planToolExtent,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(_planToolExtent / 2),
+                        border: Border.all(color: Theme.of(context).colorScheme.outline),
                       ),
-                      ),
-                      _planToolButton(
-                        icon: const Icon(Icons.analytics_outlined),
-                        tooltip: "Navigation log and terrain",
-                        onPressed: () {
-                          FocusManager.instance.primaryFocus?.unfocus();
-                          showDialog(
-                            context: context,
-                            builder: (BuildContext context) => Dialog.fullscreen(child: _makeNavLog()),
-                          );
-                        },
-                      ),
-                    ],
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                    ),
+                    iconStyleData: IconStyleData(
+                      iconSize: 20,
+                      iconEnabledColor: Theme.of(context).colorScheme.onSurface,
+                    ),
+                    dropdownStyleData: DropdownStyleData(
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
+                    ),
+                    style: Theme.of(context).textTheme.bodyLarge,
+                    isExpanded: false,
+                    valueListenable: ValueNotifier("${Storage().route.fore.toString().padLeft(2, "0")}H"),
+                    items: ["06H", "12H", "24H"].map((String item) {
+                      return DropdownItem<String>(
+                        value: item,
+                        height: 44,
+                        child: Text(item),
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                      value ??= ["06H", "12H", "24H"][0];
+                      setState(() {
+                        Storage().route.fore = int.parse(value!.substring(0, 2));
+                      });
+                    },
                   ),
                 ),
-              ),
-              // Keep the right slot the same width as + so the middle two stay centered.
-              SizedBox(width: _planEdgeToolExtent + 4),
-            ],
+                ),
+                _planToolButton(
+                  icon: const Icon(Icons.analytics_outlined),
+                  tooltip: "Navigation log and terrain",
+                  onPressed: () {
+                    FocusManager.instance.primaryFocus?.unfocus();
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) => Dialog.fullscreen(child: _makeNavLog()),
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
           if (_actionTab == null) const SizedBox(height: 4),
           SingleChildScrollView(
@@ -575,8 +558,16 @@ class PlanScreenState extends State<PlanScreen> {
     });
   }
 
+  void _startFindInsert(int insertIndex) {
+    if (insertIndex < 0) {
+      insertIndex = 0;
+    }
+    Storage().planInsertIndex = insertIndex;
+    Storage().planSearch = true;
+    MainScreenState.gotoFind();
+  }
+
   static const double _planToolExtent = 40;
-  static const double _planEdgeToolExtent = 52;
 
   ButtonStyle _planToolStyle({double extent = _planToolExtent, double iconSize = 22}) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
@@ -695,6 +686,12 @@ class PlanScreenState extends State<PlanScreen> {
                                 setState(() {
                                   route.removeWaypointAt(index);
                                 });
+                              },
+                              onInsertBefore: () {
+                                _startFindInsert(index);
+                              },
+                              onInsertAfter: () {
+                                _startFindInsert(index + 1);
                               },
                             ),
                           );

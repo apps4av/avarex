@@ -168,7 +168,7 @@ class FindScreenState extends State<FindScreen> {
                             child: InkWell(
                               // Tapping the tile does a Direct-To, same as the
                               // "->D" button on the destination popup. When Find was
-                              // opened from the plan's insert button, it inserts the
+                              // opened from Insert Waypoint Before or After, it inserts the
                               // destination into the plan instead.
                               onLongPress: () {
                                 UserDatabaseHelper.db.addRecent(item);
@@ -192,6 +192,7 @@ class FindScreenState extends State<FindScreen> {
                                     );
                                   }
                                   Storage().planSearch = false;
+                                  Storage().planInsertIndex = null;
                                   MainScreenState.gotoPlan();
                                   return;
                                 }

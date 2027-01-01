@@ -789,7 +789,14 @@ class PlanRoute {
 
     // in the middle
     if(Storage().planSearch) {
-      _waypoints.insert(currentWaypointIndex + 1, waypoint);
+      int at = Storage().planInsertIndex ?? (currentWaypointIndex + 1);
+      if(at < 0) {
+        at = 0;
+      }
+      if(at > _waypoints.length) {
+        at = _waypoints.length;
+      }
+      _waypoints.insert(at, waypoint);
       _update(true);
       return;
     }

@@ -307,6 +307,8 @@ class Storage {
 
   // for transition from plan to find for waypoint insert at a specific index
   bool planSearch = false;
+  // Absolute plan index where the next Find selection is inserted. Null uses the slot after the active waypoint.
+  int? planInsertIndex;
 
   void _processData() {
     // gdl90

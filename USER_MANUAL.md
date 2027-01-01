@@ -562,17 +562,17 @@ After waypoints are added (e.g. `KBOS BOS CMK KHPN`), each row shows distance, c
 ### 7.2 Main plan editor
 
 - Reorderable waypoint list (long-press and drag to reorder)
-- Edit button on the right of each waypoint: opens a dialog with the waypoint name at the top, a close cross at the top right, then a divider, then two columns. The left column shows a delete icon above the altitude field. The right column shows **Delete Waypoint** above **Change Altitude**. The dialog opens without focusing the altitude field. **Change Altitude** keeps a new altitude, **Delete Waypoint** removes that waypoint, the close cross leaves the row unchanged
+- Edit button on the right of each waypoint: opens a dialog with the waypoint name at the top, a close cross at the top right, then a divider, then two columns. The left column shows the altitude field, a delete icon, an up arrow, then a down arrow. The right column shows **Change Altitude**, **Delete Waypoint**, **Insert Waypoint Before**, then **Insert Waypoint After**. The dialog opens without focusing the altitude field. **Change Altitude** keeps a new altitude, **Delete Waypoint** removes that waypoint, **Insert Waypoint Before** opens `FIND` and the next selection is inserted before that waypoint, **Insert Waypoint After** opens `FIND` and the next selection is inserted after that waypoint, the close cross leaves the row unchanged
 - Tap row to set current waypoint (highlighted in purple with "ACTIVE" badge)
 - When this device is a **Slave** in `Link`, the plan and the active waypoint follow the master. Edits made on the slave are replaced by the master's next update.
-- **Insert waypoint**: tap a waypoint to select it, then press **+** (left of the wind forecast) to insert a new waypoint after that position (opens FIND tab; next selection inserts after the selected waypoint)
+- **Insert waypoint**: tap the edit button on a waypoint row, then **Insert Waypoint Before** or **Insert Waypoint After**. That opens `FIND`; the next selection is inserted before or after that waypoint, even when a different waypoint is ACTIVE
 - Long press (grab) a waypoint to move it up and down
 - Header row shows plan-wide calculated totals (Distance, Course, Time). Column labels are **Dist**, **Crs**, **Time**, **Alt**, and those columns line up with the waypoint rows. Ground speed and fuel stay on the Navigation Log.
-- Each waypoint row shows **Alt** (feet): the altitude at that waypoint. It starts at the plan default (3000 ft). The first waypoint, when it is an airport, uses that airport's field elevation. Moving an airport into the first row sets Alt back to field elevation. After the altitude icon runs, Alt is the altitude the airplane has reached there while it is still climbing. Once it levels at a cruise altitude, Alt stays on that altitude, and the arrival descent does not replace it with an in-between number. Climb and descent follow best climb speed and rate, so a one-mile leg stays near the altitude it started at and the climb continues on the next leg. The last waypoint stays on the cruise altitude that leg leaves; the path still descends to the runway. Tap the edit button on the right of the row to open a dialog prefilled with that altitude. Type a new altitude and tap **Change Altitude** to aim that leg at it (ground speed, time, and fuel update). The row shows the altitude reached there. Legs after that one keep the altitudes already chosen. Clear the altitude in the dialog and tap **Change Altitude** to go back to the plan default. The waypoint name is at the top of the dialog, with a divider under it. **Delete Waypoint** in the right column removes the waypoint. The close cross at the top right closes the dialog. Fixes inside an airway or procedure each have their own **Alt** and edit button.
+- Each waypoint row shows **Alt** (feet): the altitude at that waypoint. It starts at the plan default (3000 ft). The first waypoint, when it is an airport, uses that airport's field elevation. Moving an airport into the first row sets Alt back to field elevation. After the altitude icon runs, Alt is the altitude the airplane has reached there while it is still climbing. Once it levels at a cruise altitude, Alt stays on that altitude, and the arrival descent does not replace it with an in-between number. Climb and descent follow best climb speed and rate, so a one-mile leg stays near the altitude it started at and the climb continues on the next leg. The last waypoint stays on the cruise altitude that leg leaves; the path still descends to the runway. Tap the edit button on the right of the row to open a dialog prefilled with that altitude. Type a new altitude and tap **Change Altitude** to aim that leg at it (ground speed, time, and fuel update). The row shows the altitude reached there. Legs after that one keep the altitudes already chosen. Clear the altitude in the dialog and tap **Change Altitude** to go back to the plan default. The waypoint name is at the top of the dialog, with a divider under it. **Change Altitude** is the first action, **Delete Waypoint** is under it, then **Insert Waypoint Before** and **Insert Waypoint After** open `FIND` and insert the next selection before or after that waypoint. The close cross at the top right closes the dialog. Fixes inside an airway or procedure each have their own **Alt** and edit button.
 - **Delete entire plan** (trash icon in the heading, above the edit-button column): confirms, then removes all waypoints from the active plan (hidden when the plan is empty)
 - Airways and procedures show as expandable items with nested waypoints
 
-Bottom controls are arranged in two rows. The **settings row** (on top) is only shown on the **Plan** tab. **+** is on the left, and the forecast and navigation log stay together in the center:
+Bottom controls are arranged in two rows. The **settings row** (on top) is only shown on the **Plan** tab. The forecast and navigation log stay together in the center:
 
 - Opening PLAN reads cruise speed and fuel flow once from the selected aircraft. That aircraft is the **Performance** screen app-bar **dropdown** (latest selection). Cruise is interpolated at the plan default altitude using the **saved cruise power %** from the Performance **Cruise** tab (ISA deviation 0; custom *My Aircraft* cruise table when that tail is selected, otherwise built-in POH when a template is selected). If no power has been saved yet, **65%** is used. If you have never opened Performance, aircraft selection falls back to the map aircraft setting when set.
 - **Altitude icon** (right center of the `PLAN` screen, tooltip *"Calculate altitudes"*): chooses cruise altitudes for the shortest time from winds aloft and the selected aircraft, at the saved cruise power % and standard-day (ISA deviation 0). The route starts at the departure field elevation and ends with a descent to the arrival field elevation. A climb is the fastest altitude for the rest of the route, at least 1,000 ft above the highest terrain in the next 50 miles, and then it waits 50 miles. A descent can begin 20 miles after the airplane is at that altitude, when the lower altitude is faster over those miles. Climb and descent use **Best Climb Speed** and **Best Climb Rate** from the aircraft. When those fields are empty, the selected built-in aircraft supplies its handbook climb speed and rate. If they are still empty, climb uses three quarters of cruise speed and a rate that slows from about 700 ft/min near the surface to about 100 ft/min at the top of the cruise table. Time and fuel on each leg use climb speed while the altitude is changing and cruise speed while level. Alt at each waypoint is the altitude reached there while the airplane is still climbing, so a short leg stays low while the climb continues. After the airplane levels off, Alt stays on that cruise altitude through the arrival descent. That altitude is a multiple of 500 ft: an odd thousand when the course from the first waypoint to the last is east, and an even thousand when that course is west. Terrain is read every mile, the same spacing as the plan chart. The cruise altitude and the wind used for ground speed stay at least 1,000 ft above the terrain. The altitude line climbs to that clearance at best climb rate, so the first miles of a departure are only as high as that rate allows. The path still meets the runway at the departure and arrival airports. A waypoint **Alt** you type yourself changes that leg to that altitude, using the cruise speed and fuel flow read when PLAN opened. Legs after it keep the altitudes the icon chose. A toast says: Calculated altitudes for shortest flight time based on winds aloft and performance of the aircraft name. If winds aloft are not available, it still picks the fastest altitudes.
@@ -731,7 +731,7 @@ Type into the **Search** box to find airports, navaids, fixes, or procedures by 
 ### 8.3 Row actions
 
 - Tap row: **Direct-To** the destination (same as the `→D` button on the destination popup) — sets it as your active target, shows it on the map, and switches to MAP
-- When Find was opened from the `PLAN` tab's insert (`+`) button, tapping a row **inserts** it into the plan instead and returns to `PLAN`
+- When Find was opened from **Insert Waypoint Before** or **Insert Waypoint After** in a waypoint edit dialog, tapping a row **inserts** it into the plan instead and returns to `PLAN`
 - Tap left icon (the airport or place icon): opens destination popup/details
 - Each of these actions shows a toast with an icon, such as `KBVY inserted in the plan`, `KBVY appended to the plan`, or `Destination set to KBVY`
 - The type line shows the type on the left and distance with bearing on the right, such as `AIRPORT` and `2 NM 80°`. Distance is `NM` or `miles` from `MAP` → `Map Settings`
@@ -741,7 +741,7 @@ Type into the **Search** box to find airports, navaids, fixes, or procedures by 
 
 ### 8.4 Address, GPS coordinate, and bearing/distance
 
-The `Search` box takes three exact codes in addition to an identifier. The row that comes back is a `GPS` point: the bold text is the coordinate, and the address or code is the name beside it. Tap the row for Direct-To. Long-press the row to move the map viewport to that point and open `MAP`. Tap the left icon for the destination popup, then `+Plan` or `↓Plan` to put it in the plan. If `FIND` was opened from the plan `+` button, tapping the row inserts it and returns to `PLAN`.
+The `Search` box takes three exact codes in addition to an identifier. The row that comes back is a `GPS` point: the bold text is the coordinate, and the address or code is the name beside it. Tap the row for Direct-To. Long-press the row to move the map viewport to that point and open `MAP`. Tap the left icon for the destination popup, then `+Plan` or `↓Plan` to put it in the plan. If `FIND` was opened from **Insert Waypoint Before** or **Insert Waypoint After**, tapping the row inserts it and returns to `PLAN`.
 
 **Street address** (internet required):
 
@@ -1663,6 +1663,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Build or modify plan | `PLAN tab` |
 | Delete entire plan | `PLAN tab` → trash icon in the heading, above the edit buttons |
 | Change waypoint altitude or delete a waypoint | `PLAN tab` → edit button on the right of the waypoint |
+| Insert waypoint before or after a specific row | `PLAN tab` → edit button → **Insert Waypoint Before** or **Insert Waypoint After** → `FIND` → select destination |
 | File FAA plan | `PLAN → Brief & File` |
 | Manage filed plans | `PLAN → Manage` |
 | Load reversed plan | `PLAN → Load & Save → 3-dot menu → Load Reversed` |
@@ -1776,7 +1777,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Terms of Use and privacy | `MAP → Menu → Terms` (also a popup on `MAP` until you sign) |
 | Line up instruments | `MAP → Layers → Instruments → Rearrange` |
 | North-up / track-up orientation | Tap the `MT` instrument, or `MAP → Map Settings → Track Up Off` (label flips to `Track Up On`; olive instrument = track up) |
-| Insert waypoint at position | `PLAN → long-press waypoint row → FIND → select destination` |
+| Insert waypoint at position | `PLAN → edit button → Insert Waypoint Before or Insert Waypoint After → FIND → select destination` |
 | View winds & terrain analysis | `PLAN → analytics icon → tap diagram for details` |
 
 ---
@@ -1877,14 +1878,14 @@ There are three ways to add a waypoint to the plan; the fastest for a brand-new 
    - Each waypoint **Alt** column is the altitude reached at that waypoint while the airplane is still climbing. After it levels off, Alt stays on that cruise altitude. A short leg keeps climbing on the next leg. Tap the edit button, clear the altitude, and tap **Change Altitude** to use the plan default (3000 ft)
    - **Altitude icon** — right center of the `PLAN` screen. Picks the fastest altitude for the rest of the route, at least 1,000 ft above the terrain in the next 50 miles. A climb waits 50 miles, and a descent can begin 20 miles after the airplane is at that altitude. Climb and descent use best climb speed and rate, and time and fuel use climb speed while the altitude is changing. A short leg shows the altitude reached there. Odd and even thousands follow the course from the first waypoint to the last
    - **Forecast horizon** — `06H / 12H / 24H` (winds aloft window for nav-log calculations)
-8. To **reorder** legs: long-press and drag rows. To **set a different leg active**, tap its row. To **change altitude** or **delete** a leg, tap the edit button on the right of the row.
+8. To **reorder** legs: long-press and drag rows. To **set a different leg active**, tap its row. To **change altitude**, **delete**, or **insert a waypoint before or after** a leg, tap the edit button on the right of the row.
 9. To **save** the plan: tap **Load & Save** at the bottom → press **Save** and give it a name.
 
 Alternative add methods (used after the plan exists):
 
 - From **MAP**: long-press near a destination → tap a row in the popup → `+Plan` (insert at current waypoint) or `↓Plan` (append to end).
 - From **FIND**: search/select an item → on the destination popup tap `+Plan` or `↓Plan`.
-- Long-press a waypoint row in **PLAN** to insert *after* that row (opens FIND; the next selection inserts there).
+- Tap the edit button on a waypoint row, then **Insert Waypoint Before** or **Insert Waypoint After**, to insert *before* or *after* that row (opens FIND; the next selection inserts there, even if another waypoint is ACTIVE).
 
 > See **UC-21** below for using the **navigation log** (analytics icon) to review leg calculations, winds, and terrain along the route.
 
@@ -2104,7 +2105,7 @@ The **FIND** tab is the fastest way to locate any airport, navaid, fix, or proce
 3. Type the address with `!` at the start and the end. Keep spaces and commas inside the marks. Example: `!123 Main Street, Beverly, MA!`
 4. When the row appears, the bold text is the coordinate and the address is the name beside it. The type line starts with `GPS`.
 5. **Tap the row** to Direct-To that point and switch to MAP. **Long-press the row** to move the map viewport to that point and open `MAP`.
-6. To put it in the plan, tap the left icon, then `+Plan` or `↓Plan`. If you opened `FIND` from the plan `+` button, tapping the row inserts the point and returns to `PLAN`.
+6. To put it in the plan, tap the left icon, then `+Plan` or `↓Plan`. If you opened `FIND` from **Insert Waypoint Before** or **Insert Waypoint After**, tapping the row inserts the point and returns to `PLAN`.
 7. Tap the pencil on the row to rename it.
 
 ### UC-18c: Set a waypoint at a bearing and distance
@@ -2116,7 +2117,7 @@ From `FIND`:
 1. Tap the **FIND** bottom tab.
 2. In **Search**, type the code, for example `BOS270015`.
 3. The row is a `GPS` point named with that code.
-4. **Tap the row** for Direct-To, **long-press the row** to move the map viewport to that point and open `MAP`, or tap the left icon and use `+Plan` or `↓Plan`. From the plan `+` button, tapping the row inserts it.
+4. **Tap the row** for Direct-To, **long-press the row** to move the map viewport to that point and open `MAP`, or tap the left icon and use `+Plan` or `↓Plan`. From **Insert Waypoint Before** or **Insert Waypoint After**, tapping the row inserts it.
 
 From `PLAN`:
 
@@ -2139,10 +2140,10 @@ From `PLAN`:
 
 1. Open `PLAN` tab with an existing route.
 2. Find the waypoint you want to insert after.
-3. **Long-press** that waypoint row.
-4. The app switches to `FIND` tab.
+3. Tap the **edit** button on that waypoint row.
+4. Tap **Insert Waypoint Before** or **Insert Waypoint After**. The app switches to `FIND` tab.
 5. Search for or select the waypoint you want to insert.
-6. Tap `+Plan` or `↓Plan` — the new waypoint inserts after the long-pressed position.
+6. Tap the row. The new waypoint inserts before or after the edited waypoint, even if another waypoint is ACTIVE.
 
 ### UC-21: Get the navigation log (winds & terrain analysis)
 
@@ -2410,7 +2411,7 @@ If the IFD has an ADS-B receiver, AvareX also picks up its **Capstone** ADS-B tr
 ### FAQ-07: My waypoints appear in wrong order. Can I reorder or insert quickly?
 
 - **Reorder**: In `PLAN`, long-press and drag rows to reorder legs.
-- **Insert at specific position**: Long-press a waypoint row to insert after it (opens FIND; next selection inserts after that waypoint).
+- **Insert at specific position**: Tap the edit button on a waypoint row, then **Insert Waypoint Before** or **Insert Waypoint After** (opens FIND; next selection inserts before or after that waypoint).
 - **Set current leg**: Tap a waypoint row.
 - Source thread:  
   `https://groups.google.com/g/apps4av-forum/c/T-m4BWZynMg`
