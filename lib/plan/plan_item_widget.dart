@@ -29,46 +29,12 @@ class PlanItemWidget extends StatefulWidget {
 }
 
 class PlanItemWidgetState extends State<PlanItemWidget> {
-  int _routeIndex() {
-    final route = Storage().route;
-    for (int index = 0; index < route.length; index++) {
-      if (route.getWaypointAt(index) == widget.waypoint) {
-        return index;
-      }
-    }
-    return -1;
-  }
-
-  Color _legColor({int? fixIndex}) {
-    final int currentIndex = Storage().route.currentWaypointIndex;
-    final int index = _routeIndex();
-    if (currentIndex < 0 || index < 0) {
-      return Constants.planNextColor;
-    }
-    if (index < currentIndex) {
-      return Constants.planPassedColor;
-    }
-    if (index > currentIndex) {
-      return Constants.planNextColor;
-    }
-    if (fixIndex == null) {
-      return Constants.planCurrentColor;
-    }
-    final int currentFix = widget.waypoint.currentDestinationIndex;
-    if (fixIndex < currentFix) {
-      return Constants.planPassedColor;
-    }
-    if (fixIndex > currentFix) {
-      return Constants.planNextColor;
-    }
-    return Constants.planCurrentColor;
-  }
-
   /// Name plus the ACTIVE badge, kept inside the tile width. A plain [Row] lets a long procedure name paint past the edge.
   Widget _waypointTitle(
     String name, {
     bool current = false,
     bool emphasize = true,
+    Color? color,
   }) {
     final Color primaryColor = Theme.of(context).colorScheme.primary;
     final Color currentColor = Constants.planCurrentColor;
@@ -84,7 +50,7 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
         fontWeight:
             emphasize || highlight ? FontWeight.bold : FontWeight.normal,
         fontSize: fontSize,
-        color: highlight ? currentColor : primaryColor,
+        color: color ?? (highlight ? currentColor : primaryColor),
       ),
     );
     if (!(widget.current && emphasize)) {
@@ -142,7 +108,6 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
     required int? fixIndex,
   }) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final Color background = _legColor(fixIndex: fixIndex);
     return IconButton(
       tooltip: "Edit waypoint",
       icon: const Icon(Icons.edit_outlined),
@@ -152,10 +117,9 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
         fixedSize: const Size(40, 40),
         padding: EdgeInsets.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        foregroundColor: background.computeLuminance() > 0.5
-            ? Colors.black
-            : scheme.onSurface,
-        backgroundColor: background,
+        foregroundColor: scheme.onSurface,
+        backgroundColor: scheme.surfaceContainerHighest,
+        side: BorderSide(color: scheme.outline),
         shape: const CircleBorder(),
       ),
       onPressed: () {
@@ -178,7 +142,11 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
       builder: (BuildContext context) {
         return _PlanWaypointDialog(
           name: name,
-          altitude: Storage().route.rowAltitude(widget.waypoint, fixIndex),
+          altitude: Storage().route.rowAltitude(
+            widget.waypoint,
+            fixIndex ??
+                (widget.waypoint.destinationsOnRoute.isEmpty ? null : 0),
+          ),
           inSequence: inSequence,
           onAltitude: (int value) {
             Storage()
@@ -210,8 +178,13 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
         Destination.isAirway(widget.waypoint.destination.type) ||
             Destination.isProcedure(widget.waypoint.destination.type);
     if (expandable) {
+      final bool fitsPlan = widget.waypoint.destinationsOnRoute.isNotEmpty;
       return ExpansionTile(
-        title: _waypointTitle(widget.waypoint.destination.locationID),
+        tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+        title: _waypointTitle(
+          widget.waypoint.destination.locationID,
+          color: fitsPlan ? null : Colors.red,
+        ),
         subtitle: Text(
           widget.waypoint.destination.secondaryName ??
               widget.waypoint.destination.locationID,
@@ -221,15 +194,9 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
               fontSize: 12,
               color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _editButton(
-              name: widget.waypoint.destination.locationID,
-              fixIndex: null,
-            ),
-            const Icon(Icons.expand_more),
-          ],
+        trailing: _editButton(
+          name: widget.waypoint.destination.locationID,
+          fixIndex: null,
         ),
         children: <Widget>[
           Stack(
@@ -284,6 +251,7 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
 
       columnContent.add(
         ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16),
           title: _waypointTitle(name,
               current: isCurrentInAirway, emphasize: false),
           subtitle: _altitudeLine(destination, index),
@@ -394,43 +362,39 @@ class _PlanWaypointDialogState extends State<_PlanWaypointDialog> {
     );
   }
 
-  Widget _slideDelete(double rowHeight) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final Widget slide = Dismissible(
-      key: const ValueKey<String>("plan-waypoint-delete"),
-      direction: widget.inSequence
-          ? DismissDirection.none
-          : DismissDirection.endToStart,
-      background: Align(
-        alignment: Alignment.centerRight,
-        child: Icon(Icons.delete_forever, size: 28, color: scheme.error),
-      ),
-      confirmDismiss: (DismissDirection direction) async {
-        Navigator.pop(context, const _PlanWaypointEdit.delete());
-        return false;
-      },
-      child: Container(
-        width: double.infinity,
-        height: rowHeight,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: const Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.swipe_left, size: 28),
-            Text("Delete", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-          ],
-        ),
-      ),
-    );
+  Widget _deleteButton(double rowHeight, TextStyle actionButtonTextStyle) {
     return Expanded(
       child: SizedBox(
         height: rowHeight,
         width: double.infinity,
-        child: widget.inSequence ? Opacity(opacity: 0.38, child: slide) : slide,
+        child: FilledButton(
+          style: FilledButton.styleFrom(
+            minimumSize: Size(0, rowHeight),
+            maximumSize: const Size(double.infinity, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            backgroundColor: Colors.red,
+            foregroundColor: Colors.white,
+            disabledBackgroundColor: Colors.red.withValues(alpha: 0.38),
+            disabledForegroundColor: Colors.white,
+          ),
+          onPressed: widget.inSequence
+              ? null
+              : () => Navigator.pop(context, const _PlanWaypointEdit.delete()),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.delete_outline, size: 22),
+              const SizedBox(width: 4),
+              Text(
+                "Delete",
+                style: actionButtonTextStyle,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -542,7 +506,7 @@ class _PlanWaypointDialogState extends State<_PlanWaypointDialog> {
                         children: [
                           _actionLabel("Delete this waypoint", rowHeight),
                           const SizedBox(width: 12),
-                          _slideDelete(rowHeight),
+                          _deleteButton(rowHeight, actionButtonTextStyle),
                         ],
                       ),
                       const SizedBox(height: 12),

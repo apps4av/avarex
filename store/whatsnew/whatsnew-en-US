@@ -1,6 +1,3 @@
-Show Dist, Crs, Time, and Alt on `PLAN`. Ground speed and fuel stay on the Navigation Log.
-Change altitude, delete a waypoint, and insert a waypoint before or after a row from the waypoint edit dialog.
-Insert the next `FIND` selection before or after the edited waypoint.
-Remove the insert button from `PLAN`.
-Open the Navigation Log from a floating button at the bottom right of `PLAN`.
-Move `Wind Forecast` and the altitude icon to the Navigation Log, under the table.
+Restyle the waypoint edit dialog with **Change altitude**, a red **Delete** button, and **Before** and **After** buttons with a plus icon.
+Clear the altitude field when it is tapped, leave the current altitude unchanged if Done is used on an empty field, and keep the dialog open after setting altitude.
+Gray out delete and insert on the edit dialog for a fix inside an airway or procedure.

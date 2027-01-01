@@ -534,6 +534,24 @@ class CruiseProfile {
     return step;
   }
 
+  /// Start the flight at [altitudeFt]. Later cruise steps stay in effect.
+  CruiseProfile withStartAltitude(int altitudeFt) {
+    if (altitudeFt == startAltitudeFt) {
+      return this;
+    }
+    return CruiseProfile(
+      steps: steps,
+      climbTasKt: climbTasKt,
+      climbRateFpm: climbRateFpm,
+      topAltitudeFt: topAltitudeFt,
+      startAltitudeFt: altitudeFt,
+      endAltitudeFt: endAltitudeFt,
+      arriveAtEnd: arriveAtEnd,
+      totalNm: totalNm,
+      terrain: terrain,
+    );
+  }
+
   /// Use [altitudeFt] from [fromNm] until [toNm]. Steps after [toNm] stay in effect.
   CruiseProfile replaceSpan({
     required double fromNm,
@@ -1728,17 +1746,42 @@ class PlanAltitudes {
   }
 
   void setLegAltitude(Waypoint waypoint, int? fixIndex, int value) {
+    if (fixIndex == null && waypoint.destinationsOnRoute.isNotEmpty) {
+      waypoint.setAltitudeOnly(null, value);
+      waypoint.navAltitudeFt = value;
+      for (int index = 0; index < waypoint.destinationsOnRoute.length; index++) {
+        waypoint.setAltitudeOnly(index, value);
+        _retargetSpan(waypoint, index, value);
+        _retargetStart(waypoint, index, value);
+      }
+      route.update();
+      return;
+    }
     waypoint.setAltitudeOnly(fixIndex, value);
     if (fixIndex == null) {
       waypoint.navAltitudeFt = value;
     }
     _retargetSpan(waypoint, fixIndex, value);
+    _retargetStart(waypoint, fixIndex, value);
     route.update();
   }
 
   void clearLegAltitude(Waypoint waypoint, int? fixIndex) {
+    if (fixIndex == null && waypoint.destinationsOnRoute.isNotEmpty) {
+      waypoint.clearLegCruise(null);
+      for (int index = 0; index < waypoint.destinationsOnRoute.length; index++) {
+        waypoint.clearLegCruise(index);
+        final int altitude = waypoint.effectiveAltitude(route.altitude, index);
+        _retargetSpan(waypoint, index, altitude);
+        _retargetStart(waypoint, index, altitude);
+      }
+      route.update();
+      return;
+    }
     waypoint.clearLegCruise(fixIndex);
-    _retargetSpan(waypoint, fixIndex, route.altitude);
+    final int altitude = waypoint.effectiveAltitude(route.altitude, fixIndex);
+    _retargetSpan(waypoint, fixIndex, altitude);
+    _retargetStart(waypoint, fixIndex, altitude);
     route.update();
   }
 
@@ -1857,6 +1900,23 @@ class PlanAltitudes {
     waypoint.setAltitudeOnly(null, feet);
     waypoint.navAltitudeFt = null;
     return true;
+  }
+
+  void _retargetStart(Waypoint waypoint, int? fixIndex, int altitudeFt) {
+    final CruiseProfile? profile = route.cruiseProfile;
+    if (profile == null || !_isRouteStart(waypoint, fixIndex)) {
+      return;
+    }
+    route.cruiseProfile = profile.withStartAltitude(altitudeFt);
+  }
+
+  bool _isRouteStart(Waypoint waypoint, int? fixIndex) {
+    final List<Destination> destinations = route.getAllDestinations();
+    if (destinations.isEmpty) {
+      return false;
+    }
+    final Destination? destination = _altitudeDestination(waypoint, fixIndex);
+    return destination != null && identical(destination, destinations.first);
   }
 
   void _retargetSpan(Waypoint waypoint, int? fixIndex, int altitudeFt) {
