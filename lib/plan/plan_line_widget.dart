@@ -39,13 +39,25 @@ class PlanLineWidgetState extends State<PlanLineWidget> {
   static int editingCount = 0;
   static bool get isEditing => editingCount > 0;
 
-  /// The plan tab stays mounted under the map. Drop the field so the keyboard
+  /// Plan stays mounted under the map. Drop the field so the keyboard
   /// does not stay up on a screen where nothing is being edited.
   static void endEditing() {
     if (!isEditing) {
       return;
     }
     FocusManager.instance.primaryFocus?.unfocus();
+  }
+
+  /// Dist, Crs, Time, Alt share the row. Size type from the screen width so
+  /// the remaining columns use the space left after GSpd, Fuel, and the icons.
+  static TextStyle cellStyle(BuildContext context) {
+    final double width = MediaQuery.sizeOf(context).width;
+    final double fontSize = (width / 4 / 4.2).clamp(16.0, 22.0);
+    return TextStyle(
+      fontSize: fontSize,
+      color: DefaultTextStyle.of(context).style.color,
+      height: 1.15,
+    );
   }
 
   final TextEditingController _altitudeController = TextEditingController();
@@ -122,13 +134,14 @@ class PlanLineWidgetState extends State<PlanLineWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final TextStyle style = cellStyle(context);
     return Row(children: [
-      ..._calculationCells(widget.destination.calculations),
-      Expanded(flex: 1, child: _altitudeField()),
+      ..._calculationCells(widget.destination.calculations, style),
+      Expanded(flex: 1, child: _altitudeField(style)),
     ]);
   }
 
-  Widget _altitudeField() {
+  Widget _altitudeField(TextStyle style) {
     return Semantics(
       label: 'Altitude',
       value: _altitudeController.text,
@@ -154,7 +167,7 @@ class PlanLineWidgetState extends State<PlanLineWidget> {
             focusNode: _altitudeFocus,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            style: DefaultTextStyle.of(context).style,
+            style: style,
             decoration: const InputDecoration(
               isCollapsed: true,
               border: InputBorder.none,
@@ -168,40 +181,40 @@ class PlanLineWidgetState extends State<PlanLineWidget> {
   }
 
   static Widget getHeading() {
-    return const Row(children: [
-      Expanded(flex: 1, child: Text("Dist")),
-      Expanded(flex: 1, child: Text("GSpd")),
-      Expanded(flex: 1, child: Text("Crs")),
-      Expanded(flex: 1, child: Text("Time")),
-      Expanded(flex: 1, child: Text("Fuel")),
-      Expanded(flex: 1, child: Text("Alt")),
-    ]);
+    return Builder(builder: (BuildContext context) {
+      final TextStyle style = cellStyle(context).copyWith(fontWeight: FontWeight.bold);
+      return Row(children: [
+        Expanded(flex: 1, child: Text("Dist", style: style)),
+        Expanded(flex: 1, child: Text("Crs", style: style)),
+        Expanded(flex: 1, child: Text("Time", style: style)),
+        Expanded(flex: 1, child: Text("Alt", style: style)),
+      ]);
+    });
   }
 
-  static List<Widget> _calculationCells(DestinationCalculations? calculations) {
+  static List<Widget> _calculationCells(DestinationCalculations? calculations, TextStyle style) {
     if (calculations == null) {
-      return const [
-        Expanded(flex: 1, child: Text("---")),
-        Expanded(flex: 1, child: Text("---")),
-        Expanded(flex: 1, child: Text("---")),
-        Expanded(flex: 1, child: Text("--:--")),
-        Expanded(flex: 1, child: Text("---")),
+      return [
+        Expanded(flex: 1, child: Text("---", style: style)),
+        Expanded(flex: 1, child: Text("---", style: style)),
+        Expanded(flex: 1, child: Text("--:--", style: style)),
       ];
     }
     return [
-      Expanded(flex: 1, child: Text(calculations.distance.round().toString())),
-      Expanded(flex: 1, child: Text(calculations.groundSpeed.round().toString())),
-      Expanded(flex: 1, child: Text(calculations.course.round().toString())),
-      Expanded(flex: 1, child: Text(Constants.secondsToHHmm(calculations.time.round()))),
-      Expanded(flex: 1, child: Text(calculations.fuel.toStringAsFixed(1))),
+      Expanded(flex: 1, child: Text(calculations.distance.round().toString(), style: style)),
+      Expanded(flex: 1, child: Text(calculations.course.round().toString(), style: style)),
+      Expanded(flex: 1, child: Text(Constants.secondsToHHmm(calculations.time.round()), style: style)),
     ];
   }
 
   static Widget getFieldsFromCalculations(DestinationCalculations? calculations, {Widget? altitudeCell}) {
-    return Row(children: [
-      ..._calculationCells(calculations),
-      Expanded(flex: 1, child: altitudeCell ?? const SizedBox.shrink()),
-    ]);
+    return Builder(builder: (BuildContext context) {
+      final TextStyle style = cellStyle(context);
+      return Row(children: [
+        ..._calculationCells(calculations, style),
+        Expanded(flex: 1, child: altitudeCell ?? const SizedBox.shrink()),
+      ]);
+    });
   }
 
 }

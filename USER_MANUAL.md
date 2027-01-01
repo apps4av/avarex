@@ -553,11 +553,11 @@ Bottom tab **CSUP** (right of `PLATE`) shows the Chart Supplement for the airpor
 
 Tap bottom tab **PLAN**.
 
-![PLAN tab — empty state with totals header, altitude column, altitude icon at the right center, and the settings row](assets/docs/screenshots/19_plan_tab_empty.png)
+![PLAN tab — empty state with Dist, Crs, Time, Alt totals, altitude icon at the right center, and the settings row](assets/docs/screenshots/19_plan_tab_empty.png)
 
-After waypoints are added (e.g. `KBOS BOS CMK KHPN`), each row shows distance/ground speed/course/time/fuel calculations:
+After waypoints are added (e.g. `KBOS BOS CMK KHPN`), each row shows distance, course, time, and altitude:
 
-![PLAN tab populated with a route — ACTIVE leg highlighted in purple, altitude icon at the right center of the screen](assets/docs/screenshots/22_plan_with_route.png)
+![PLAN tab populated with a route — Dist, Crs, Time, Alt columns, ACTIVE leg highlighted in purple, altitude icon at the right center of the screen](assets/docs/screenshots/22_plan_with_route.png)
 
 ### 7.2 Main plan editor
 
@@ -567,7 +567,7 @@ After waypoints are added (e.g. `KBOS BOS CMK KHPN`), each row shows distance/gr
 - When this device is a **Slave** in `Link`, the plan and the active waypoint follow the master. Edits made on the slave are replaced by the master's next update.
 - **Insert waypoint**: tap a waypoint to select it, then press **+** (left of the wind forecast) to insert a new waypoint after that position (opens FIND tab; next selection inserts after the selected waypoint)
 - Long press (grab) a waypoint to move it up and down
-- Header row shows plan-wide calculated totals (Distance, Ground Speed, Course, Time, Fuel). Column labels are **Dist**, **GSpd**, **Crs**, **Time**, **Fuel**, **Alt**, and those columns line up with the waypoint rows
+- Header row shows plan-wide calculated totals (Distance, Course, Time). Column labels are **Dist**, **Crs**, **Time**, **Alt**, and those columns line up with the waypoint rows. Ground speed and fuel stay on the Navigation Log.
 - Each waypoint row has an **Alt** field (feet): the altitude at that waypoint. It starts at the plan default (3000 ft). The first waypoint, when it is an airport, uses that airport's field elevation. Moving an airport into the first row sets Alt back to field elevation. After the altitude icon runs, Alt is the altitude the airplane has reached there while it is still climbing. Once it levels at a cruise altitude, Alt stays on that altitude, and the arrival descent does not replace it with an in-between number. Climb and descent follow best climb speed and rate, so a one-mile leg stays near the altitude it started at and the climb continues on the next leg. The last waypoint stays on the cruise altitude that leg leaves; the path still descends to the runway. Type a new altitude and leave the field to aim that leg at it (ground speed, time, and fuel update). The field shows the altitude reached there. Legs after that one keep the altitudes already chosen. Clear the field to go back to the plan default. Fixes inside an airway or procedure each have their own **Alt**.
 - **Delete entire plan** (trash icon, right side of the tool row): confirms, then removes all waypoints from the active plan (hidden when the plan is empty)
 - Airways and procedures show as expandable items with nested waypoints
@@ -1856,7 +1856,7 @@ There are three ways to add a waypoint to the plan; the fastest for a brand-new 
 
 ![Step 1 — empty PLAN tab; press **Create** at the bottom](assets/docs/screenshots/19_plan_tab_empty.png)
 
-1. Tap the **PLAN** bottom tab. You'll see the empty plan view above (Distance / GSpd / Crs / Time / Fuel show `---`, and `No waypoints in plan` is displayed in the body).
+1. Tap the **PLAN** bottom tab. You'll see the empty plan view above (Dist / Crs / Time show `---`, and `No waypoints in plan` is displayed in the body).
 2. Press **Create** at the bottom; the Create sub-page appears inline (the **Create** button is highlighted).
 
 ![Step 3 — the Create sub-page shown inline in the PLAN tab](assets/docs/screenshots/24_plan_actions_load_save.png)
@@ -1868,9 +1868,9 @@ There are three ways to add a waypoint to the plan; the fastest for a brand-new 
 4. Tap into the **Route** text field and type your route as space-separated identifiers (airports, navaids, fixes, airways). Example: `KBOS BOS CMK KHPN`. A bearing-and-distance point is one word, such as `BOS270015` (see UC-18c).
 5. Tap **Create As Entered**. The app parses each identifier, looks it up in the database, and returns to the main PLAN view.
 
-![Step 6 — your route now populates with per-leg distance/ground speed/course/time/fuel; the active leg is highlighted purple with **ACTIVE**](assets/docs/screenshots/22_plan_with_route.png)
+![Step 6 — your route now populates with per-leg distance/course/time/altitude; the active leg is highlighted purple with **ACTIVE**](assets/docs/screenshots/22_plan_with_route.png)
 
-6. Verify the totals header (Dist 148, GSpd 91, Time 01:55, Fuel 18.6 in the example).
+6. Verify the totals header (Dist 148, Crs 0, Time 01:15 in the example).
 7. Adjust the bottom controls as needed:
    - Cruise speed and fuel flow come from the selected aircraft, read once when PLAN opens
    - Each waypoint **Alt** column is the altitude reached at that waypoint while the airplane is still climbing. After it levels off, Alt stays on that cruise altitude. A short leg keeps climbing on the next leg. Clear it to use the plan default (3000 ft)

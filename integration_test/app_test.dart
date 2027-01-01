@@ -277,11 +277,11 @@ void logStep(String step) {
 
 void expectPlanHeading(WidgetTester tester) {
   expect(find.text('Dist'), findsOneWidget);
-  expect(find.text('GSpd'), findsOneWidget);
   expect(find.text('Crs'), findsOneWidget);
   expect(find.text('Time'), findsOneWidget);
-  expect(find.text('Fuel'), findsOneWidget);
   expect(find.text('Alt'), findsOneWidget);
+  expect(find.text('GSpd'), findsNothing);
+  expect(find.text('Fuel'), findsNothing);
 }
 
 void expectAltitudeIconRightCenter(WidgetTester tester) {

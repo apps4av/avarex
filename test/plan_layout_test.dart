@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('PLAN heading keeps Dist, GSpd, Crs, Time, Fuel, and Alt', (WidgetTester tester) async {
+  testWidgets('PLAN heading keeps Dist, Crs, Time, and Alt', (WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -13,11 +13,14 @@ void main() {
     );
 
     expect(find.text('Dist'), findsOneWidget);
-    expect(find.text('GSpd'), findsOneWidget);
     expect(find.text('Crs'), findsOneWidget);
     expect(find.text('Time'), findsOneWidget);
-    expect(find.text('Fuel'), findsOneWidget);
     expect(find.text('Alt'), findsOneWidget);
+    expect(find.text('GSpd'), findsNothing);
+    expect(find.text('Fuel'), findsNothing);
+
+    final Text dist = tester.widget<Text>(find.text('Dist'));
+    expect(dist.style?.fontSize, greaterThanOrEqualTo(16));
   });
 
   testWidgets('PLAN header Dist lines up with a waypoint Dist cell', (WidgetTester tester) async {
@@ -32,22 +35,16 @@ void main() {
           body: Column(
             children: [
               ListTile(
-                leading: const ExcludeSemantics(
-                  child: Icon(Icons.circle_outlined, color: Colors.transparent),
-                ),
                 title: PlanLineWidgetState.getHeading(),
                 subtitle: PlanLineWidgetState.getFieldsFromCalculations(null),
               ),
               ListTile(
-                leading: const Icon(Icons.circle),
                 title: const Text('BOS'),
                 subtitle: const Row(
                   children: [
                     Expanded(child: Text('1')),
                     Expanded(child: Text('124')),
-                    Expanded(child: Text('124')),
                     Expanded(child: Text('00:00')),
-                    Expanded(child: Text('0.1')),
                     Expanded(child: Text('3000')),
                   ],
                 ),

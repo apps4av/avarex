@@ -22,6 +22,7 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
   Widget _waypointTitle(String name) {
     final Color primaryColor = Theme.of(context).colorScheme.primary;
     final Color currentColor = Constants.planCurrentColor;
+    final double fontSize = PlanLineWidgetState.cellStyle(context).fontSize ?? 16;
     final Text label = Text(
       name,
       maxLines: 1,
@@ -29,6 +30,7 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
         fontWeight: FontWeight.bold,
+        fontSize: fontSize,
         color: widget.current ? currentColor : primaryColor,
       ),
     );
@@ -71,14 +73,8 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final primaryColor = Theme.of(context).colorScheme.primary;
-
     return Destination.isAirway(widget.waypoint.destination.type) || Destination.isProcedure(widget.waypoint.destination.type)
         ? ExpansionTile(
-            leading: DestinationFactory.getIcon(
-              widget.waypoint.destination.type,
-              widget.waypoint.destinationsOnRoute.isEmpty ? Colors.red : primaryColor,
-            ),
             title: _waypointTitle(widget.waypoint.destination.locationID),
             subtitle: Text(
               widget.waypoint.destination.secondaryName ?? widget.waypoint.destination.locationID,
@@ -91,7 +87,6 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
             ],
           )
         : ListTile(
-            leading: DestinationFactory.getIcon(widget.waypoint.destination.type, primaryColor),
             title: _waypointTitle(
               widget.waypoint.destination.type == Destination.typeGps
                   ? widget.waypoint.destination.facilityName
@@ -137,10 +132,10 @@ class PlanItemWidgetState extends State<PlanItemWidget> {
               style: TextStyle(
                 color: isCurrentInAirway ? currentColor : primaryColor,
                 fontWeight: isCurrentInAirway ? FontWeight.bold : FontWeight.normal,
+                fontSize: PlanLineWidgetState.cellStyle(context).fontSize,
               ),
             ),
             subtitle: _altitudeLine(destinations[index], index),
-            leading: DestinationFactory.getIcon(widget.waypoint.destination.type, primaryColor),
             dense: true,
             onTap: () {
               setState(() {

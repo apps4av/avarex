@@ -649,10 +649,6 @@ class PlanScreenState extends State<PlanScreen> {
               flex: 1,
               child: _whileVisible(route.change, (context) {
                 return ListTile(
-                  // Same leading slot as the waypoint type icons so Dist..Alt line up.
-                  leading: const ExcludeSemantics(
-                    child: Icon(Icons.circle_outlined, color: Colors.transparent),
-                  ),
                   title: PlanLineWidgetState.getHeading(),
                   subtitle: PlanLineWidgetState.getFieldsFromCalculations(
                     Storage().route.totalCalculations,

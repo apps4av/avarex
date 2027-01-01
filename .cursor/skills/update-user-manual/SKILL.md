@@ -7,6 +7,8 @@ description: >-
   store/whatsnew from that entry.
   Use when bumping version, editing pubspec.yaml, writing release notes,
   updating USER_MANUAL.md, or documenting user-facing AvareX changes.
+  Run tests and regenerate manual screenshots only when the user asks to
+  increment the version. Do not run those after ordinary code or UI changes.
 ---
 
 # Update User Manual
@@ -15,13 +17,15 @@ Keep `USER_MANUAL.md` accurate against the code. Put a **Quick Start** at the fr
 
 Do this in the same turn as a version bump. Do not wait to be asked.
 
+Run tests and regenerate `assets/docs/screenshots/` only when the user asks to increment the version. After an ordinary code, UI, or manual-text change, do not run `flutter test`, integration tests, or the screenshot capture tests, and do not copy new images into `assets/docs/screenshots/`.
+
 ## File Locations
 
 - **Source**: `USER_MANUAL.md` (root directory)
 - **Website PDF**: `docs/USER_MANUAL.pdf` (written by the regenerate script)
 - **Play / TestFlight notes**: `store/whatsnew/whatsnew-en-US`
 
-After updating `USER_MANUAL.md`, regenerate the PDF. The regenerate script writes only `docs/USER_MANUAL.pdf`. Do not write `docs/USER_MANUAL-X.Y.Z.pdf`. Help downloads `USER_MANUAL.pdf`. The app bundles `USER_MANUAL.md`, not the PDF.
+After a version bump, recapture screenshots, then regenerate the PDF. The regenerate script writes only `docs/USER_MANUAL.pdf`. Do not write `docs/USER_MANUAL-X.Y.Z.pdf`. Help downloads `USER_MANUAL.pdf`. The app bundles `USER_MANUAL.md`, not the PDF. After an ordinary manual-text change, leave existing screenshots and `docs/USER_MANUAL.pdf` in place.
 
 ## Workflow
 
@@ -36,7 +40,7 @@ After updating `USER_MANUAL.md`, regenerate the PDF. The regenerate script write
 - [ ] If version already has an entry, update that entry's bullets
 - [ ] Keep only the last 5 release entries; drop older ones
 - [ ] Sync store/whatsnew/whatsnew-en-US from the latest AvareX Releases entry
-- [ ] Regenerate the PDF
+- [ ] If the user asked to increment the version: run tests, regenerate manual screenshots, then regenerate the PDF
 ```
 
 ## Document order
@@ -65,7 +69,7 @@ It must include these workflows, in this order:
 
 Tell the pilot to make sure **Plates** and **CSUP** for their area are downloaded before opening them. Point to `MAP` → `Menu` → `Download` if those files are missing.
 
-When those controls, labels, paths, or screenshots change, update Quick Start in the same turn as the rest of the manual.
+When those controls, labels, or paths change, update Quick Start text in the same turn as the rest of the manual. Recapture Quick Start screenshots only when the user asks to increment the version.
 
 ## Changes since last pubspec version
 
@@ -116,7 +120,27 @@ Find the current top entry: first `**X.Y.Z**` after `## AvareX Releases`.
 
 After any changelog insert or update, **AvareX Releases** must contain at most 5 version blocks. Drop the oldest entries until 5 remain.
 
-If this session is bumping the version, add/update the changelog even if the user did not mention the manual.
+If this session is bumping the version, add/update the changelog even if the user did not mention the manual. Also run tests and regenerate manual screenshots in that same version-bump turn.
+
+## Tests and screenshots
+
+Do this only when the user asks to increment the version. Skip it after ordinary feature, bug-fix, or manual-text work unless the user separately asks to run tests or refresh screenshots.
+
+1. Run the unit and widget tests:
+
+```bash
+flutter test
+```
+
+2. Recapture user-manual screenshots on macOS:
+
+```bash
+flutter test integration_test/screenshot_test.dart -d macos
+```
+
+The capture writes PNGs under the app documents directory `avarex_screenshots`. Copy them into `assets/docs/screenshots/`.
+
+3. After the new screenshots are in place, regenerate the PDF with the command in Step 5.
 
 ## Changelog format
 
@@ -261,12 +285,14 @@ Check these items:
 
 ### Step 5: Sync what’s new and regenerate PDF
 
-After updating `USER_MANUAL.md` (body, Quick Start, or Releases):
+When the user asked to increment the version, first run the tests and screenshot recapture in **Tests and screenshots**, then:
 
 ```bash
 bash .github/scripts/update-whatsnew.sh
 ./.cursor/scripts/regenerate_user_manual_pdf.sh
 ```
+
+When the version did not change, update `USER_MANUAL.md` text as needed and skip tests, screenshot recapture, what’s-new generation, and PDF regeneration.
 
 ## Terminology Reference
 
@@ -309,6 +335,8 @@ Use these terms consistently:
 ## Do not
 
 - Change `pubspec.yaml` `version:` from this skill unless the user asked for a version bump.
+- Run `flutter test`, integration tests, or screenshot capture after an ordinary change. Do that when the user asks to increment the version, or when the user separately asks to run tests or refresh screenshots.
+- Recapture or copy files into `assets/docs/screenshots/` after an ordinary UI change. Refresh those images when the user asks to increment the version.
 - Reformat the whole `USER_MANUAL.md`.
 - Put **AvareX Releases** at the front of the document.
 - Keep more than the last 5 release entries.
