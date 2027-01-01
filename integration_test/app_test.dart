@@ -284,17 +284,9 @@ void expectPlanHeading(WidgetTester tester) {
   expect(find.text('Fuel'), findsNothing);
 }
 
-void expectAltitudeIconRightCenter(WidgetTester tester) {
-  final Finder icon = find.byTooltip('Calculate altitudes');
-  expect(icon, findsOneWidget);
-  final Size size = tester.view.physicalSize / tester.view.devicePixelRatio;
-  final Offset center = tester.getCenter(icon);
-  expect(center.dx, greaterThan(size.width * 0.7),
-      reason: 'Altitude icon should sit on the right');
-  expect(center.dy, greaterThan(size.height * 0.25),
-      reason: 'Altitude icon should sit near vertical center');
-  expect(center.dy, lessThan(size.height * 0.75),
-      reason: 'Altitude icon should sit near vertical center');
+void expectPlanHasNoAltitudeIcon(WidgetTester tester) {
+  expect(find.byTooltip('Calculate altitudes'), findsNothing);
+  expect(find.text('06H'), findsNothing);
 }
 
 void expectPlanColumnsAligned(WidgetTester tester) {
@@ -496,7 +488,7 @@ void main() {
         await waitFor(tester, find.widgetWithText(TextButton, 'Create'));
         expectPlanHeading(tester);
         expect(find.text('No waypoints in plan'), findsOneWidget);
-        expectAltitudeIconRightCenter(tester);
+        expectPlanHasNoAltitudeIcon(tester);
         await tapFinder(tester, find.widgetWithText(TextButton, 'Create'));
         expect(find.byTooltip('Calculate altitudes'), findsNothing);
         final Finder routeField = find.ancestor(
@@ -512,7 +504,7 @@ void main() {
         await settle(tester);
         await waitFor(tester, find.text('BOS'));
         expectPlanHeading(tester);
-        expectAltitudeIconRightCenter(tester);
+        expectPlanHasNoAltitudeIcon(tester);
         expectPlanColumnsAligned(tester);
 
         await tapFinder(tester, find.widgetWithText(TextButton, 'Load & Save'));
@@ -521,7 +513,7 @@ void main() {
         expect(find.byTooltip('Calculate altitudes'), findsNothing);
         await tapFinder(tester, find.widgetWithText(TextButton, 'Plan'));
         expectPlanHeading(tester);
-        expectAltitudeIconRightCenter(tester);
+        expectPlanHasNoAltitudeIcon(tester);
         expectPlanColumnsAligned(tester);
 
         logStep('find tab');

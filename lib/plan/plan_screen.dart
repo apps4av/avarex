@@ -48,7 +48,6 @@ class PlanScreenState extends State<PlanScreen> {
 
   // null shows the plan (waypoint) editor; 0-4 show an action sub-page inline
   int? _actionTab;
-  bool _findingBestAltitude = false;
   bool _visible = false;
 
   /// Plan stays mounted under the other tabs. The one-second route refresh
@@ -162,56 +161,33 @@ class PlanScreenState extends State<PlanScreen> {
       child: Stack(
         children: [
           Column(
-        children: [
-          Expanded(
-            child: _actionTab == null ? _buildPlanEditor(route) : _actionPage(_actionTab!),
+            children: [
+              Expanded(
+                child: _actionTab == null ? _buildPlanEditor(route) : _actionPage(_actionTab!),
+              ),
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _planButton(),
+                    _actionButton("Load & Save", 0),
+                    _actionButton("Create", 1),
+                    _actionButton("Brief & File", 2),
+                    _actionButton("Manage", 3),
+                    _actionButton("Transfer", 4),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
           if (_actionTab == null)
-          Center(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: DropdownButtonHideUnderline(
-                  child: DropdownButton2<String>(
-                    buttonStyleData: ButtonStyleData(
-                      height: _planToolExtent,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(_planToolExtent / 2),
-                        border: Border.all(color: Theme.of(context).colorScheme.outline),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                    ),
-                    iconStyleData: IconStyleData(
-                      iconSize: 20,
-                      iconEnabledColor: Theme.of(context).colorScheme.onSurface,
-                    ),
-                    dropdownStyleData: DropdownStyleData(
-                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
-                    ),
-                    style: Theme.of(context).textTheme.bodyLarge,
-                    isExpanded: false,
-                    valueListenable: ValueNotifier("${Storage().route.fore.toString().padLeft(2, "0")}H"),
-                    items: ["06H", "12H", "24H"].map((String item) {
-                      return DropdownItem<String>(
-                        value: item,
-                        height: 44,
-                        child: Text(item),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      value ??= ["06H", "12H", "24H"][0];
-                      setState(() {
-                        Storage().route.fore = int.parse(value!.substring(0, 2));
-                      });
-                    },
-                  ),
-                ),
-                ),
-                _planToolButton(
-                  icon: const Icon(Icons.analytics_outlined),
+            Align(
+              alignment: Alignment.bottomRight,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 4, bottom: TallButtonStyle.height + 8),
+                child: FloatingActionButton(
+                  heroTag: "planNavLog",
                   tooltip: "Navigation log and terrain",
                   onPressed: () {
                     FocusManager.instance.primaryFocus?.unfocus();
@@ -220,30 +196,9 @@ class PlanScreenState extends State<PlanScreen> {
                       builder: (BuildContext context) => Dialog.fullscreen(child: _makeNavLog()),
                     );
                   },
+                  child: const Icon(Icons.analytics_outlined),
                 ),
-              ],
-            ),
-          ),
-          if (_actionTab == null) const SizedBox(height: 4),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _planButton(),
-                _actionButton("Load & Save", 0),
-                _actionButton("Create", 1),
-                _actionButton("Brief & File", 2),
-                _actionButton("Manage", 3),
-                _actionButton("Transfer", 4),
-              ],
-            ),
-          ),
-        ],
-          ),
-          if (_actionTab == null)
-            Align(
-              alignment: Alignment.centerRight,
-              child: _calcButton(),
+              ),
             ),
         ],
       ),
@@ -255,236 +210,6 @@ class PlanScreenState extends State<PlanScreen> {
     // install nothing was chosen yet and that screen shows the first built-in
     // model, so resolve it the same way.
     return (await Aircraft.resolveSelected()).name;
-  }
-
-  Future<AircraftPerformanceData?> _loadPlanPerformance(String selector) async {
-    AircraftPerformanceData? perf;
-    try {
-      final Aircraft dbAc = await UserDatabaseHelper.db.getAircraft(selector);
-      perf = PlanPerformanceHelper.performanceDataForAircraft(dbAc);
-    } catch (_) {}
-    if (perf != null && BestCruiseAltitude.altitudesFor(perf).isNotEmpty) {
-      return perf;
-    }
-    for (final AircraftPerformanceData builtIn in CommonAircraftData.all) {
-      if (builtIn.name == selector && BestCruiseAltitude.altitudesFor(builtIn).isNotEmpty) {
-        return builtIn;
-      }
-    }
-    return null;
-  }
-
-  Future<void> _applyBestCruiseAltitude() async {
-    if (_findingBestAltitude) {
-      return;
-    }
-    setState(() => _findingBestAltitude = true);
-    try {
-      final String selector = await _planAircraftSelector();
-      if (selector.isEmpty) {
-        if (!mounted) return;
-        Toast.showToast(
-          context,
-          'Select an aircraft in Menu → Aircraft & Performance (dropdown)',
-          const Icon(Icons.info_outline),
-          4,
-        );
-        return;
-      }
-      // An airport moved to either end keeps field elevation, including a cruise
-      // altitude it had when it sat farther down the route.
-      Storage().route.applyEndpointFieldElevations();
-      final List<PlanLegTarget> legs = Storage().route.cruiseLegs();
-      if (legs.isEmpty) {
-        if (!mounted) return;
-        Toast.showToast(
-          context,
-          'Add a route with a destination first',
-          const Icon(Icons.info_outline),
-          4,
-        );
-        return;
-      }
-      final AircraftPerformanceData? perf = await _loadPlanPerformance(selector);
-      if (!mounted) return;
-      if (perf == null) {
-        Toast.showToast(
-          context,
-          'No cruise data: set aircraft Type (e.g. C172) or add a cruise table in My Aircraft',
-          const Icon(Icons.warning_amber_rounded, color: Colors.orange),
-          5,
-        );
-        return;
-      }
-      final List<int> altitudes = BestCruiseAltitude.altitudesFor(perf);
-      final int powerPct = Storage().settings.getPerformanceCruisePowerPercent();
-      final int fore = Storage().route.fore;
-      double? climbKt;
-      double? climbFpm;
-      try {
-        final Aircraft saved = await UserDatabaseHelper.db.getAircraft(selector);
-        final double? speed = double.tryParse(saved.bestClimbSpeed);
-        if (speed != null && speed > 0) {
-          final double knotsTo = Storage().units.knotsTo;
-          climbKt = knotsTo == 0 ? speed : speed / knotsTo;
-        }
-        final double? rate = double.tryParse(saved.bestClimbRate);
-        if (rate != null && rate > 0) {
-          climbFpm = rate;
-        }
-      } catch (_) {}
-      final AircraftPerformanceData? builtIn = CommonAircraftData.byName(selector);
-      if (builtIn != null) {
-        if ((climbKt == null || climbKt <= 0) && builtIn.bestClimbKt > 0) {
-          climbKt = builtIn.bestClimbKt;
-        }
-        if ((climbFpm == null || climbFpm <= 0) && builtIn.bestClimbFpm > 0) {
-          climbFpm = builtIn.bestClimbFpm;
-        }
-      }
-      if (!mounted) return;
-      final List<Destination> planned = Storage().route.getAllDestinations();
-      if (planned.length < 2) {
-        return;
-      }
-      final RouteTrack track = BestCruiseAltitude.buildTrack([
-        for (int index = 0; index < planned.length - 1; index++)
-          (from: planned[index].coordinate, to: planned[index + 1].coordinate),
-      ], spacingNm: BestCruiseAltitude.terrainSpacingNm);
-      List<double?> terrain = [];
-      try {
-        terrain = await AltitudeProfile.getAltitudeProfile(
-          track.points.map((({double nm, LatLng at}) point) => point.at).toList(),
-        );
-      } catch (_) {}
-      if (!mounted) return;
-      final int startAlt = legs.first.fromAltitudeFt;
-      final bool arrive = Storage().route.isArrivalAirport(legs.last.waypoint);
-      final int? field = arrive
-          ? Waypoint.airportFieldElevationFt(
-              legs.last.waypoint.planDestination.type,
-              legs.last.waypoint.planDestination.elevation,
-            )
-          : null;
-      final int endAlt = field ?? legs.last.waypoint.effectiveAltitude(Storage().route.altitude);
-      final int topAltitude = altitudes.reduce((int a, int b) => a > b ? a : b);
-      // Let the spinner paint before the route search runs on this isolate.
-      await Future<void>.delayed(Duration.zero);
-      if (!mounted) return;
-      final String foreString = fore.toString().padLeft(2, "0");
-      final Map<String, (double?, double?)> windMemo = {};
-      (double?, double?) windFor(LatLng point, int altitude) {
-        final String? station = WindsCache.locateNearestStation(point);
-        final String key = "$station|$altitude";
-        return windMemo.putIfAbsent(key, () {
-          final Object? stored = Storage().winds.get("$station${foreString}H");
-          return WindsCache.getWindAtAltitude(
-            altitude.toDouble(),
-            stored is WindsAloft ? stored : null,
-          );
-        });
-      }
-
-      final RouteCruiseResult result = BestCruiseAltitude.choose(
-        track: track,
-        terrainFt: terrain,
-        altitudesFt: altitudes,
-        startAltitudeFt: startAlt,
-        endAltitudeFt: endAlt,
-        arriveAtEnd: arrive,
-        climbTrueAirspeedKt: climbKt,
-        climbRateConstantFpm: climbFpm,
-        topAltitudeFt: topAltitude,
-        cruiseAt: (int altitude) => perf.getCruisePerformance(altitude, powerPct, 0),
-        windAt: windFor,
-        variationAt: (double nm) => _variationAlong(track, planned, nm),
-      );
-      final CruiseProfile? profile = result.profile;
-      if (profile == null) {
-        if (!mounted) return;
-        Toast.showToast(
-          context,
-          result.terrainShort
-              ? 'No cruise altitude clears terrain by 1,000 ft'
-              : 'Wind is too strong for cruise speed on these legs',
-          const Icon(Icons.warning_amber_rounded, color: Colors.orange),
-          5,
-        );
-        return;
-      }
-      if (legs.length == track.legEndNm.length) {
-        for (int index = 0; index < legs.length; index++) {
-          final PlanLegTarget leg = legs[index];
-          final double startNm = index == 0 ? 0 : track.legEndNm[index - 1];
-          final CruiseStep step = profile.stepAt(track.legEndNm[index]);
-          if (leg.fixIndex == null) {
-            leg.waypoint.navAltitudeFt = profile.stepAt((startNm + track.legEndNm[index]) / 2).altitudeFt;
-          }
-          if (leg.fixIndex == null && Storage().route.isArrivalAirport(leg.waypoint)) {
-            continue;
-          }
-          leg.waypoint.setLegCruise(
-            leg.fixIndex,
-            altitudeFt: step.altitudeFt,
-            ktas: step.ktas,
-            gph: step.gph,
-          );
-        }
-      }
-      Storage().route.applyEndpointFieldElevations();
-      Storage().route.cruiseProfile = profile;
-      Storage().route.update();
-      if (!mounted) return;
-      if (result.terrainShort) {
-        Toast.showToast(
-          context,
-          'No cruise altitude clears terrain by 1,000 ft',
-          const Icon(Icons.warning_amber_rounded, color: Colors.orange),
-          5,
-        );
-        return;
-      }
-      Toast.showToast(
-        context,
-        'Calculated altitudes for shortest flight time based on winds aloft and performance of $selector',
-        const Icon(Icons.check_circle, color: Colors.green),
-        5,
-      );
-    } catch (e) {
-      if (!mounted) return;
-      Toast.showToast(
-        context,
-        'Could not find a best altitude: $e',
-        const Icon(Icons.error, color: Colors.red),
-        4,
-      );
-    } finally {
-      if (mounted) {
-        setState(() => _findingBestAltitude = false);
-      }
-    }
-  }
-
-  /// Magnetic variation along [track], interpolated between the fixes.
-  double _variationAlong(RouteTrack track, List<Destination> fixes, double nm) {
-    if (fixes.length < 2 || track.legEndNm.isEmpty) {
-      return 0;
-    }
-    for (int index = 0; index < track.legEndNm.length && index + 1 < fixes.length; index++) {
-      final double end = track.legEndNm[index];
-      if (nm > end + 0.05 && index < track.legEndNm.length - 1) {
-        continue;
-      }
-      final double start = index == 0 ? 0 : track.legEndNm[index - 1];
-      final double? fromVariation = fixes[index].geoVariation;
-      final double? toVariation = fixes[index + 1].geoVariation;
-      final double begin = fromVariation ?? toVariation ?? 0;
-      final double finish = toVariation ?? fromVariation ?? 0;
-      final double span = end - start;
-      final double fraction = span <= 0.05 ? 0 : ((nm - start) / span).clamp(0.0, 1.0);
-      return begin + (finish - begin) * fraction;
-    }
-    return fixes.last.geoVariation ?? 0;
   }
 
   Widget _planButton() {
@@ -569,58 +294,6 @@ class PlanScreenState extends State<PlanScreen> {
 
   static const double _planToolExtent = 40;
 
-  ButtonStyle _planToolStyle({double extent = _planToolExtent, double iconSize = 22}) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    return IconButton.styleFrom(
-      iconSize: iconSize,
-      minimumSize: Size(extent, extent),
-      fixedSize: Size(extent, extent),
-      padding: EdgeInsets.zero,
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      foregroundColor: scheme.onSurface,
-      disabledForegroundColor: scheme.onSurface.withAlpha(120),
-      side: BorderSide(color: scheme.outline),
-      shape: const CircleBorder(),
-    );
-  }
-
-  Widget _planToolButton({
-    required Widget icon,
-    required String tooltip,
-    required VoidCallback? onPressed,
-    double extent = _planToolExtent,
-    double iconSize = 22,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 4),
-      child: IconButton(
-        style: _planToolStyle(extent: extent, iconSize: iconSize),
-        tooltip: tooltip,
-        onPressed: onPressed,
-        icon: icon,
-      ),
-    );
-  }
-
-  Widget _calcButton() {
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
-      shape: const CircleBorder(),
-      child: IconButton(
-        style: _planToolStyle(),
-        tooltip: "Calculate altitudes",
-        onPressed: _findingBestAltitude ? null : _applyBestCruiseAltitude,
-        icon: _findingBestAltitude
-            ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : const Icon(Icons.height),
-      ),
-    );
-  }
-
   Widget _buildPlanEditor(PlanRoute route) {
     return Column(
           children: [
@@ -663,6 +336,7 @@ class PlanScreenState extends State<PlanScreen> {
                   scrollController: _scrollController,
                   scrollDirection: Axis.vertical,
                   buildDefaultDragHandles: false,
+                  padding: const EdgeInsets.only(bottom: 64),
                   children: <Widget>[
                     for (int index = 0; index < route.length; index++)
                       ReorderableDelayedDragStartListener(
@@ -782,6 +456,7 @@ class _NavLogContentState extends State<_NavLogContent> {
   Future<List<double?>?>? _elevationFuture;
   final GlobalKey _navLogKey = GlobalKey();
   final TransformationController _tableZoomController = TransformationController();
+  bool _findingBestAltitude = false;
 
   @override
   void initState() {
@@ -804,6 +479,323 @@ class _NavLogContentState extends State<_NavLogContent> {
 
   void _resetTableZoom() {
     _tableZoomController.value = Matrix4.identity();
+  }
+
+  Future<String> _planAircraftSelector() async {
+    return (await Aircraft.resolveSelected()).name;
+  }
+
+  Future<AircraftPerformanceData?> _loadPlanPerformance(String selector) async {
+    AircraftPerformanceData? perf;
+    try {
+      final Aircraft dbAc = await UserDatabaseHelper.db.getAircraft(selector);
+      perf = PlanPerformanceHelper.performanceDataForAircraft(dbAc);
+    } catch (_) {}
+    if (perf != null && BestCruiseAltitude.altitudesFor(perf).isNotEmpty) {
+      return perf;
+    }
+    for (final AircraftPerformanceData builtIn in CommonAircraftData.all) {
+      if (builtIn.name == selector && BestCruiseAltitude.altitudesFor(builtIn).isNotEmpty) {
+        return builtIn;
+      }
+    }
+    return null;
+  }
+
+  Future<void> _applyBestCruiseAltitude() async {
+    if (_findingBestAltitude) {
+      return;
+    }
+    setState(() => _findingBestAltitude = true);
+    try {
+      final String selector = await _planAircraftSelector();
+      if (selector.isEmpty) {
+        if (!mounted) return;
+        Toast.showToast(
+          context,
+          'Select an aircraft in Menu → Aircraft & Performance (dropdown)',
+          const Icon(Icons.info_outline),
+          4,
+        );
+        return;
+      }
+      Storage().route.applyEndpointFieldElevations();
+      final List<PlanLegTarget> legs = Storage().route.cruiseLegs();
+      if (legs.isEmpty) {
+        if (!mounted) return;
+        Toast.showToast(
+          context,
+          'Add a route with a destination first',
+          const Icon(Icons.info_outline),
+          4,
+        );
+        return;
+      }
+      final AircraftPerformanceData? perf = await _loadPlanPerformance(selector);
+      if (!mounted) return;
+      if (perf == null) {
+        Toast.showToast(
+          context,
+          'No cruise data: set aircraft Type (e.g. C172) or add a cruise table in My Aircraft',
+          const Icon(Icons.warning_amber_rounded, color: Colors.orange),
+          5,
+        );
+        return;
+      }
+      final List<int> altitudes = BestCruiseAltitude.altitudesFor(perf);
+      final int powerPct = Storage().settings.getPerformanceCruisePowerPercent();
+      final int fore = Storage().route.fore;
+      double? climbKt;
+      double? climbFpm;
+      try {
+        final Aircraft saved = await UserDatabaseHelper.db.getAircraft(selector);
+        final double? speed = double.tryParse(saved.bestClimbSpeed);
+        if (speed != null && speed > 0) {
+          final double knotsTo = Storage().units.knotsTo;
+          climbKt = knotsTo == 0 ? speed : speed / knotsTo;
+        }
+        final double? rate = double.tryParse(saved.bestClimbRate);
+        if (rate != null && rate > 0) {
+          climbFpm = rate;
+        }
+      } catch (_) {}
+      final AircraftPerformanceData? builtIn = CommonAircraftData.byName(selector);
+      if (builtIn != null) {
+        if ((climbKt == null || climbKt <= 0) && builtIn.bestClimbKt > 0) {
+          climbKt = builtIn.bestClimbKt;
+        }
+        if ((climbFpm == null || climbFpm <= 0) && builtIn.bestClimbFpm > 0) {
+          climbFpm = builtIn.bestClimbFpm;
+        }
+      }
+      if (!mounted) return;
+      final List<Destination> planned = Storage().route.getAllDestinations();
+      if (planned.length < 2) {
+        return;
+      }
+      final RouteTrack track = BestCruiseAltitude.buildTrack([
+        for (int index = 0; index < planned.length - 1; index++)
+          (from: planned[index].coordinate, to: planned[index + 1].coordinate),
+      ], spacingNm: BestCruiseAltitude.terrainSpacingNm);
+      List<double?> terrain = [];
+      try {
+        terrain = await AltitudeProfile.getAltitudeProfile(
+          track.points.map((({double nm, LatLng at}) point) => point.at).toList(),
+        );
+      } catch (_) {}
+      if (!mounted) return;
+      final int startAlt = legs.first.fromAltitudeFt;
+      final bool arrive = Storage().route.isArrivalAirport(legs.last.waypoint);
+      final int? field = arrive
+          ? Waypoint.airportFieldElevationFt(
+              legs.last.waypoint.planDestination.type,
+              legs.last.waypoint.planDestination.elevation,
+            )
+          : null;
+      final int endAlt = field ?? legs.last.waypoint.effectiveAltitude(Storage().route.altitude);
+      final int topAltitude = altitudes.reduce((int a, int b) => a > b ? a : b);
+      await Future<void>.delayed(Duration.zero);
+      if (!mounted) return;
+      final String foreString = fore.toString().padLeft(2, "0");
+      final Map<String, (double?, double?)> windMemo = {};
+      (double?, double?) windFor(LatLng point, int altitude) {
+        final String? station = WindsCache.locateNearestStation(point);
+        final String key = "$station|$altitude";
+        return windMemo.putIfAbsent(key, () {
+          final Object? stored = Storage().winds.get("$station${foreString}H");
+          return WindsCache.getWindAtAltitude(
+            altitude.toDouble(),
+            stored is WindsAloft ? stored : null,
+          );
+        });
+      }
+
+      final RouteCruiseResult result = BestCruiseAltitude.choose(
+        track: track,
+        terrainFt: terrain,
+        altitudesFt: altitudes,
+        startAltitudeFt: startAlt,
+        endAltitudeFt: endAlt,
+        arriveAtEnd: arrive,
+        climbTrueAirspeedKt: climbKt,
+        climbRateConstantFpm: climbFpm,
+        topAltitudeFt: topAltitude,
+        cruiseAt: (int altitude) => perf.getCruisePerformance(altitude, powerPct, 0),
+        windAt: windFor,
+        variationAt: (double nm) => _variationAlong(track, planned, nm),
+      );
+      final CruiseProfile? profile = result.profile;
+      if (profile == null) {
+        if (!mounted) return;
+        Toast.showToast(
+          context,
+          result.terrainShort
+              ? 'No cruise altitude clears terrain by 1,000 ft'
+              : 'Wind is too strong for cruise speed on these legs',
+          const Icon(Icons.warning_amber_rounded, color: Colors.orange),
+          5,
+        );
+        return;
+      }
+      if (legs.length == track.legEndNm.length) {
+        for (int index = 0; index < legs.length; index++) {
+          final PlanLegTarget leg = legs[index];
+          final double startNm = index == 0 ? 0 : track.legEndNm[index - 1];
+          final CruiseStep step = profile.stepAt(track.legEndNm[index]);
+          if (leg.fixIndex == null) {
+            leg.waypoint.navAltitudeFt = profile.stepAt((startNm + track.legEndNm[index]) / 2).altitudeFt;
+          }
+          if (leg.fixIndex == null && Storage().route.isArrivalAirport(leg.waypoint)) {
+            continue;
+          }
+          leg.waypoint.setLegCruise(
+            leg.fixIndex,
+            altitudeFt: step.altitudeFt,
+            ktas: step.ktas,
+            gph: step.gph,
+          );
+        }
+      }
+      Storage().route.applyEndpointFieldElevations();
+      Storage().route.cruiseProfile = profile;
+      Storage().route.update();
+      if (!mounted) return;
+      if (result.terrainShort) {
+        Toast.showToast(
+          context,
+          'No cruise altitude clears terrain by 1,000 ft',
+          const Icon(Icons.warning_amber_rounded, color: Colors.orange),
+          5,
+        );
+        return;
+      }
+      Toast.showToast(
+        context,
+        'Calculated altitudes for shortest flight time based on winds aloft and performance of $selector',
+        const Icon(Icons.check_circle, color: Colors.green),
+        5,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      Toast.showToast(
+        context,
+        'Could not find a best altitude: $e',
+        const Icon(Icons.error, color: Colors.red),
+        4,
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _findingBestAltitude = false);
+      }
+    }
+  }
+
+  double _variationAlong(RouteTrack track, List<Destination> fixes, double nm) {
+    if (fixes.length < 2 || track.legEndNm.isEmpty) {
+      return 0;
+    }
+    for (int index = 0; index < track.legEndNm.length && index + 1 < fixes.length; index++) {
+      final double end = track.legEndNm[index];
+      if (nm > end + 0.05 && index < track.legEndNm.length - 1) {
+        continue;
+      }
+      final double start = index == 0 ? 0 : track.legEndNm[index - 1];
+      final double? fromVariation = fixes[index].geoVariation;
+      final double? toVariation = fixes[index + 1].geoVariation;
+      final double begin = fromVariation ?? toVariation ?? 0;
+      final double finish = toVariation ?? fromVariation ?? 0;
+      final double span = end - start;
+      final double fraction = span <= 0.05 ? 0 : ((nm - start) / span).clamp(0.0, 1.0);
+      return begin + (finish - begin) * fraction;
+    }
+    return fixes.last.geoVariation ?? 0;
+  }
+
+  Widget _forecastAndAltitudeControls() {
+    const double extent = PlanScreenState._planToolExtent;
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Center(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Text(
+                "Wind Forecast",
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton2<String>(
+                  buttonStyleData: ButtonStyleData(
+                    height: extent,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(extent / 2),
+                      border: Border.all(color: scheme.outline),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                  iconStyleData: IconStyleData(
+                    iconSize: 20,
+                    iconEnabledColor: scheme.onSurface,
+                  ),
+                  dropdownStyleData: DropdownStyleData(
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  style: Theme.of(context).textTheme.bodyLarge,
+                  isExpanded: false,
+                  valueListenable: ValueNotifier("${Storage().route.fore.toString().padLeft(2, "0")}H"),
+                  items: ["06H", "12H", "24H"].map((String item) {
+                    return DropdownItem<String>(
+                      value: item,
+                      height: 44,
+                      child: Text(item),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    value ??= ["06H", "12H", "24H"][0];
+                    setState(() {
+                      Storage().route.fore = int.parse(value!.substring(0, 2));
+                    });
+                    Storage().route.update();
+                  },
+                ),
+              ),
+            ),
+            Material(
+              color: scheme.surface,
+              shape: const CircleBorder(),
+              child: IconButton(
+                style: IconButton.styleFrom(
+                  iconSize: 22,
+                  minimumSize: const Size(extent, extent),
+                  fixedSize: const Size(extent, extent),
+                  padding: EdgeInsets.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  foregroundColor: scheme.onSurface,
+                  disabledForegroundColor: scheme.onSurface.withAlpha(120),
+                  side: BorderSide(color: scheme.outline),
+                  shape: const CircleBorder(),
+                ),
+                tooltip: "Calculate altitudes",
+                onPressed: _findingBestAltitude ? null : _applyBestCruiseAltitude,
+                icon: _findingBestAltitude
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.height),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -959,6 +951,7 @@ class _NavLogContentState extends State<_NavLogContent> {
               ),
             ),
             const SizedBox(height: 8),
+            _forecastAndAltitudeControls(),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Row(

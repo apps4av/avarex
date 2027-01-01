@@ -415,11 +415,7 @@ void main() {
     }
     await _shot(tester, '22_plan_with_route');
 
-    final Finder navLog = find.ancestor(
-      of: find.byTooltip('Navigation log and terrain'),
-      matching: find.byType(IconButton),
-    );
-    await _press(tester, navLog, 'nav log');
+    await _press(tester, find.byTooltip('Navigation log and terrain'), 'nav log');
     await Future.delayed(const Duration(seconds: 2));
     await tester.pump(const Duration(milliseconds: 600));
     await _shot(tester, '23_plan_navlog');
