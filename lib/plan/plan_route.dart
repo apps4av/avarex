@@ -27,10 +27,12 @@ class PlanRoute {
   List<LatLng> _pointsCurrent = [];
   List<LatLng> _pointsNext = [];
   List<LatLng> _pointsNextHighResolution = [];
+  List<LatLng> _pointsAllHighResolution = [];
   List<double> _pathPassedAltitudes = [];
   List<double> _pathCurrentAltitudes = [];
   List<double> _pathNextLineAltitudes = [];
   List<double> _pathNextAltitudes = [];
+  List<double> _pathAllAltitudes = [];
   Waypoint? _current; // current one we are flying to
   String name;
   final change = ValueNotifier<int>(0);
@@ -189,10 +191,12 @@ class PlanRoute {
       _pointsPassed = [];
       _pointsCurrent = [];
       _pointsNextHighResolution = [];
+      _pointsAllHighResolution = [];
       _pathPassedAltitudes = [];
       _pathCurrentAltitudes = [];
       _pathNextLineAltitudes = [];
       _pathNextAltitudes = [];
+      _pathAllAltitudes = [];
       _pointsNext = [];
       _allDestinations = [];
       _nextDestinations = [];
@@ -340,6 +344,7 @@ class PlanRoute {
     _pointsNext = _makePathPoints(destinationsNext, altitudes: _pathNextLineAltitudes, slope: true);
     _pointsCurrent = _makePathPoints(destinationsCurrent, altitudes: _pathCurrentAltitudes, slope: true);
     _pointsNextHighResolution = _makePathPoints(destinationsNext, altitudes: _pathNextAltitudes, fine: true);
+    _pointsAllHighResolution = _makePathPoints(_allDestinations, altitudes: _pathAllAltitudes, fine: true);
 
     change.value++;
   }
@@ -521,6 +526,16 @@ class PlanRoute {
   /// Each leg holds the altitude from the plan, then steps at the next waypoint.
   List<double> getPathNextAltitudes() {
     return _pathNextAltitudes;
+  }
+
+  /// High-resolution path from the first plan point to the last.
+  List<LatLng> getPathAllHighResolution() {
+    return _pointsAllHighResolution;
+  }
+
+  /// Cruise altitude in feet for each point of [getPathAllHighResolution].
+  List<double> getPathAllAltitudes() {
+    return _pathAllAltitudes;
   }
 
   List<Destination> getNextDestinations() {

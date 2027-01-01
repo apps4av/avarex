@@ -1690,21 +1690,20 @@ class PlanAltitudes {
   }
 
   int rowAltitude(Waypoint waypoint, [int? fixIndex]) {
-    if (fixIndex == null && _waypoints.isNotEmpty && identical(waypoint, _waypoints.first)) {
-      final int? field = Waypoint.airportFieldElevationFt(
-        waypoint.planDestination.type,
-        waypoint.planDestination.elevation,
-      );
-      if (field != null) {
-        return field;
+    if (fixIndex == null && _waypoints.isNotEmpty) {
+      final bool endpointAirport = identical(waypoint, _waypoints.first) || isArrivalAirport(waypoint);
+      if (endpointAirport) {
+        final int? field = Waypoint.airportFieldElevationFt(
+          waypoint.planDestination.type,
+          waypoint.planDestination.elevation,
+        );
+        if (field != null) {
+          return field;
+        }
       }
     }
     final ProfileFlight? flight = route.flight;
-    if (fixIndex == null && isArrivalAirport(waypoint)) {
-      if (flight != null && flight.fixNm.length >= 2) {
-        return flight.reportedAltitudeAt(flight.fixNm[flight.fixNm.length - 2]).round();
-      }
-    } else if (flight != null) {
+    if (flight != null) {
       final Destination? destination = _altitudeDestination(waypoint, fixIndex);
       if (destination != null) {
         final double? reached = _reportedAltitude(destination);
@@ -1712,25 +1711,8 @@ class PlanAltitudes {
           return reached.round();
         }
       }
-      return waypoint.effectiveAltitude(route.altitude, fixIndex);
     }
-    if (fixIndex != null || !isArrivalAirport(waypoint)) {
-      return waypoint.effectiveAltitude(route.altitude, fixIndex);
-    }
-    if (waypoint.navAltitudeFt != null) {
-      return waypoint.navAltitudeFt!;
-    }
-    final int? field = Waypoint.airportFieldElevationFt(
-      waypoint.planDestination.type,
-      waypoint.planDestination.elevation,
-    );
-    if (waypoint.altitudeFt != null && waypoint.altitudeFt != field) {
-      return waypoint.altitudeFt!;
-    }
-    if (_waypoints.length >= 2) {
-      return _waypoints[_waypoints.length - 2].effectiveAltitude(route.altitude);
-    }
-    return waypoint.effectiveAltitude(route.altitude);
+    return waypoint.effectiveAltitude(route.altitude, fixIndex);
   }
 
   bool isArrivalAirport(Waypoint waypoint) {

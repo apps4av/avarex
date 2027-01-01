@@ -812,6 +812,44 @@ class _NavLogContentState extends State<_NavLogContent> {
     );
   }
 
+  /// Existing plan calculation for this destination. The active inbound leg is
+  /// the planned previous-to-current segment, not the GPS remaining leg.
+  DestinationCalculations? _navLogCalculation(List<Destination> destinations, int index) {
+    if (index < 0 || index >= destinations.length) {
+      return null;
+    }
+    final DestinationCalculations? existing = destinations[index].calculations;
+    if (existing == null) {
+      return null;
+    }
+    final Destination? current = Storage().route.getCurrentWaypoint()?.destination;
+    if (index == 0 || current == null || destinations[index] != current) {
+      return existing;
+    }
+    final FlownLeg flown = PlanAltitudes(Storage().route).flownLeg(
+      index - 1,
+      destinations[index],
+      false,
+    );
+    final DestinationCalculations calc = DestinationCalculations(
+      destinations[index - 1],
+      destinations[index],
+      flown.tas,
+      flown.gph,
+      flown.altitude,
+    );
+    calc.calculateTo();
+    if (flown.timeSeconds != null) {
+      calc.time = flown.timeSeconds!;
+      calc.fuel = flown.fuelGal!;
+      calc.distance = flown.distanceNm!;
+      if (flown.groundSpeed != null) {
+        calc.groundSpeed = flown.groundSpeed!;
+      }
+    }
+    return calc;
+  }
+
   @override
   Widget build(BuildContext context) {
     final List<Destination> destinations = Storage().route.getAllDestinations();
@@ -834,38 +872,50 @@ class _NavLogContentState extends State<_NavLogContent> {
     )));
 
     bool isEvenRow = true;
-    final Destination? currentDestination =
-        Storage().route.getCurrentWaypoint()?.destination;
-    for (Destination d in destinations) {
-      if (d.calculations == null) {
+    double totalDistance = 0;
+    double totalTime = 0;
+    double totalFuel = 0;
+    double totalSpeed = 0;
+    int totalLegs = 0;
+    DestinationCalculations? lastLeg;
+    for (int index = 0; index < destinations.length; index++) {
+      final DestinationCalculations? calc = _navLogCalculation(destinations, index);
+      if (calc == null) {
         continue;
       }
-      final bool currentLine =
-          currentDestination != null && d == currentDestination;
-      final bgColor = currentLine
-          ? Constants.planCurrentColor
-          : isEvenRow
-              ? Theme.of(context).colorScheme.surface
-              : Theme.of(context).colorScheme.surfaceContainerHighest;
-      values.addAll(d.calculations!.getLog().map((String s) => Container(
+      lastLeg = calc;
+      totalLegs++;
+      totalDistance += calc.distance;
+      totalTime += calc.time;
+      totalFuel += calc.fuel;
+      totalSpeed += calc.groundSpeed;
+      final bgColor = isEvenRow
+          ? Theme.of(context).colorScheme.surface
+          : Theme.of(context).colorScheme.surfaceContainerHighest;
+      values.addAll(calc.getLog().map((String s) => Container(
         padding: const EdgeInsets.all(4),
         color: bgColor,
         child: AutoSizeText(
           s,
           minFontSize: 4,
-          style: currentLine
-              ? const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                )
-              : null,
         ),
       )));
       isEvenRow = !isEvenRow;
     }
 
-    if (Storage().route.totalCalculations != null) {
-      List<String> total = Storage().route.totalCalculations!.getLog();
+    if (lastLeg != null) {
+      final DestinationCalculations totals = DestinationCalculations(
+        destinations.first,
+        destinations.last,
+        0,
+        0,
+        lastLeg.altitude,
+      );
+      totals.distance = totalDistance;
+      totals.time = totalTime;
+      totals.fuel = totalFuel;
+      totals.groundSpeed = totalLegs == 0 ? totalSpeed : totalSpeed / totalLegs;
+      List<String> total = totals.getLog();
       total[DestinationCalculations.labels.indexOf("FM")] =
       total[DestinationCalculations.labels.indexOf("TO")] =
       total[DestinationCalculations.labels.indexOf("AL")] =
@@ -923,7 +973,7 @@ class _NavLogContentState extends State<_NavLogContent> {
           );
 
     // Cache the elevation future to avoid re-fetching on each rebuild
-    _elevationFuture ??= AltitudeProfile.getAltitudeProfile(Storage().route.getPathNextHighResolution());
+    _elevationFuture ??= AltitudeProfile.getAltitudeProfile(Storage().route.getPathAllHighResolution());
     
     Widget windDiagram = FutureBuilder<List<double?>?>(
       future: _elevationFuture,
@@ -1084,7 +1134,7 @@ class _NavLogContentState extends State<_NavLogContent> {
   }
 
   Widget _makeWindFieldDiagram({List<double?>? elevationData}) {
-    final List<LatLng> path = Storage().route.getPathNextHighResolution();
+    final List<LatLng> path = Storage().route.getPathAllHighResolution();
     if(path.length < 2) {
       return const TabEmptyMessage(
         icon: Icons.show_chart,
@@ -1100,7 +1150,7 @@ class _NavLogContentState extends State<_NavLogContent> {
 
     final Color textColor = Theme.of(context).colorScheme.onSurface;
     final Color gridColor = textColor.withAlpha(50);
-    final List<double> planAltitudes = Storage().route.getPathNextAltitudes();
+    final List<double> planAltitudes = Storage().route.getPathAllAltitudes();
     final int planAltitude = Storage().route.altitude;
     final int fore = Storage().route.fore;
     
