@@ -250,13 +250,29 @@ class PlanRoute {
     flight = PlanAltitudes(this).profileFlight();
 
     // calculate plan
+    final int activeIndex = destinationsPassed.length; // the point being flown to
+    if(_allDestinations.isNotEmpty) {
+      DestinationCalculations? first;
+      if(activeIndex == 0) {
+        // no planned leg leads to the first point, so measure it from GPS
+        final FlownLeg direct = PlanAltitudes(this).directLeg(_allDestinations[0]);
+        first = DestinationCalculations(
+          Destination.fromLatLng(Gps.toLatLng(Storage().position)),
+          _allDestinations[0],
+          direct.tas,
+          direct.gph,
+          direct.altitude);
+        first.calculateTo();
+      }
+      _allDestinations[0].calculations = first;
+    }
     for(int index = 0; index < _allDestinations.length - 1; index++) {
-      _allDestinations[0].calculations = null;
       DestinationCalculations calc;
       // calculate total from current position to active route
+      final bool active = index + 1 == activeIndex;
       final FlownLeg flown = PlanAltitudes(this).flownLeg(
-          index, _allDestinations[index + 1], current.destination == _allDestinations[index + 1]);
-      if(current.destination == _allDestinations[index + 1]) {
+          index, _allDestinations[index + 1], active);
+      if(active) {
         calc = DestinationCalculations(
           Destination.fromLatLng(Gps.toLatLng(Storage().position)),
           _allDestinations[index + 1],
@@ -273,7 +289,8 @@ class PlanRoute {
         );
       }
       calc.calculateTo();
-      if (flown.timeSeconds != null) {
+      // the profile measures along the planned line, so the active leg keeps the GPS result
+      if (!active && flown.timeSeconds != null) {
         calc.time = flown.timeSeconds!;
         calc.fuel = flown.fuelGal!;
         calc.distance = flown.distanceNm!;
@@ -320,10 +337,12 @@ class PlanRoute {
     }
     // sum
     else {
+      totalCalculations = null;
       for (int index = 0; index < destinationsNext.length; index++) {
         if (destinationsNext[index].calculations != null) {
           total++;
-          totalCalculations ??= destinationsNext[index].calculations;
+          // a copy, so the sums do not overwrite that leg's row
+          totalCalculations ??= destinationsNext[index].calculations!.copy();
           speed += destinationsNext[index].calculations!.groundSpeed;
           distance += destinationsNext[index].calculations!.distance;
           time += destinationsNext[index].calculations!.time;

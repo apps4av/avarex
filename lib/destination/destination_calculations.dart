@@ -28,6 +28,9 @@ class DestinationCalculations {
 
   DestinationCalculations(this._from, this._to, this._speed, this._fuelBurn, this.altitude);
 
+  // same leg with nothing calculated yet
+  DestinationCalculations copy() => DestinationCalculations(_from, _to, _speed, _fuelBurn, altitude);
+
   // calculate all params like dist, bearing, time, altitude and fuel
   void calculateTo() {
 
