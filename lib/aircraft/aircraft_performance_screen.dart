@@ -9,6 +9,7 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
+import 'package:avaremp/widgets/tab_empty_message.dart';
 
 class AircraftPerformanceScreen extends StatefulWidget {
   const AircraftPerformanceScreen({super.key});
@@ -2099,14 +2100,11 @@ class _AircraftPerformanceScreenState extends State<AircraftPerformanceScreen> {
                   ),
                   const SizedBox(height: 16),
                   if (_customAircraft.isEmpty)
-                    const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(32),
-                        child: Text(
-                          'No saved aircraft profiles yet.\nUse Add from template or Edit on a profile after you create one.',
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
+                    const TabEmptyMessage(
+                      icon: Icons.airplanemode_active,
+                      title: "No saved aircraft profiles yet",
+                      subtitle:
+                          "Use Add from template or Edit on a profile after you create one.",
                     )
                   else
                     ...(_customAircraft.map((a) => _buildCustomAircraftTile(a))),
@@ -2606,6 +2604,22 @@ class _AircraftPerformanceScreenState extends State<AircraftPerformanceScreen> {
     );
   }
 
+  void _deleteCustomAircraft(AircraftPerformanceData aircraft) {
+    bool wasSelected = _selectedAircraft.name == aircraft.name;
+    setState(() {
+      _customAircraft.removeWhere((a) => a.name == aircraft.name);
+      if (wasSelected) {
+        _selectedAircraft = CommonAircraftData.cessna172sp;
+        _saveSelectedAircraft();
+      }
+    });
+    _deleteCustomAircraftFromDb(aircraft.name);
+    if (wasSelected) {
+      _loadWnbForAircraft();
+      Aircraft.reloadAircraftIcon();
+    }
+  }
+
   Widget _buildCustomAircraftTile(AircraftPerformanceData aircraft) {
     return ListTile(
       leading: Icon(MdiIcons.airplane),
@@ -2614,29 +2628,23 @@ class _AircraftPerformanceScreenState extends State<AircraftPerformanceScreen> {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          Dismissible(
+            key: ValueKey<String>('delete-aircraft-${aircraft.name}'),
+            background: const Icon(Icons.delete_forever),
+            direction: DismissDirection.endToStart,
+            onDismissed: (_) => _deleteCustomAircraft(aircraft),
+            child: const Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.swipe_left, size: 18),
+                Text("Delete", style: TextStyle(fontSize: 8)),
+              ],
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.edit_outlined),
             tooltip: 'Edit profile',
             onPressed: () => _beginEditCustomAircraft(aircraft),
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline),
-            tooltip: 'Delete profile',
-            onPressed: () {
-              bool wasSelected = _selectedAircraft.name == aircraft.name;
-              setState(() {
-                _customAircraft.removeWhere((a) => a.name == aircraft.name);
-                if (wasSelected) {
-                  _selectedAircraft = CommonAircraftData.cessna172sp;
-                  _saveSelectedAircraft();
-                }
-              });
-              _deleteCustomAircraftFromDb(aircraft.name);
-              if (wasSelected) {
-                _loadWnbForAircraft();
-                Aircraft.reloadAircraftIcon();
-              }
-            },
           ),
         ],
       ),

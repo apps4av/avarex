@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 /// Centered empty-state message for PLAN, PLATE, CSUP, FIND, saved plans,
 /// the Navigation Log, the altitude profile, IFR ATC routes, Log Book,
-/// Apps4Av Messages, Aircraft Scheduler, Community, airport Business, and PLAN Manage.
+/// Apps4Av Messages, Aircraft Scheduler, Community, airport Business, PLAN Manage,
+/// Check Lists, and My Aircraft.
 /// Icon and font sizes are shared so those screens match when content is missing.
 class TabEmptyMessage extends StatelessWidget {
   const TabEmptyMessage({

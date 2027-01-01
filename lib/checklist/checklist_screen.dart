@@ -8,6 +8,7 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import '../constants.dart';
+import '../widgets/tab_empty_message.dart';
 
 class ChecklistScreen extends StatefulWidget {
   const ChecklistScreen({super.key});
@@ -111,9 +112,16 @@ class ChecklistScreenState extends State<ChecklistScreen> {
   }
 
   Widget _makeBody(List<Checklist>? items) {
+    if (null == items || items.isEmpty) {
+      return const TabEmptyMessage(
+        icon: Icons.checklist,
+        title: "No checklists available",
+        subtitle: "Import a checklist",
+      );
+    }
 
     Checklist active = Checklist.empty();
-    if(null != _selected && null != items) {
+    if(null != _selected) {
       for (Checklist a in items) {
         if (a.name == _selected) {
           active = a;
@@ -202,22 +210,34 @@ class ChecklistScreenState extends State<ChecklistScreen> {
                     );
                   } else {
                     return Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Dismissible(
-                        key: GlobalKey(),
-                        background: const Icon(Icons.delete_forever),
-                        direction: DismissDirection.endToStart,
-                        onDismissed: (direction) {
-                          String? entry = _selected;
-                          if(null != entry) {
-                            UserDatabaseHelper.db.deleteChecklist(entry);
-                          }
-                          Storage().settings.setChecklist("");
-                          setState(() {
-                            _selected = null;
-                          });
-                        },
-                        child: const Column(children:[Icon(Icons.swipe_left), Text("Delete", style: TextStyle(fontSize: 8))])
+                      padding: const EdgeInsets.fromLTRB(48, 20, 20, 20),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Dismissible(
+                          key: GlobalKey(),
+                          background: const Icon(Icons.delete_forever, size: 32),
+                          direction: DismissDirection.endToStart,
+                          onDismissed: (direction) {
+                            String? entry = _selected;
+                            if(null != entry) {
+                              UserDatabaseHelper.db.deleteChecklist(entry);
+                            }
+                            Storage().settings.setChecklist("");
+                            setState(() {
+                              _selected = null;
+                            });
+                          },
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.swipe_left, size: 32),
+                                Text("Delete", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     );
                   }

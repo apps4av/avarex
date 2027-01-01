@@ -590,13 +590,13 @@ Open from the PLAN tab by tapping the floating **analytics** button (graph, tool
 Includes:
 
 - **Wind Forecast** label, then the forecast selector and **altitude icon**, under the per-leg table and above the altitude profile. The selector is 06H / 12H / 24H for the winds aloft forecast period. The altitude icon (tooltip *"Calculate altitudes"*) chooses cruise altitudes for the shortest time from winds aloft and the selected aircraft, at the saved cruise power % and standard-day (ISA deviation 0). The route starts at the departure field elevation and ends with a descent to the arrival field elevation. A climb is the fastest altitude for the rest of the route, at least 1,000 ft above the highest terrain in the next 50 miles, and then it waits 50 miles. A descent can begin 20 miles after the airplane is at that altitude, when the lower altitude is faster over those miles. Climb and descent use **Best Climb Speed** and **Best Climb Rate** from the aircraft. When those fields are empty, the selected built-in aircraft supplies its handbook climb speed and rate. If they are still empty, climb uses three quarters of cruise speed and a rate that slows from about 700 ft/min near the surface to about 100 ft/min at the top of the cruise table. Time and fuel on each leg use climb speed while the altitude is changing and cruise speed while level. Alt at each waypoint is the altitude reached there while the airplane is still climbing, so a short leg stays low while the climb continues. After the airplane levels off, Alt stays on that cruise altitude through the arrival descent. That altitude is a multiple of 500 ft: an odd thousand when the course from the first waypoint to the last is east, and an even thousand when that course is west. Terrain is read every mile, the same spacing as the plan chart. The cruise altitude and the wind used for ground speed stay at least 1,000 ft above the terrain. The altitude line climbs to that clearance at best climb rate, so the first miles of a departure are only as high as that rate allows. The path still meets the runway at the departure and arrival airports. A waypoint **Alt** you type yourself changes that leg to that altitude, using the cruise speed and fuel flow read when PLAN opened. Legs after it keep the altitudes the icon chose. A toast says: Calculated altitudes for shortest flight time based on winds aloft and performance of the aircraft name. If winds aloft are not available, it still picks the fastest altitudes.
-- **Per-leg log grid** with columns: FM (from), TO (to), AL (altitude), TC (true course), VR (variation), MC (magnetic course), WD (wind direction@speed), CA (wind correction angle), MH (magnetic heading), DT (distance), GS (ground speed), TM (time), FC (fuel consumption). AL is the altitude at the waypoint you are flying to. On a short leg that is only as high as the climb has reached, and the cyan line keeps climbing after that waypoint. After the airplane levels off, AL stays on that cruise altitude, and the line still descends to the runway. The last row stays on the cruise altitude its leg leaves. The bottom row of the grid totals DT/TM/FC for the whole plan. The row for the current waypoint has a magenta background. When the plan has no waypoints, the grid shows `No route created` with `Add waypoints to see navigation log`, and the altitude profile shows `No route for winds aloft`. Both use the same empty-message layout as `No plates available`.
+- **Per-leg log grid** with columns: FM (from), TO (to), AL (altitude), TC (true course), VR (variation), MC (magnetic course), WD (wind direction@speed), CA (wind correction angle), MH (magnetic heading), DT (distance), GS (ground speed), TM (time), FC (fuel consumption). AL is the altitude at the waypoint you are flying to. On a short leg that is only as high as the climb has reached, and the cyan line keeps climbing after that waypoint. After the airplane levels off, AL stays on that cruise altitude, and the line still descends to the runway. The last row stays on the cruise altitude its leg leaves. The grid starts at the current waypoint. The bottom row of the grid totals DT/TM/FC for the remaining route. The row for the current waypoint has a magenta background. When the plan has no waypoints, the grid shows `No route created` with `Add waypoints to see navigation log`, and the altitude profile shows `No route for winds aloft`. Both use the same empty-message layout as `No plates available`.
   - Grid is zoomable/pannable; **double-tap** to reset zoom
-- **Winds & Terrain En Route diagram**: combined visualization showing wind components and terrain profile:
-  - **Wind heat map**: color-coded cells at altitudes 0-18000 ft along route (green = tailwind, red = headwind, darker = lighter winds, brighter = stronger winds up to 50 kt scale). The last forecast stays on the chart while a newer one downloads
+- **Winds & Terrain En Route diagram**: combined visualization showing wind components and terrain profile from the current waypoint to the destination:
+  - **Wind heat map**: color-coded cells at altitudes 0-18000 ft along the remaining route (green = tailwind, red = headwind, darker = lighter winds, brighter = stronger winds up to 50 kt scale). The last forecast stays on the chart while a newer one downloads
   - **Plan altitude line**: cyan line of the altitude flown. After the altitude icon runs, it climbs and descends at best climb speed and rate, levels off at the altitude that is fastest for the rest of the route, and can step down after 20 miles. A short leg rises only as far as that rate allows, and the climb continues after that waypoint. It ends at the arrival field elevation in one steady descent when the wind changes along the way. Saving a new altitude from the waypoint edit dialog moves that leg to the altitude you entered. The line after that leg stays on the altitudes already chosen and still ends at the arrival field elevation
   - **Terrain profile overlay**: terrain elevation curve. Green where terrain is below that leg's altitude, red where it is at or above it
-  - **Waypoint markers**: cyan tick marks at the bottom showing waypoint positions along the route
+  - **Waypoint markers**: cyan tick marks at the bottom showing waypoint positions along the remaining route, starting at the current waypoint
   - **Interactive tap**: tap anywhere on the diagram to display a tooltip with:
     - Nearest waypoint (if within 5% of route position)
     - Altitude at tap position (snaps to altitude bands: 0, 3000, 6000, 9000, 12000, 18000 ft)
@@ -1008,11 +1008,13 @@ For **built-in aircraft**: W&B data is from POH (read-only envelope, editable we
 
 #### My Aircraft tab
 
-![My Aircraft tab — list with edit/delete icons, "Add from <selected>" template button, and Current Aircraft Specs](assets/docs/screenshots/14_aircraft_my.png)
+![My Aircraft tab — list with slide Delete left of the edit icon, "Add from <selected>" template button, and Current Aircraft Specs](assets/docs/screenshots/14_aircraft_my.png)
 
 Create and manage your saved aircraft profiles:
 
-**Aircraft list**: Tap a row to select that profile for the other tabs. Use the **edit** (pencil) icon to change an existing profile. The top bar title becomes **Performance - Edit Aircraft**. Use the floating **Save changes** button to store the profile, or the back button to return to **Performance** without saving. Use **delete** to remove a profile from the database.
+When none are saved, the list shows `No saved aircraft profiles yet`, using the same empty-message layout as `No plates available`.
+
+**Aircraft list**: Tap a row to select that profile for the other tabs. Slide **Delete** left, the same control as in `Documents`, to remove a profile from the database. That control sits left of the **edit** (pencil) icon. Use **edit** to change an existing profile. The top bar title becomes **Performance - Edit Aircraft**. Use the floating **Save changes** button to store the profile, or the back button to return to **Performance** without saving.
 
 **Add from template**: Starts a new profile using the currently selected built-in or saved aircraft as a starting point. The top bar title becomes **Performance - New Aircraft**. Use the floating **Save aircraft** button to store it, or the back button to return to **Performance** without saving. A built-in template fills Cruise Speed, Fuel Endurance, Best Glide Speed, Sink Rate, Best Climb Speed, and Best Climb Rate from that airplane's handbook figures. Speeds use the app speed units from `MAP` → `Map Settings`.
 
@@ -1060,7 +1062,8 @@ Open: **Menu → Check Lists**
 - **Reset button**: reset all items to unchecked
 - **Multiple checklists**: dropdown to switch between saved checklists
 - Import checklist from `.txt` (first line is title, following lines are steps)
-- Swipe delete to remove checklist
+- When no checklists are available, the screen shows `No checklists available` with `Import a checklist`, using the same empty-message layout as `No plates available`
+- Slide the larger **Delete** control at the bottom of the checklist left to remove it
 - Info tooltip explaining import format
 - Persistent state during session
 
@@ -2183,17 +2186,17 @@ The navigation log gives you per-leg headings, magnetic variation, wind correcti
    | **TM** | Leg time (HH:MM) |
    | **FC** | Fuel consumed on this leg (gal) |
 
-   The bottom row of the grid is the **plan total** (sum of DT, TM, FC across all legs).
+   The grid starts at the current waypoint. The bottom row of the grid is the **remaining total** (sum of DT, TM, FC from the current waypoint).
 
    Double-tap the grid to reset zoom; pinch/scroll to focus on a specific leg.
 
-8. Below the forecast and altitude controls, the **Winds & Terrain En Route** diagram is a single combined visualization for the whole route:
+8. Below the forecast and altitude controls, the **Winds & Terrain En Route** diagram is a single combined visualization from the current waypoint to the destination:
    - Y-axis: altitude bands (0, 3000, 6000, 9000, 12000, 18000 ft)
-   - X-axis: position along the route from departure (left) to destination (right)
+   - X-axis: position along the remaining route from the current waypoint (left) to destination (right)
    - **Wind heat map**: each cell colored by tailwind/headwind component — **green = tailwind**, **red = headwind** (darker = lighter winds, brighter = stronger winds, scaled up to 50 kt)
    - **Cyan altitude line**: the altitude flown. After the altitude icon runs, it climbs and descends at best climb speed and rate and ends at the arrival field elevation
    - **Green/red terrain curve**: terrain elevation; green where it is below that leg's altitude, red where it is at or above it
-   - **Cyan tick marks** along the bottom edge: waypoint positions
+   - **Cyan tick marks** along the bottom edge: waypoint positions from the current waypoint onward
 9. **Tap anywhere on the diagram** to display a tooltip showing:
    - Nearest waypoint (only if your tap is within ~5% of that waypoint's position)
    - Altitude at the tap (snapped to one of the altitude bands)
@@ -2526,7 +2529,9 @@ Notes:
 - Gray out delete and insert on the edit dialog for a fix inside an airway or procedure.
 - Draw cyan borders on passed `PLAN` tiles and gray borders on tiles still ahead, matching the plan lines on `MAP`.
 - Highlight the current waypoint row in the Navigation Log with a magenta background.
-- Use the same empty-message layout as `No plates available` for `No saved plans`, the Navigation Log with no waypoints, the altitude profile with no route, IFR ATC routes when none are found, `PLAN → Manage` with no filed plans, Log Book with no entries, Support Messages with no saved notices, Scheduler Discover and My Schedulers, Community screens with no content, and the long-press `Business` tab with no listings.
+- Use the same empty-message layout as `No plates available` for `No saved plans`, the Navigation Log with no waypoints, the altitude profile with no route, IFR ATC routes when none are found, `PLAN → Manage` with no filed plans, Log Book with no entries, Support Messages with no saved notices, Scheduler Discover and My Schedulers, Community screens with no content, the long-press `Business` tab with no listings, `Check Lists` with no checklists, and `My Aircraft` with no saved profiles.
+- Delete a `My Aircraft` profile with the same slide **Delete** used in `Documents`, placed left of the edit icon.
+- Make the `Check Lists` **Delete** control larger and easier to slide.
 
 **1.0.166**
 
