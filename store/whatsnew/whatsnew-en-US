@@ -1,4 +1,5 @@
-Download the user manual from the AvareX website when `Help` is opened.
-Show a spinner while `Help` downloads the user manual.
-If `Help` cannot download the user manual, open this version's saved copy when one is in `Documents`.
+Align the `PLAN` totals Dist, GSpd, Crs, Time, Fuel, and Alt with the waypoint rows.
+Move the altitude icon to the right center of `PLAN`.
+Match the empty-tab messages on `PLAN`, `FIND`, `PLATE`, and `CSUP`.
+Show the `FIND` type on the left and distance with bearing on the right of each row.
 Thank you for flying with AvareX. Send feedback to support@apps4av.com.

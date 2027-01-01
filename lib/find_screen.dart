@@ -7,6 +7,7 @@ import 'package:avaremp/utils/toast.dart';
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'constants.dart';
+import 'widgets/tab_empty_message.dart';
 import 'widgets/tall_button_style.dart';
 import 'package:avaremp/destination/destination.dart';
 import 'io/gps.dart';
@@ -121,30 +122,14 @@ class FindScreenState extends State<FindScreen> {
             ),
             Expanded(
               child: items == null || items.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            _searchText.isNotEmpty ? Icons.search_off : Icons.location_searching,
-                            size: 48,
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            _searchText.isNotEmpty ? "No results found" : (_recent ? "No recent destinations" : "No airports found"),
-                            style: TextStyle(color: Theme.of(context).colorScheme.outline),
-                          ),
-                          if (_searchText.isEmpty && _recent)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: Text(
-                                "Search for a destination above",
-                                style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline),
-                              ),
-                            ),
-                        ],
-                      ),
+                  ? TabEmptyMessage(
+                      icon: _searchText.isNotEmpty ? Icons.search_off : Icons.location_searching,
+                      title: _searchText.isNotEmpty
+                          ? "No results found"
+                          : (_recent ? "No recent destinations" : "No airports found"),
+                      subtitle: _searchText.isEmpty && _recent
+                          ? "Search for a destination above"
+                          : null,
                     )
                   : ListView.builder(
                       itemCount: items.length,
@@ -272,65 +257,51 @@ class FindScreenState extends State<FindScreen> {
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                           const SizedBox(height: 4),
-                                          Row(
-                                            children: [
-                                              Flexible(
-                                                child: Container(
-                                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                                  decoration: BoxDecoration(
-                                                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                                                    borderRadius: BorderRadius.circular(4),
-                                                  ),
-                                                  child: Text(
-                                                    "${item.type} - $distance $distanceUnit, $bearing\u00b0",
-                                                    maxLines: 1,
-                                                    overflow: TextOverflow.ellipsis,
-                                                    style: TextStyle(fontSize: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                                                  ),
-                                                ),
-                                              ),
-                                              if (item.type == Destination.typeGps)
-                                                IconButton(
-                                                  icon: Icon(Icons.edit, size: 16, color: Theme.of(context).colorScheme.outline),
-                                                  padding: EdgeInsets.zero,
-                                                  constraints: const BoxConstraints(),
-                                                  onPressed: () {
-                                                    showDialog(
-                                                      context: context,
-                                                      builder: (BuildContext context) {
-                                                        return AlertDialog(
-                                                          title: const Text('Edit Name'),
-                                                          content: TextField(
-                                                            onSubmitted: (value) {
-                                                              setState(() {
-                                                                Destination d = GpsDestination(
-                                                                  locationID: item.locationID,
-                                                                  type: item.type,
-                                                                  facilityName: value,
-                                                                  coordinate: item.coordinate,
-                                                                );
-                                                                UserDatabaseHelper.db.addRecent(d);
-                                                              });
-                                                              Navigator.of(context).pop();
-                                                            },
-                                                            controller: TextEditingController()..text = item.facilityName,
-                                                            decoration: const InputDecoration(
-                                                              border: OutlineInputBorder(),
-                                                              labelText: 'Facility Name',
+                                          FindTileSubtitle(
+                                            type: item.type,
+                                            distanceBearing: FindTileSubtitle.distanceBearingText(distance, distanceUnit, bearing),
+                                            trailing: item.type == Destination.typeGps
+                                                ? IconButton(
+                                                    icon: Icon(Icons.edit, size: 16, color: Theme.of(context).colorScheme.outline),
+                                                    padding: EdgeInsets.zero,
+                                                    constraints: const BoxConstraints(),
+                                                    onPressed: () {
+                                                      showDialog(
+                                                        context: context,
+                                                        builder: (BuildContext context) {
+                                                          return AlertDialog(
+                                                            title: const Text('Edit Name'),
+                                                            content: TextField(
+                                                              onSubmitted: (value) {
+                                                                setState(() {
+                                                                  Destination d = GpsDestination(
+                                                                    locationID: item.locationID,
+                                                                    type: item.type,
+                                                                    facilityName: value,
+                                                                    coordinate: item.coordinate,
+                                                                  );
+                                                                  UserDatabaseHelper.db.addRecent(d);
+                                                                });
+                                                                Navigator.of(context).pop();
+                                                              },
+                                                              controller: TextEditingController()..text = item.facilityName,
+                                                              decoration: const InputDecoration(
+                                                                border: OutlineInputBorder(),
+                                                                labelText: 'Facility Name',
+                                                              ),
                                                             ),
-                                                          ),
-                                                          actions: [
-                                                            TextButton(
-                                                              onPressed: () => Navigator.of(context).pop(),
-                                                              child: const Text('Cancel'),
-                                                            ),
-                                                          ],
-                                                        );
-                                                      },
-                                                    );
-                                                  },
-                                                ),
-                                            ],
+                                                            actions: [
+                                                              TextButton(
+                                                                onPressed: () => Navigator.of(context).pop(),
+                                                                child: const Text('Cancel'),
+                                                              ),
+                                                            ],
+                                                          );
+                                                        },
+                                                      );
+                                                    },
+                                                  )
+                                                : null,
                                           ),
                                         ],
                                       ),
@@ -402,6 +373,59 @@ class FindScreenState extends State<FindScreen> {
             ),
           ],
         ),
+    );
+  }
+}
+
+class FindTileSubtitle extends StatelessWidget {
+  const FindTileSubtitle({
+    super.key,
+    required this.type,
+    required this.distanceBearing,
+    this.trailing,
+  });
+
+  final String type;
+  final String distanceBearing;
+  final Widget? trailing;
+
+  static String distanceBearingText(int distance, String distanceUnit, int bearing) {
+    return "$distance $distanceUnit $bearing\u00b0";
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: Row(
+        children: [
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  type,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            distanceBearing,
+            maxLines: 1,
+            style: TextStyle(fontSize: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          ),
+          if (trailing != null) trailing!,
+        ],
+      ),
     );
   }
 }

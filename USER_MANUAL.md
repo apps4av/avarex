@@ -553,11 +553,11 @@ Bottom tab **CSUP** (right of `PLATE`) shows the Chart Supplement for the airpor
 
 Tap bottom tab **PLAN**.
 
-![PLAN tab — empty state with totals header, altitude column, altitude icon at the top right, and the settings row](assets/docs/screenshots/19_plan_tab_empty.png)
+![PLAN tab — empty state with totals header, altitude column, altitude icon at the right center, and the settings row](assets/docs/screenshots/19_plan_tab_empty.png)
 
 After waypoints are added (e.g. `KBOS BOS CMK KHPN`), each row shows distance/ground speed/course/time/fuel calculations:
 
-![PLAN tab populated with a route — ACTIVE leg highlighted in purple, altitude icon at the top right of the header](assets/docs/screenshots/22_plan_with_route.png)
+![PLAN tab populated with a route — ACTIVE leg highlighted in purple, altitude icon at the right center of the screen](assets/docs/screenshots/22_plan_with_route.png)
 
 ### 7.2 Main plan editor
 
@@ -567,7 +567,7 @@ After waypoints are added (e.g. `KBOS BOS CMK KHPN`), each row shows distance/gr
 - When this device is a **Slave** in `Link`, the plan and the active waypoint follow the master. Edits made on the slave are replaced by the master's next update.
 - **Insert waypoint**: tap a waypoint to select it, then press **+** (left of the wind forecast) to insert a new waypoint after that position (opens FIND tab; next selection inserts after the selected waypoint)
 - Long press (grab) a waypoint to move it up and down
-- Header row shows plan-wide calculated totals (Distance, Ground Speed, Course, Time, Fuel). Column labels are **Dist**, **GSpd**, **Crs**, **Time**, **Fuel**, **Alt**
+- Header row shows plan-wide calculated totals (Distance, Ground Speed, Course, Time, Fuel). Column labels are **Dist**, **GSpd**, **Crs**, **Time**, **Fuel**, **Alt**, and those columns line up with the waypoint rows
 - Each waypoint row has an **Alt** field (feet): the altitude at that waypoint. It starts at the plan default (3000 ft). The first waypoint, when it is an airport, uses that airport's field elevation. Moving an airport into the first row sets Alt back to field elevation. After the altitude icon runs, Alt is the altitude the airplane has reached there while it is still climbing. Once it levels at a cruise altitude, Alt stays on that altitude, and the arrival descent does not replace it with an in-between number. Climb and descent follow best climb speed and rate, so a one-mile leg stays near the altitude it started at and the climb continues on the next leg. The last waypoint stays on the cruise altitude that leg leaves; the path still descends to the runway. Type a new altitude and leave the field to aim that leg at it (ground speed, time, and fuel update). The field shows the altitude reached there. Legs after that one keep the altitudes already chosen. Clear the field to go back to the plan default. Fixes inside an airway or procedure each have their own **Alt**.
 - **Delete entire plan** (trash icon, right side of the tool row): confirms, then removes all waypoints from the active plan (hidden when the plan is empty)
 - Airways and procedures show as expandable items with nested waypoints
@@ -575,7 +575,7 @@ After waypoints are added (e.g. `KBOS BOS CMK KHPN`), each row shows distance/gr
 Bottom controls are arranged in two rows. The **settings row** (on top) is only shown on the **Plan** tab. **+** is on the left, the forecast and navigation log stay together in the center, and delete is on the right:
 
 - Opening PLAN reads cruise speed and fuel flow once from the selected aircraft. That aircraft is the **Performance** screen app-bar **dropdown** (latest selection). Cruise is interpolated at the plan default altitude using the **saved cruise power %** from the Performance **Cruise** tab (ISA deviation 0; custom *My Aircraft* cruise table when that tail is selected, otherwise built-in POH when a template is selected). If no power has been saved yet, **65%** is used. If you have never opened Performance, aircraft selection falls back to the map aircraft setting when set.
-- **Altitude icon** (stacked at the top right of the plan header, tooltip *"Calculate altitudes"*): chooses cruise altitudes for the shortest time from winds aloft and the selected aircraft, at the saved cruise power % and standard-day (ISA deviation 0). The route starts at the departure field elevation and ends with a descent to the arrival field elevation. A climb is the fastest altitude for the rest of the route, at least 1,000 ft above the highest terrain in the next 50 miles, and then it waits 50 miles. A descent can begin 20 miles after the airplane is at that altitude, when the lower altitude is faster over those miles. Climb and descent use **Best Climb Speed** and **Best Climb Rate** from the aircraft. When those fields are empty, the selected built-in aircraft supplies its handbook climb speed and rate. If they are still empty, climb uses three quarters of cruise speed and a rate that slows from about 700 ft/min near the surface to about 100 ft/min at the top of the cruise table. Time and fuel on each leg use climb speed while the altitude is changing and cruise speed while level. Alt at each waypoint is the altitude reached there while the airplane is still climbing, so a short leg stays low while the climb continues. After the airplane levels off, Alt stays on that cruise altitude through the arrival descent. That altitude is a multiple of 500 ft: an odd thousand when the course from the first waypoint to the last is east, and an even thousand when that course is west. Terrain is read every mile, the same spacing as the plan chart. The cruise altitude and the wind used for ground speed stay at least 1,000 ft above the terrain. The altitude line climbs to that clearance at best climb rate, so the first miles of a departure are only as high as that rate allows. The path still meets the runway at the departure and arrival airports. A waypoint **Alt** you type yourself changes that leg to that altitude, using the cruise speed and fuel flow read when PLAN opened. Legs after it keep the altitudes the icon chose. A toast says: Calculated altitudes for shortest flight time based on winds aloft and performance of the aircraft name. If winds aloft are not available, it still picks the fastest altitudes.
+- **Altitude icon** (right center of the `PLAN` screen, tooltip *"Calculate altitudes"*): chooses cruise altitudes for the shortest time from winds aloft and the selected aircraft, at the saved cruise power % and standard-day (ISA deviation 0). The route starts at the departure field elevation and ends with a descent to the arrival field elevation. A climb is the fastest altitude for the rest of the route, at least 1,000 ft above the highest terrain in the next 50 miles, and then it waits 50 miles. A descent can begin 20 miles after the airplane is at that altitude, when the lower altitude is faster over those miles. Climb and descent use **Best Climb Speed** and **Best Climb Rate** from the aircraft. When those fields are empty, the selected built-in aircraft supplies its handbook climb speed and rate. If they are still empty, climb uses three quarters of cruise speed and a rate that slows from about 700 ft/min near the surface to about 100 ft/min at the top of the cruise table. Time and fuel on each leg use climb speed while the altitude is changing and cruise speed while level. Alt at each waypoint is the altitude reached there while the airplane is still climbing, so a short leg stays low while the climb continues. After the airplane levels off, Alt stays on that cruise altitude through the arrival descent. That altitude is a multiple of 500 ft: an odd thousand when the course from the first waypoint to the last is east, and an even thousand when that course is west. Terrain is read every mile, the same spacing as the plan chart. The cruise altitude and the wind used for ground speed stay at least 1,000 ft above the terrain. The altitude line climbs to that clearance at best climb rate, so the first miles of a departure are only as high as that rate allows. The path still meets the runway at the departure and arrival airports. A waypoint **Alt** you type yourself changes that leg to that altitude, using the cruise speed and fuel flow read when PLAN opened. Legs after it keep the altitudes the icon chose. A toast says: Calculated altitudes for shortest flight time based on winds aloft and performance of the aircraft name. If winds aloft are not available, it still picks the fastest altitudes.
 - **Forecast horizon** selector: 06H / 12H / 24H (winds aloft forecast period)
 - **Analytics icon** (chart): opens full-screen Navigation Log
 
@@ -722,7 +722,7 @@ Tap bottom tab **FIND**.
   - Nearest 2K (runway >= 2000 ft)
   - Nearest 4K (runway >= 4000 ft)
 
-![Nearest filter — airports nearest to your position, with distance and bearing on the type line](assets/docs/screenshots/29_find_tab_nearest.png)
+![Nearest filter — airports nearest to your position, with type on the left and distance with bearing on the right](assets/docs/screenshots/29_find_tab_nearest.png)
 
 Type into the **Search** box to find airports, navaids, fixes, or procedures by identifier:
 
@@ -734,7 +734,7 @@ Type into the **Search** box to find airports, navaids, fixes, or procedures by 
 - When Find was opened from the `PLAN` tab's insert (`+`) button, tapping a row **inserts** it into the plan instead and returns to `PLAN`
 - Tap left icon (the airport or place icon): opens destination popup/details
 - Each of these actions shows a toast with an icon, such as `KBVY inserted in the plan`, `KBVY appended to the plan`, or `Destination set to KBVY`
-- The type line also shows distance and bearing, such as `AIRPORT - 2 NM, 80°`. Distance is `NM` or `miles` from `MAP` → `Map Settings`
+- The type line shows the type on the left and distance with bearing on the right, such as `AIRPORT` and `2 NM 80°`. Distance is `NM` or `miles` from `MAP` → `Map Settings`
 - Long-press a list item: moves the map viewport to that place and opens `MAP`
 - Swipe right-to-left to delete recent entry
 - For a `GPS` row, tap the pencil icon to change the name shown beside the coordinate
@@ -1694,7 +1694,7 @@ This is the most common cause of "AvareX traffic doesn't work" on iPhone/iPad an
 | Configure aircraft | `MAP → Menu → Aircraft & Performance → My Aircraft tab` |
 | Set best glide / sink rate | `MAP → Menu → Aircraft & Performance → My Aircraft tab` (Best Glide Speed, Sink Rate) |
 | Set best climb speed and rate | `MAP → Menu → Aircraft & Performance → My Aircraft tab` (Best Climb Speed, Best Climb Rate) |
-| Best cruise altitude | `PLAN tab` → altitude icon (stacked at the top right of the plan header) |
+| Best cruise altitude | `PLAN tab` → altitude icon (right center of the screen) |
 | Change aircraft map icon | `MAP → Menu → Aircraft & Performance → My Aircraft tab → icon dropdown` |
 | Checklist operations | `MAP → Menu → Check Lists` |
 | Save map settings as a profile | `MAP → Map Settings → Profiles` |
@@ -1874,7 +1874,7 @@ There are three ways to add a waypoint to the plan; the fastest for a brand-new 
 7. Adjust the bottom controls as needed:
    - Cruise speed and fuel flow come from the selected aircraft, read once when PLAN opens
    - Each waypoint **Alt** column is the altitude reached at that waypoint while the airplane is still climbing. After it levels off, Alt stays on that cruise altitude. A short leg keeps climbing on the next leg. Clear it to use the plan default (3000 ft)
-   - **Altitude icon** — stacked at the top right of the plan header. Picks the fastest altitude for the rest of the route, at least 1,000 ft above the terrain in the next 50 miles. A climb waits 50 miles, and a descent can begin 20 miles after the airplane is at that altitude. Climb and descent use best climb speed and rate, and time and fuel use climb speed while the altitude is changing. A short leg shows the altitude reached there. Odd and even thousands follow the course from the first waypoint to the last
+   - **Altitude icon** — right center of the `PLAN` screen. Picks the fastest altitude for the rest of the route, at least 1,000 ft above the terrain in the next 50 miles. A climb waits 50 miles, and a descent can begin 20 miles after the airplane is at that altitude. Climb and descent use best climb speed and rate, and time and fuel use climb speed while the altitude is changing. A short leg shows the altitude reached there. Odd and even thousands follow the course from the first waypoint to the last
    - **Forecast horizon** — `06H / 12H / 24H` (winds aloft window for nav-log calculations)
 8. To **reorder** legs: long-press and drag rows. To **set a different leg active**, tap its row. To **delete** a leg, swipe right-to-left.
 9. To **save** the plan: tap **Load & Save** at the bottom → press **Save** and give it a name.
@@ -2071,17 +2071,17 @@ The **FIND** tab is the fastest way to locate any airport, navaid, fix, or proce
    - **Nearest 2K** — same, but only airports with ≥ 2000 ft of usable runway
    - **Nearest 4K** — same, but ≥ 4000 ft of runway
 
-![Nearest filter active — distance and bearing on the type line of each row](assets/docs/screenshots/29_find_tab_nearest.png)
+![Nearest filter active — type on the left and distance with bearing on the right of each row](assets/docs/screenshots/29_find_tab_nearest.png)
 
 3. To search by identifier or text, tap into the **Search** field and start typing. Results appear immediately. A street address is UC-18b. A point at a bearing and distance is UC-18c. A GPS coordinate is Section 8.4.
 
-![Search results for `KBOS` — airport at the top with distance and bearing on the type line; matching procedures listed below](assets/docs/screenshots/30_find_tab_search_kbos.png)
+![Search results for `KBOS` — airport at the top with type on the left and distance with bearing on the right; matching procedures listed below](assets/docs/screenshots/30_find_tab_search_kbos.png)
 
 4. Each row supports several actions:
    - **Tap row** — Direct-To that destination and switch to MAP.
    - **Tap the left icon** — open the destination popup with airport info, plates, METAR/TAF, NOTAMs, etc.
    - **Long-press the list item** — move the map viewport to that place and open `MAP`.
-   - The type line shows distance and bearing, such as `AIRPORT - 2 NM, 80°`. Distance is `NM` or `miles` from `MAP` → `Map Settings`.
+   - The type line shows the type on the left and distance with bearing on the right, such as `AIRPORT` and `2 NM 80°`. Distance is `NM` or `miles` from `MAP` → `Map Settings`.
    - **Swipe right-to-left** — delete an entry from the Recent list.
    - For a `GPS` row, the **pencil** icon sets the name shown beside the coordinate.
 5. From the destination popup you can:
@@ -2513,6 +2513,13 @@ Notes:
 
 ## AvareX Releases
 
+**1.0.165**
+
+- Align the `PLAN` totals Dist, GSpd, Crs, Time, Fuel, and Alt with the waypoint rows.
+- Move the altitude icon to the right center of `PLAN`.
+- Match the empty-tab messages on `PLAN`, `FIND`, `PLATE`, and `CSUP`.
+- Show the `FIND` type on the left and distance with bearing on the right of each row.
+
 **1.0.164**
 
 - Download the user manual from the AvareX website when `Help` is opened.
@@ -2545,19 +2552,5 @@ Notes:
 - Ask `Flight Intelligence` to create, load, or save a plan, create a GeoJSON shape file, show plates or CSUP, turn on `Weather`, `Radar`, or `VSR`, and read Help as text.
 - Add a $4 monthly `Flight Intelligence` limit. The screen shows monthly use.
 - Fixed `Center` and `Menu` so the labels stay on one line on `MAP` and `PLATE`.
-
-**1.0.160**
-
-- Increase toast text size.
-- Increase CSUP, destination popup, and FIND text.
-- Change CSUP frequency labels to the same color as the rest of the text.
-- Join the bottom tabs so they sit flush with square corners.
-- Show the airport name at the top of the CSUP text page.
-- Put the METAR and TAF flight category icons at the top right of each card.
-- Show the received time on each long-press METAR and TAF card, the same way the map toast does.
-- Add a **Plain English** button on each NOTAM.
-- Show distance and bearing on the FIND type line. Long-press a FIND row to move the map viewport to that place.
-- Change Map Settings labels to `Track Up On` / `Track Up Off` and `Dark theme On` / `Dark theme Off`.
-- Change Plate Settings labels and show the landing and destination switches on every plate.
 
 

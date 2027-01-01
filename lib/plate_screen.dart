@@ -18,6 +18,7 @@ import 'package:avaremp/plan/waypoint.dart';
 import 'package:avaremp/storage.dart';
 import 'package:avaremp/utils/toast.dart';
 import 'package:avaremp/widgets/settings_menu.dart';
+import 'package:avaremp/widgets/tab_empty_message.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
@@ -711,23 +712,10 @@ class PlateScreenState extends State<PlateScreen> {
   /// airport has no downloaded plates. Satellite aerial view counts as a plate.
   /// Display only.
   Widget _makeNoPlatesAvailable() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.map_outlined, size: 64, color: Theme.of(context).colorScheme.outline),
-          const SizedBox(height: 16),
-          Text(
-            "No plates available",
-            style: TextStyle(fontSize: 18, color: Theme.of(context).colorScheme.outline),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            "Search for an airport to view its plates",
-            style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.outline),
-          ),
-        ],
-      ),
+    return const TabEmptyMessage(
+      icon: Icons.map_outlined,
+      title: "No plates available",
+      subtitle: "Search for an airport to view its plates",
     );
   }
 

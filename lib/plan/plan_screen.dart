@@ -5,6 +5,7 @@ import 'package:auto_size_text/auto_size_text.dart';
 import 'package:avaremp/aircraft/aircraft.dart';
 import 'package:avaremp/aircraft/aircraft_performance.dart';
 import 'package:avaremp/constants.dart';
+import 'package:avaremp/widgets/tab_empty_message.dart';
 import 'package:avaremp/widgets/tall_button_style.dart';
 import 'package:avaremp/data/user_database_helper.dart';
 import 'package:avaremp/destination/destination.dart';
@@ -157,7 +158,9 @@ class PlanScreenState extends State<PlanScreen> {
 
     return Container(
       padding: EdgeInsets.fromLTRB(8, 8, 8, bottom),
-      child: Column(
+      child: Stack(
+        children: [
+          Column(
         children: [
           Expanded(
             child: _actionTab == null ? _buildPlanEditor(route) : _actionPage(_actionTab!),
@@ -264,6 +267,13 @@ class PlanScreenState extends State<PlanScreen> {
               ],
             ),
           ),
+        ],
+          ),
+          if (_actionTab == null)
+            Align(
+              alignment: Alignment.centerRight,
+              child: _calcButton(),
+            ),
         ],
       ),
     );
@@ -614,66 +624,49 @@ class PlanScreenState extends State<PlanScreen> {
   }
 
   Widget _calcButton() {
-    return IconButton(
-      style: _planToolStyle(),
-      tooltip: "Calculate altitudes",
-      onPressed: _findingBestAltitude ? null : _applyBestCruiseAltitude,
-      icon: _findingBestAltitude
-          ? const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : const Icon(Icons.height),
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      shape: const CircleBorder(),
+      child: IconButton(
+        style: _planToolStyle(),
+        tooltip: "Calculate altitudes",
+        onPressed: _findingBestAltitude ? null : _applyBestCruiseAltitude,
+        icon: _findingBestAltitude
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.height),
+      ),
     );
   }
 
   Widget _buildPlanEditor(PlanRoute route) {
     return Column(
-      children: [
-        Expanded(
-          flex: 1,
-            child: _whileVisible(route.change, (context) {
-              return Stack(
-                alignment: Alignment.topRight,
-                children: [
-                  ListTile(
-                    title: PlanLineWidgetState.getHeading(),
-                    subtitle: PlanLineWidgetState.getFieldsFromCalculations(
-                      Storage().route.totalCalculations,
-                    ),
+          children: [
+            Expanded(
+              flex: 1,
+              child: _whileVisible(route.change, (context) {
+                return ListTile(
+                  // Same leading slot as the waypoint type icons so Dist..Alt line up.
+                  leading: const ExcludeSemantics(
+                    child: Icon(Icons.circle_outlined, color: Colors.transparent),
                   ),
-                  _calcButton(),
-                ],
-              );
-            }),
-        ),
-        Expanded(
-          flex: 5,
+                  title: PlanLineWidgetState.getHeading(),
+                  subtitle: PlanLineWidgetState.getFieldsFromCalculations(
+                    Storage().route.totalCalculations,
+                  ),
+                );
+              }),
+            ),
+            Expanded(
+              flex: 5,
           child: route.length == 0
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.add_location_alt, size: 64, color: Theme.of(context).colorScheme.outline),
-                      const SizedBox(height: 12),
-                      Text(
-                        "No waypoints in plan",
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        "Use the buttons below to create or load a plan",
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
-                      ),
-                    ],
-                  ),
+              ? const TabEmptyMessage(
+                  icon: Icons.add_location_alt,
+                  title: "No waypoints in plan",
+                  subtitle: "Use the buttons below to create or load a plan",
                 )
               : ReorderableListView(
                   scrollController: _scrollController,
@@ -727,8 +720,8 @@ class PlanScreenState extends State<PlanScreen> {
                     });
                   },
                 ),
-        ),
-      ],
+            ),
+          ],
     );
   }
 

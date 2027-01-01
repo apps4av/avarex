@@ -8,6 +8,7 @@ import 'package:avaremp/destination/destination.dart';
 import 'package:avaremp/storage.dart';
 import 'package:avaremp/utils/path_utils.dart';
 import 'package:avaremp/utils/pdf_viewer.dart';
+import 'package:avaremp/widgets/tab_empty_message.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'constants.dart';
@@ -178,24 +179,11 @@ class CsupScreenState extends State<CsupScreen> {
     final Color overlayBg = Theme.of(context).colorScheme.surface.withAlpha(200);
 
     if (data.airports.isEmpty) {
-      return Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.info_outline, size: 64, color: Theme.of(context).colorScheme.outline),
-              const SizedBox(height: 16),
-              Text(
-                "No CSUP available",
-                style: TextStyle(fontSize: 22, color: Theme.of(context).colorScheme.outline),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                "Search for an airport to view its CSUP",
-                style: TextStyle(fontSize: 18, color: Theme.of(context).colorScheme.outline),
-              ),
-            ],
-          ),
+      return const Scaffold(
+        body: TabEmptyMessage(
+          icon: Icons.info_outline,
+          title: "No CSUP available",
+          subtitle: "Search for an airport to view its CSUP",
         ),
       );
     }

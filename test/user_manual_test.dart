@@ -8,7 +8,6 @@ void main() {
 
   test('manual download URLs are on the AvareX website', () {
     expect(UserManual.latestPdfUrl, 'https://avarex.apps4av.org/USER_MANUAL.pdf');
-    expect(UserManual.versionedPdfUrl('1.0.164'), 'https://avarex.apps4av.org/USER_MANUAL-1.0.164.pdf');
   });
 
   test('pdf bytes start with the PDF header', () {

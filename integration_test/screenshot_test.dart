@@ -194,6 +194,9 @@ void main() {
     wasSigned = Storage().settings.isSigned();
     Storage().settings.setSign(false);
 
+    await tester.binding.setSurfaceSize(const Size(1015, 600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
     await tester.pumpWidget(RepaintBoundary(
       key: _rootKey,
       child: const MainApp(),

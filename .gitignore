@@ -49,6 +49,9 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# Versioned copies of the website user manual. Keep docs/USER_MANUAL.pdf only.
+docs/USER_MANUAL-*.pdf
+
 #firebase
 firebase.json
 lib/firebase_options.dart

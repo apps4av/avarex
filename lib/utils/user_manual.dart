@@ -26,8 +26,7 @@ class UserManual {
     final String name = fileNameForVersion(version);
     final Directory dir = Directory(Storage().dataDir);
     final File file = File(PathUtils.getFilePath(dir.path, name));
-    Uint8List? bytes = await _downloadPdf(versionedPdfUrl(version));
-    bytes ??= await _downloadPdf(latestPdfUrl);
+    final Uint8List? bytes = await _downloadPdf(latestPdfUrl);
     if (bytes != null) {
       await file.writeAsBytes(bytes, flush: true);
       await _removeOlder(dir, name);
@@ -41,8 +40,6 @@ class UserManual {
   }
 
   static String fileNameForVersion(String version) => 'User Manual $version.pdf';
-
-  static String versionedPdfUrl(String version) => '$siteUrl/USER_MANUAL-$version.pdf';
 
   static bool isPdf(List<int> bytes) {
     return bytes.length >= 5 &&

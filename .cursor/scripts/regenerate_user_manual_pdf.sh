@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Regenerate assets/docs/USER_MANUAL.pdf from USER_MANUAL.md and publish copies
-# on the website under docs/.
+# Regenerate the website user manual PDF from USER_MANUAL.md.
+# Writes docs/USER_MANUAL.pdf. The app downloads that file from the website;
+# it does not bundle a PDF copy. Do not write a versioned PDF file name.
 #
 # Requirements (macOS):
 #   brew install pandoc poppler
@@ -75,20 +76,16 @@ pandoc USER_MANUAL.md \
   --css="$CSS_FILE" \
   -o "$HTML_FILE"
 
-echo "[2/2] Chrome headless: HTML -> assets/docs/USER_MANUAL.pdf"
+echo "[2/2] Chrome headless: HTML -> docs/USER_MANUAL.pdf"
+mkdir -p docs
 "$CHROME" \
   --headless=new \
   --disable-gpu \
   --no-sandbox \
   --no-pdf-header-footer \
-  --print-to-pdf=assets/docs/USER_MANUAL.pdf \
+  --print-to-pdf=docs/USER_MANUAL.pdf \
   --print-to-pdf-no-header \
   "file://$HTML_FILE" 2>/dev/null
 
-VERSION=$(sed -n 's/^version: //p' pubspec.yaml | cut -d+ -f1 | tr -d '[:space:]')
-mkdir -p docs
-cp assets/docs/USER_MANUAL.pdf docs/USER_MANUAL.pdf
-cp assets/docs/USER_MANUAL.pdf "docs/USER_MANUAL-${VERSION}.pdf"
-
-echo "Done. assets/docs/USER_MANUAL.pdf, docs/USER_MANUAL.pdf, docs/USER_MANUAL-${VERSION}.pdf:"
-ls -la assets/docs/USER_MANUAL.pdf docs/USER_MANUAL.pdf "docs/USER_MANUAL-${VERSION}.pdf"
+echo "Done. docs/USER_MANUAL.pdf:"
+ls -la docs/USER_MANUAL.pdf

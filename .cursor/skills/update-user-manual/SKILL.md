@@ -18,11 +18,10 @@ Do this in the same turn as a version bump. Do not wait to be asked.
 ## File Locations
 
 - **Source**: `USER_MANUAL.md` (root directory)
-- **PDF output**: `assets/docs/` (converted from source)
-- **Website PDF**: `docs/USER_MANUAL.pdf` and `docs/USER_MANUAL-X.Y.Z.pdf` (copied by the regenerate script)
+- **Website PDF**: `docs/USER_MANUAL.pdf` (written by the regenerate script)
 - **Play / TestFlight notes**: `store/whatsnew/whatsnew-en-US`
 
-After updating `USER_MANUAL.md`, regenerate the PDF. The regenerate script writes `assets/docs/USER_MANUAL.pdf` and copies it to the website files in `docs/`.
+After updating `USER_MANUAL.md`, regenerate the PDF. The regenerate script writes only `docs/USER_MANUAL.pdf`. Do not write `docs/USER_MANUAL-X.Y.Z.pdf`. Help downloads `USER_MANUAL.pdf`. The app bundles `USER_MANUAL.md`, not the PDF.
 
 ## Workflow
 
@@ -315,3 +314,4 @@ Use these terms consistently:
 - Keep more than the last 5 release entries.
 - Add a changelog when version is unchanged.
 - Hand-write `store/whatsnew/whatsnew-en-US`; always generate it from `USER_MANUAL.md`.
+- Write or check in `docs/USER_MANUAL-X.Y.Z.pdf`. The website manual is `docs/USER_MANUAL.pdf` only.

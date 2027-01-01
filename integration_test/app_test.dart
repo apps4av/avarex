@@ -1,12 +1,14 @@
 import 'package:universal_io/io.dart';
 
 import 'package:avaremp/chart/download_screen.dart';
+import 'package:avaremp/find_screen.dart';
 import 'package:avaremp/checklist/checklist.dart';
 import 'package:avaremp/constants.dart';
 import 'package:avaremp/data/user_database_helper.dart';
 import 'package:avaremp/firebase_options.dart';
 import 'package:avaremp/legal/terms_dialog.dart';
 import 'package:avaremp/main.dart';
+import 'package:avaremp/plan/plan_line_widget.dart';
 import 'package:avaremp/storage.dart';
 import 'package:avaremp/utils/path_utils.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -50,7 +52,9 @@ bool _isHittable(WidgetTester tester, Finder finder) {
     return false;
   }
   final RenderObject renderObject = tester.renderObject(finder.first);
-  if (renderObject is! RenderBox || !renderObject.hasSize || !renderObject.attached) {
+  if (renderObject is! RenderBox ||
+      !renderObject.hasSize ||
+      !renderObject.attached) {
     return false;
   }
   final Offset center = tester.getCenter(finder.first);
@@ -114,7 +118,8 @@ Future<void> scrollUntilOnScreen(
       }
     }
   }
-  expect(_isOnScreen(tester, item), isTrue, reason: 'Widget should scroll into view');
+  expect(_isOnScreen(tester, item), isTrue,
+      reason: 'Widget should scroll into view');
 }
 
 Future<void> tapOnScreen(
@@ -249,7 +254,8 @@ Future<void> revealInDrawer(WidgetTester tester, Finder item) async {
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
-  expect(_isHittable(tester, item), isTrue, reason: 'Drawer item should be tappable');
+  expect(_isHittable(tester, item), isTrue,
+      reason: 'Drawer item should be tappable');
 }
 
 Future<void> openDrawerItem(WidgetTester tester, String title) async {
@@ -267,6 +273,52 @@ Future<bool> databasesReady() async {
 
 void logStep(String step) {
   debugPrint('E2E STEP: $step');
+}
+
+void expectPlanHeading(WidgetTester tester) {
+  expect(find.text('Dist'), findsOneWidget);
+  expect(find.text('GSpd'), findsOneWidget);
+  expect(find.text('Crs'), findsOneWidget);
+  expect(find.text('Time'), findsOneWidget);
+  expect(find.text('Fuel'), findsOneWidget);
+  expect(find.text('Alt'), findsOneWidget);
+}
+
+void expectAltitudeIconRightCenter(WidgetTester tester) {
+  final Finder icon = find.byTooltip('Calculate altitudes');
+  expect(icon, findsOneWidget);
+  final Size size = tester.view.physicalSize / tester.view.devicePixelRatio;
+  final Offset center = tester.getCenter(icon);
+  expect(center.dx, greaterThan(size.width * 0.7),
+      reason: 'Altitude icon should sit on the right');
+  expect(center.dy, greaterThan(size.height * 0.25),
+      reason: 'Altitude icon should sit near vertical center');
+  expect(center.dy, lessThan(size.height * 0.75),
+      reason: 'Altitude icon should sit near vertical center');
+}
+
+void expectPlanColumnsAligned(WidgetTester tester) {
+  expect(find.text('BOS'), findsWidgets);
+  final Finder bosTile = find.ancestor(
+    of: find.text('BOS').first,
+    matching: find.byType(ListTile),
+  );
+  final Finder bosLine = find.descendant(
+    of: bosTile,
+    matching: find.byType(PlanLineWidget),
+  );
+  final Finder waypointDist = find.descendant(
+    of: bosLine,
+    matching: find.byType(Text),
+  );
+  expect(waypointDist, findsWidgets);
+  final double headerDx = tester.getTopLeft(find.text('Dist')).dx;
+  final double waypointDx = tester.getTopLeft(waypointDist.first).dx;
+  expect(
+    (waypointDx - headerDx).abs(),
+    lessThan(3),
+    reason: 'Header Dist x=$headerDx waypoint Dist x=$waypointDx',
+  );
 }
 
 Future<bool> waitForDatabases(
@@ -313,20 +365,20 @@ Future<void> ensureDatabasesDownloaded(WidgetTester tester) async {
   if (!started) {
     logStep('start DatabasesX download from manager');
     Storage().downloadManager.download(
-      DownloadScreenState.getDatabasesChart(),
-      false,
-      false,
-    );
+          DownloadScreenState.getDatabasesChart(),
+          false,
+          false,
+        );
   }
 
   bool downloadComplete = await waitForDatabases(tester);
   if (!downloadComplete && Storage().downloadManager.total() == 0) {
     logStep('retry DatabasesX from backup server');
     Storage().downloadManager.download(
-      DownloadScreenState.getDatabasesChart(),
-      false,
-      true,
-    );
+          DownloadScreenState.getDatabasesChart(),
+          false,
+          true,
+        );
     downloadComplete = await waitForDatabases(tester, seconds: 900);
   }
   expect(
@@ -368,8 +420,10 @@ void main() {
         await settle(tester);
 
         logStep('sign terms');
-        await waitFor(tester, find.widgetWithText(FilledButton, 'I Agree & Sign'));
-        final Finder signButton = find.widgetWithText(FilledButton, 'I Agree & Sign');
+        await waitFor(
+            tester, find.widgetWithText(FilledButton, 'I Agree & Sign'));
+        final Finder signButton =
+            find.widgetWithText(FilledButton, 'I Agree & Sign');
         expect(signButton, findsOneWidget);
         if (tester.widget<FilledButton>(signButton).onPressed == null) {
           expect(
@@ -418,19 +472,33 @@ void main() {
         logStep('plate and csup tabs');
         await tapFinder(
           tester,
-          find.byTooltip('Look at approach plates, airport diagrams, Minimums, etc.'),
+          find.byTooltip(
+              'Look at approach plates, airport diagrams, Minimums, etc.'),
         );
         expect(find.text('PLATE'), findsOneWidget);
+        if (tester.any(find.text('No plates available'))) {
+          expect(find.text('Search for an airport to view its plates'),
+              findsOneWidget);
+        }
         await tapFinder(
           tester,
           find.byTooltip('Look at the Chart Supplement (CSUP) for the airport'),
         );
         expect(find.text('CSUP'), findsOneWidget);
+        if (tester.any(find.text('No CSUP available'))) {
+          expect(find.text('Search for an airport to view its CSUP'),
+              findsOneWidget);
+        }
 
         logStep('plan tab');
+        Storage().route.clear();
         await tapFinder(tester, find.byTooltip('Create a flight plan'));
         await waitFor(tester, find.widgetWithText(TextButton, 'Create'));
+        expectPlanHeading(tester);
+        expect(find.text('No waypoints in plan'), findsOneWidget);
+        expectAltitudeIconRightCenter(tester);
         await tapFinder(tester, find.widgetWithText(TextButton, 'Create'));
+        expect(find.byTooltip('Calculate altitudes'), findsNothing);
         final Finder routeField = find.ancestor(
           of: find.text('Route'),
           matching: find.byType(TextFormField),
@@ -438,18 +506,31 @@ void main() {
         await waitFor(tester, routeField);
         await tester.enterText(routeField, 'KBOS BOS CMK KHPN');
         await settle(tester);
-        await tapFinder(tester, find.widgetWithText(ListTile, 'Create As Entered'));
+        await tapFinder(
+            tester, find.widgetWithText(ListTile, 'Create As Entered'));
         await tester.pump(const Duration(seconds: 2));
         await settle(tester);
+        await waitFor(tester, find.text('BOS'));
+        expectPlanHeading(tester);
+        expectAltitudeIconRightCenter(tester);
+        expectPlanColumnsAligned(tester);
 
         await tapFinder(tester, find.widgetWithText(TextButton, 'Load & Save'));
         expect(find.byIcon(Icons.save), findsWidgets);
         expect(find.text('Save'), findsWidgets);
+        expect(find.byTooltip('Calculate altitudes'), findsNothing);
         await tapFinder(tester, find.widgetWithText(TextButton, 'Plan'));
+        expectPlanHeading(tester);
+        expectAltitudeIconRightCenter(tester);
+        expectPlanColumnsAligned(tester);
 
         logStep('find tab');
-        await tapFinder(tester, find.byTooltip('Search for Airports, NavAids, etc.'));
+        await tapFinder(
+            tester, find.byTooltip('Search for Airports, NavAids, etc.'));
         await tapFinder(tester, find.widgetWithText(TextButton, 'Recent'));
+        if (tester.any(find.text('No recent destinations'))) {
+          expect(find.text('Search for a destination above'), findsOneWidget);
+        }
         await tapFinder(tester, find.widgetWithText(TextButton, 'Nearest'));
         await tester.pump(const Duration(seconds: 1));
         await settle(tester);
@@ -471,18 +552,35 @@ void main() {
           find.textContaining('SANTA BARBARA'),
           timeout: const Duration(seconds: 15),
         );
-        // Find rows now show type with distance and bearing, such as
-        // "AIRPORT - 18 NM, 101°".
-        expect(find.textContaining('AIRPORT -'), findsWidgets);
+        // Find rows show type on the left and distance with bearing on the
+        // right, such as "AIRPORT" and "18 NM 101°".
+        expect(find.text('AIRPORT'), findsWidgets);
+        expect(find.textContaining('AIRPORT -'), findsNothing);
+        expect(find.textContaining('NM '), findsWidgets);
+        final double airportTypeRight =
+            tester.getTopRight(find.text('AIRPORT').first).dx;
+        final Finder airportDistance = find.descendant(
+          of: find.ancestor(
+            of: find.text('AIRPORT').first,
+            matching: find.byType(FindTileSubtitle),
+          ),
+          matching: find.textContaining('NM '),
+        );
+        expect(airportDistance, findsWidgets);
+        expect(
+          tester.getTopLeft(airportDistance.first).dx,
+          greaterThan(airportTypeRight),
+        );
 
         // CIFP procedure names are full titles such as "RNAV (GPS) RWY 34".
         await tester.enterText(searchField, 'KBVY.RNAV');
         await settle(tester);
         await waitFor(
           tester,
-          find.textContaining('Procedure -'),
+          find.text('Procedure'),
           timeout: const Duration(seconds: 15),
         );
+        expect(find.textContaining('Procedure -'), findsNothing);
         expect(find.textContaining('KBVY.RNAV'), findsWidgets);
 
         logStep('documents');
@@ -506,7 +604,8 @@ void main() {
           of: addAircraft,
           matching: find.byType(ElevatedButton),
         );
-        await tester.tap(tester.any(addButton) ? addButton.first : addAircraft.first);
+        await tester
+            .tap(tester.any(addButton) ? addButton.first : addAircraft.first);
         await settle(tester);
         await tester.pump(const Duration(seconds: 2));
         await settle(tester);
@@ -632,12 +731,14 @@ void main() {
         expect(find.text('MAP'), findsOneWidget);
         await tapFinder(
           tester,
-          find.byTooltip('Look at approach plates, airport diagrams, Minimums, etc.'),
+          find.byTooltip(
+              'Look at approach plates, airport diagrams, Minimums, etc.'),
         );
         expect(find.text('PLATE'), findsOneWidget);
         await tapFinder(tester, find.byTooltip('Create a flight plan'));
         expect(find.text('PLAN'), findsOneWidget);
-        await tapFinder(tester, find.byTooltip('Search for Airports, NavAids, etc.'));
+        await tapFinder(
+            tester, find.byTooltip('Search for Airports, NavAids, etc.'));
         expect(find.text('FIND'), findsOneWidget);
 
         logStep('kml in documents');
@@ -659,7 +760,8 @@ void main() {
     </Placemark>
   </Document>
 </kml>''';
-        final String tracksFolder = PathUtils.getTracksFolder(Storage().dataDir);
+        final String tracksFolder =
+            PathUtils.getTracksFolder(Storage().dataDir);
         await PathUtils.ensureTracksFolderExists(Storage().dataDir);
         final File testKmlFile = File('$tracksFolder/test_track.kml');
         await testKmlFile.writeAsString(testKml);
